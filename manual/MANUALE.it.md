@@ -10,6 +10,7 @@ Project Viewer mostra il contenuto di una cartella di progetto (disegni, modelli
 ## 1. Avvio e scelta del progetto
 
 1. Avvia **Project Viewer** (su Windows `Project Viewer.exe`, su Mac `Project Viewer.command`).
+   La prima volta Windows può mostrare **«PC protetto da Windows»** (SmartScreen), perché il programma non è firmato digitalmente: fai clic su **Ulteriori informazioni → Esegui comunque** (una volta sola). Per evitarlo, prima di decomprimere: tasto destro sullo ZIP scaricato → Proprietà → **Annulla blocco**. Sul Mac, la prima volta: tasto destro → Apri.
 2. Scegli la cartella del progetto con l'esploratore interno: **⌂ Inizio** mostra Dropbox, Desktop, Documenti e i dischi; **↑ Su** risale di un livello. Puoi anche incollare un percorso.
 3. Per cambiare progetto usa **📂 Apri un altro progetto…**.
 

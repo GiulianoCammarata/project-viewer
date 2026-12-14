@@ -773,6 +773,10 @@ EN = {
 "100 % (normale)": "100 % (normal)",
 "Iso NO": "Iso NW",
 "Iso SO": "Iso SW",
+"Orbita: sinistro ruota; destro, centrale o Maiusc+sinistro sposta (anche ✥ Sposta); rotella zoom; clic per selezionare.": "Orbit: left rotates; right, middle or Shift+left pans (also ✥ Pan); wheel zooms; click to select.",
+"Sposta: trascina con il tasto sinistro (o un dito) per spostare il modello; rotella zoom. Premi di nuovo ✥ Sposta o Orbita per ruotare.": "Pan: drag with the left button (or a finger) to move the model; wheel zooms. Press ✥ Pan again or Orbit to rotate.",
+"Orbita: sinistro ruota; destro, centrale o Maiusc+sinistro sposta; rotella zoom.": "Orbit: left rotates; right, middle or Shift+left pans; wheel zooms.",
+"Mostra falsi positivi (in grigio)": "Show false positives (in grey)",
 }
 
 # Regole con parti variabili (applicate in ordine se il testo esatto non c'è)

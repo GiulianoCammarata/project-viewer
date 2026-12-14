@@ -7,12 +7,14 @@
 ---
 
 **Windows** (nothing to install): download `ProjectViewer-…-windows-x64.zip`, unzip it, double-click **Project Viewer.exe**.
+If **"Windows protected your PC"** appears (SmartScreen: the program is not digitally signed), click **More info → Run anyway**. To avoid it, right-click the ZIP → Properties → **Unblock** before unzipping.
 **macOS**: download `ProjectViewer-…-macos.zip`, unzip it, double-click **Project Viewer.command** (first time: right-click → Open).
 **iPad / iPhone / Android**: https://giulianocammarata.github.io/project-viewer/
 
 ---
 
 **Windows** (niente da installare): scaricare `ProjectViewer-…-windows-x64.zip`, decomprimerlo, doppio clic su **Project Viewer.exe**.
+Se compare **«PC protetto da Windows»** (SmartScreen: il programma non è firmato digitalmente), fare clic su **Ulteriori informazioni → Esegui comunque**. Per evitarlo: tasto destro sullo ZIP → Proprietà → **Annulla blocco** prima di decomprimere.
 **macOS**: scaricare `ProjectViewer-…-macos.zip`, decomprimerlo, doppio clic su **Project Viewer.command** (la prima volta: tasto destro → Apri).
 **iPad / iPhone / Android**: https://giulianocammarata.github.io/project-viewer/
 

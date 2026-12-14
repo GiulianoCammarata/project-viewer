@@ -44,6 +44,9 @@ all in one window, without changing a single file.
    (Desktop, Documents, a USB stick…).
 2. Double-click **Project Viewer.exe**. It opens in its own window and asks which project folder to open.
    You can also drag a folder onto the exe.
+3. The first time, Windows may show **"Windows protected your PC"** (Microsoft Defender SmartScreen): the program is free and
+   not digitally signed, so Windows does not know it yet. Click **More info → Run anyway**. It is asked only once.
+   To avoid it, before unzipping: right-click the ZIP → **Properties** → tick **Unblock** → OK.
 
 A portable Python is included in the `python` folder; Microsoft Edge or Google Chrome (already on Windows) draws the window.
 

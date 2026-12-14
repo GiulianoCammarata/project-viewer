@@ -44,6 +44,9 @@ immagini e testo, tutto in un'unica finestra, senza modificare nessun file.
    (Desktop, Documenti, chiavetta USB…).
 2. Doppio clic su **Project Viewer.exe**: si apre nella sua finestra e chiede quale cartella di progetto aprire.
    Si può anche trascinare una cartella sull'exe.
+3. La prima volta Windows può mostrare **«PC protetto da Windows»** (Microsoft Defender SmartScreen): il programma è gratuito
+   e non firmato digitalmente, quindi Windows non lo conosce ancora. Fare clic su **Ulteriori informazioni → Esegui comunque**.
+   Lo chiede una volta sola. Per evitarlo, prima di decomprimere: tasto destro sullo ZIP → **Proprietà** → spuntare **Annulla blocco** → OK.
 
 Nella cartella `python` c'è un Python portatile; la finestra è disegnata da Microsoft Edge o Google Chrome (già presenti in Windows).
 

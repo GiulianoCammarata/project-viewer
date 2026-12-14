@@ -10,6 +10,7 @@ Project Viewer shows the contents of a project folder (drawings, IFC models, rep
 ## 1. Starting and choosing the project
 
 1. Start **Project Viewer**: `Project Viewer.exe` on Windows, `Project Viewer.command` on Mac.
+   The first time Windows may show **"Windows protected your PC"** (SmartScreen), because the program is not digitally signed: click **More info → Run anyway** (only once). To avoid it, right-click the downloaded ZIP → Properties → **Unblock** before unzipping. On the Mac, the first time: right-click → Open.
 2. Choose the project folder with the built-in browser. **⌂ Home** lists Dropbox, Desktop, Documents and the drives; **↑ Up** goes one level up. You can also paste a path.
 3. To switch project use **📂 Open another project…**.
 
