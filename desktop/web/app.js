@@ -6,6 +6,10 @@
 // 1.1.1: tasto "Rileggi file" e rilettura automatica (30 s / ritorno sulla finestra); avviso "Filtro attivo" in cima all'albero con pulsante "Mostra tutto".
 // Albero della cartella di progetto, schede, visualizzatori per tipo di file. Sola lettura.
 'use strict';
+// 1.8: pulsante ☰ Elenco per nascondere l'elenco dei file (scelta ricordata)
+document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('b-lato'); if (!b) return;
+  try { if (localStorage.getItem('pv-senza-lato') === '1') document.body.classList.add('senza-lato'); } catch (e) {}
+  b.onclick = () => { const s = document.body.classList.toggle('senza-lato'); try { localStorage.setItem('pv-senza-lato', s ? '1' : ''); } catch (e) {} }; });
 const $ = (id) => document.getElementById(id);
 const el = (tag, attr = {}, ...figli) => {
   const e = document.createElement(tag);

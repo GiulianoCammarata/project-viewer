@@ -185,8 +185,11 @@
 "Mostra in cartella": "Show in folder",
 "Mostra nel Finder": "Show in Finder",
 "Mostra o nasconde i layer": "Show or hide layers",
+"Mostra o nasconde il pannello dei modelli (a sinistra)": "Show or hide the models panel (left)",
+"Mostra o nasconde il pannello delle proprietà (a destra)": "Show or hide the properties panel (right)",
 "Mostra o nasconde il terreno (tasto T)": "Show or hide the ground (key T)",
 "Mostra o nasconde l'elenco dei file": "Show or hide the file list",
+"Mostra o nasconde l'elenco dei file: la vista si allarga": "Show or hide the file list: the view gets wider",
 "Mostra solo questo capitolo": "Show only this chapter",
 "Mostra solo questo piano": "Show only this storey",
 "Mostra solo un capitolo (cartella) del progetto": "Show only one chapter (folder) of the project",
@@ -323,6 +326,7 @@
 "⌂ Inizio": "⌂ Start",
 "☰ Elenco": "☰ Files",
 "☰ Modelli": "☰ Models",
+"☰ Proprietà": "☰ Properties",
 "⟳ Rileggi file": "⟳ Reload files",
 "📂 Apri un altro progetto…": "📂 Open another project…"
 };

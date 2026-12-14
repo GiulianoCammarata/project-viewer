@@ -59,6 +59,7 @@ function ridimensiona() {
   renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
 }
 addEventListener('resize', ridimensiona); ridimensiona();
+if (window.ResizeObserver) new ResizeObserver(() => ridimensiona()).observe($('vista'));   // 1.8: pannelli a scomparsa
 
 // ---------------------------------------------------------------- web-ifc
 const api = new WEBIFC.IfcAPI();

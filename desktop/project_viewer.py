@@ -18,7 +18,7 @@ Il codice è commentato in italiano (lingua del progetto originale); l'interfacc
 import glob, hashlib, http.server, json, mimetypes, os, shutil, socket, subprocess, sys, tempfile, threading
 import time, urllib.parse, webbrowser
 
-VERSIONE = "2.0.0"
+VERSIONE = "2.0.1"
 DATA_VERSIONE = "14/12/2026"
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")

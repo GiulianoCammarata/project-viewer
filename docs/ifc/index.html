@@ -17,7 +17,11 @@ header .sp{flex:1}
 button,select,input[type=file]::file-selector-button{font:600 13px system-ui,"Segoe UI",sans-serif;min-height:34px;padding:0 10px;border:1.5px solid #fff;border-radius:7px;background:transparent;color:#fff;cursor:pointer}
 button[aria-pressed=true]{background:#fff;color:var(--ink)}
 button:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
-#app{position:absolute;top:48px;bottom:0;left:0;right:0;display:grid;grid-template-columns:300px 1fr 320px}
+#app{position:absolute;top:48px;bottom:0;left:0;right:0;display:grid;grid-template-columns:var(--sx,270px) 1fr var(--dx,290px)}
+/* 1.8: pannelli laterali a scomparsa (pulsanti ☰ Modelli e ☰ Proprietà) */
+@media (min-width:701px){body.chiudi-sx{--sx:0px}body.chiudi-dx{--dx:0px}
+body.chiudi-sx aside:not(.dx),body.chiudi-dx aside.dx{padding:0;border:0;overflow:hidden}}
+aside{font-size:13px}aside h2{font-size:12px!important}
 aside{background:var(--pan);overflow:auto;padding:10px 12px;border-right:1px solid var(--line)}
 aside.dx{border-right:none;border-left:1px solid var(--line)}
 aside h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#30533f;margin:14px 0 6px}
@@ -70,8 +74,8 @@ body.pad-on #hud{max-width:calc(100% - 210px)}
 <body>
 <header>
   <h1>Modello IFC</h1>
-  <button class="solo-tel" id="t-sx" aria-pressed="false" onclick="pannello('sx')">☰ Modelli</button>
-  <button class="solo-tel" id="t-dx" aria-pressed="false" onclick="pannello('dx')">Proprietà</button>
+  <button id="t-sx" aria-pressed="true" title="Mostra o nasconde il pannello dei modelli (a sinistra)" onclick="pannello('sx')">☰ Modelli</button>
+  <button id="t-dx" aria-pressed="true" title="Mostra o nasconde il pannello delle proprietà (a destra)" onclick="pannello('dx')">☰ Proprietà</button>
   <button id="m-orbita" aria-pressed="true" title="Rotazione, zoom e spostamento con il mouse">Orbita</button>
   <button id="m-cammina" aria-pressed="false" title="Prima persona ad altezza occhi 1,6 m, con gravità e collisioni">Cammina</button>
   <button id="m-vola" aria-pressed="false" title="Prima persona libera, senza gravità">Vola</button>
@@ -127,10 +131,23 @@ body.pad-on #hud{max-width:calc(100% - 210px)}
     <div id="props" class="nota" style="margin-top:8px">Clic su un elemento per vederne le proprietà.</div>
   </aside>
 </div>
-<script>/* 1.2: pannelli a scomparsa sul telefono */
-function pannello(l) { const c = 'pan-' + l, a = !document.body.classList.contains(c);
-  document.body.classList.remove('pan-sx', 'pan-dx'); if (a) document.body.classList.add(c);
-  document.getElementById('t-sx').setAttribute('aria-pressed', String(a && l === 'sx')); document.getElementById('t-dx').setAttribute('aria-pressed', String(a && l === 'dx')); }</script>
+<script>/* 1.8: pannelli laterali a scomparsa. Schermo largo: si chiudono e la vista 3D si allarga (scelta ricordata).
+   Telefono (<= 700 px): si aprono sopra la vista, uno alla volta. */
+const TEL_ = () => matchMedia('(max-width:700px)').matches;
+function statoPannelli() {
+  const b = document.body.classList, tel = TEL_();
+  document.getElementById('t-sx').setAttribute('aria-pressed', String(tel ? b.contains('pan-sx') : !b.contains('chiudi-sx')));
+  document.getElementById('t-dx').setAttribute('aria-pressed', String(tel ? b.contains('pan-dx') : !b.contains('chiudi-dx')));
+}
+function pannello(l) {
+  const b = document.body.classList;
+  if (TEL_()) { const c = 'pan-' + l, a = !b.contains(c); b.remove('pan-sx', 'pan-dx'); if (a) b.add(c); }
+  else { b.toggle('chiudi-' + l); try { localStorage.setItem('pv-ifc-chiusi', ['sx', 'dx'].filter((x) => b.contains('chiudi-' + x)).join(',')); } catch (e) {} }
+  statoPannelli(); dispatchEvent(new Event('resize'));
+}
+try { (localStorage.getItem('pv-ifc-chiusi') || '').split(',').filter(Boolean).forEach((x) => document.body.classList.add('chiudi-' + x)); } catch (e) {}
+addEventListener('resize', statoPannelli); statoPannelli();
+</script>
 <script type="module" src="./app.js"></script>
 </body>
 </html>

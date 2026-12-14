@@ -23,6 +23,8 @@ header .b:hover{background:#26363f}
 #lato{background:var(--pannello);display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--linea)}
 #maniglia{cursor:col-resize;background:transparent}
 #maniglia:hover{background:var(--verde)}
+/* 1.8: elenco dei file a scomparsa */
+body.senza-lato #app{grid-template-columns:0 0 1fr}body.senza-lato #lato,body.senza-lato #maniglia{overflow:hidden;border:0}
 .ricerca{padding:10px 10px 6px;display:flex;flex-direction:column;gap:7px;border-bottom:1px solid var(--linea)}
 .ricerca input[type=search]{width:100%;padding:7px 10px;border:1px solid var(--linea);border-radius:7px;font:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
@@ -125,6 +127,7 @@ footer .sp{flex:1}
   <span class="prog" id="nome-prog"></span>
   <span class="perc" id="perc-prog"></span>
   <span data-lingua></span>
+  <button class="b" id="b-lato" title="Mostra o nasconde l'elenco dei file: la vista si allarga">☰ Elenco</button>
   <button class="b" id="b-aggiorna" title="Rilegge la cartella del progetto: file nuovi, modificati o rimossi (F5). Lo fa anche da solo ogni 30 s.">⟳ Rileggi file</button>
   <button class="b" id="b-cambia" title="Sceglie un'altra cartella di progetto" style="background:var(--verde);border-color:var(--verde);color:#fff">📂 Apri un altro progetto…</button>
 </header>

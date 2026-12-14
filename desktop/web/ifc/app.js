@@ -1,5 +1,6 @@
 // 1.7 (13/12/2026): Cammina/Vola partono dentro l edificio (esclusi elementi lontani), guardarsi intorno trascinando, pulsanti di movimento su iPad/Android.
-// PROJECT VIEWER - modulo IFC 3D - versione 1.1 (12/12/2026)
+// PROJECT VIEWER - modulo IFC 3D - versione 1.8 (14/12/2026)
+// 1.8 (14/12/2026): pannelli laterali a scomparsa (☰ Modelli, ☰ Proprietà), caratteri dei pannelli più piccoli.
 // 1.2 (13/12/2026): terreno semitrasparente a quota 0 e griglia adattati all'estensione dei modelli caricati (prima griglia
 //      fissa 200 m: le reti esterne lunghe centinaia di metri sembravano salire in aria per effetto prospettico). Tasto T.
 // 1.1: piani (solo/pianta/esploso), immagine di stampa ad alta risoluzione per la stampa con Windows.
@@ -60,6 +61,7 @@ function ridimensiona() {
   renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
 }
 addEventListener('resize', ridimensiona); ridimensiona();
+if (window.ResizeObserver) new ResizeObserver(() => ridimensiona()).observe($('vista'));   // 1.8: pannelli a scomparsa
 
 // ---------------------------------------------------------------- web-ifc
 const api = new WEBIFC.IfcAPI();

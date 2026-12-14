@@ -75,7 +75,7 @@ function analizzaVersioni() {
 }
 
 // ------------------------------------------------------------------ avvio
-let STATO_ = { versione: '2.0.0 web', data: '14/12/2026' };
+let STATO_ = { versione: '2.0.1 web', data: '14/12/2026' };
 // 1.2: dispositivo (testi e istruzioni). SUL = "sull'iPad" / "sul dispositivo Android"
 const ANDROID = /Android/i.test(navigator.userAgent);
 const SUL = 'sul dispositivo', DALL = 'dal dispositivo';
