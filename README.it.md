@@ -5,7 +5,7 @@ immagini e testo, tutto in un'unica finestra, senza modificare nessun file.
 
 🇬🇧 [Read in English](README.md)
 
-![Project Viewer – modelli IFC](screenshots/desktop_ifc_it.png)
+![Project Viewer – demo](screenshots/demo_it.gif)
 
 ## Cosa fa
 

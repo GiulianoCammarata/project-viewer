@@ -67,6 +67,7 @@
 "Aperto:": "Open:",
 "Apertura del PDF…": "Opening the PDF…",
 "Apre i due file uno accanto all'altro": "Opens the two files side by side",
+"Apre il DXF nella vista 3D: assonometria, orbita, viste Pianta/Iso/Fronte/Lato": "Opens the DXF in the 3D view: axonometric, orbit, Plan/Iso/Front/Side views",
 "Apre il PDF con lo stesso nome nella stessa cartella": "Opens the PDF with the same name in the same folder",
 "Apre il file con il programma predefinito del Mac": "Opens the file with the default Mac app",
 "Apre il file con il programma predefinito di Windows": "Opens the file with the default Windows program",
@@ -795,7 +796,10 @@
 "🤖 Confronta con relazioni e computo": "🤖 Compare with reports and bill of quantities",
 "🤖 Giudica con IA": "🤖 Judge with AI",
 "🤖 Riassumi": "🤖 Summarise",
-"🤖 Spiega le differenze": "🤖 Explain the differences"
+"🤖 Spiega le differenze": "🤖 Explain the differences",
+"🧊 Disegno 3D": "🧊 3D drawing",
+"🧊 Disegno 3D: apri in 3D": "🧊 3D drawing: open in 3D",
+"🧊 Vista 3D": "🧊 3D view"
 };
   const RX = [
 [new RegExp("^Project Viewer (\\S+) · (.+)$"), "Project Viewer $1 · $2"],
@@ -891,7 +895,8 @@
 [new RegExp("^Seleziona (.+\\.ifc)$"), "Select $1"],
 [new RegExp("^Σ Quantità (.+)$"), "Σ Quantities $1"],
 [new RegExp("^🤖 Commento al controllo modello (.+)$"), "🤖 Comment on the model check $1"],
-[new RegExp("^🤖 Commento alle interferenze (.+)$"), "🤖 Comment on the clashes $1"]
+[new RegExp("^🤖 Commento alle interferenze (.+)$"), "🤖 Comment on the clashes $1"],
+[new RegExp("^Il disegno contiene (\\d+)\\+ punti con quota Z: aprilo nella vista 3D$"), "The drawing has $1+ points with a Z value: open it in the 3D view"]
 ];
   const SALTA = '[translate="no"],[data-solo],script,style,textarea,pre,code,.testo,table.xl,.docx-sfondo,.docx-wrapper,.nm,.ris-perc,.p,#dett,#nome-prog,#perc-prog,.sf-perc,.sf-v,.recente,.no-i18n,#prop-corpo td,.prop-val,.ria-md,.ria-txt,table.diff-t,.diff-x td.ca,.diff-x td.cb,.diff-ab a,.diff-cand span,#dlg-diff select option';
   const fatti = new Set(Object.values(EN));

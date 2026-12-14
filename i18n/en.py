@@ -777,6 +777,10 @@ EN = {
 "Sposta: trascina con il tasto sinistro (o un dito) per spostare il modello; rotella zoom. Premi di nuovo ✥ Sposta o Orbita per ruotare.": "Pan: drag with the left button (or a finger) to move the model; wheel zooms. Press ✥ Pan again or Orbit to rotate.",
 "Orbita: sinistro ruota; destro, centrale o Maiusc+sinistro sposta; rotella zoom.": "Orbit: left rotates; right, middle or Shift+left pans; wheel zooms.",
 "Mostra falsi positivi (in grigio)": "Show false positives (in grey)",
+"🧊 Vista 3D": "🧊 3D view",
+"🧊 Disegno 3D": "🧊 3D drawing",
+"Apre il DXF nella vista 3D: assonometria, orbita, viste Pianta/Iso/Fronte/Lato": "Opens the DXF in the 3D view: axonometric, orbit, Plan/Iso/Front/Side views",
+"🧊 Disegno 3D: apri in 3D": "🧊 3D drawing: open in 3D",
 }
 
 # Regole con parti variabili (applicate in ordine se il testo esatto non c'è)
@@ -876,4 +880,5 @@ RX = [
 (r"^Σ Quantità (.+)$", "Σ Quantities $1"),
 (r"^🤖 Commento al controllo modello (.+)$", "🤖 Comment on the model check $1"),
 (r"^🤖 Commento alle interferenze (.+)$", "🤖 Comment on the clashes $1"),
+(r"^Il disegno contiene (\d+)\+ punti con quota Z: aprilo nella vista 3D$", "The drawing has $1+ points with a Z value: open it in the 3D view"),
 ]

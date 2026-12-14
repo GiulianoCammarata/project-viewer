@@ -5,7 +5,7 @@ all in one window, without changing a single file.
 
 🇮🇹 [Leggi in italiano](README.it.md)
 
-![Project Viewer – IFC models](screenshots/desktop_ifc_en.png)
+![Project Viewer demo](screenshots/demo_en.gif)
 
 ## What it does
 
