@@ -1,3 +1,4 @@
+// 2.1 (14/12/2026): ultime versioni per data, apertura multipla e confronto (cartelle e contenuto PDF/Word/Excel), Σ Riassunto, ⚙ Configurazione, manuale (? e F1).
 // PROJECT VIEWER (app web per tablet, telefono e computer) - interfaccia principale - versione 2.0.0 (14/12/2026)
 // 2.0: app web autonoma (GitHub Pages), installabile sulla schermata Home e utilizzabile offline.
 // 1.2: anche per Android (telefono e tablet, Chrome o app Claude): testi e istruzioni Android, impaginazione per telefono
@@ -48,6 +49,9 @@ let DIRS = new Map();        // dir -> {sub:[dir], files:[f]}
 const aperte = new Set(['']);
 let capitolo = '';           // 1.4: capitolo (cartella) selezionato, '' = tutto il progetto
 let filtroCat = 'TUTTI', soloUltime = (() => { try { return localStorage.getItem('pv-ultime') === '1'; } catch (e) { return false; } })();
+// 2.1: impostazioni della finestra ⚙ Configurazione (config.js), salvate solo su questo dispositivo
+const CFG = (() => { try { return JSON.parse(localStorage.getItem('pv-config') || '{}') || {}; } catch (e) { return {}; } })();
+const cfgNascosto = (cat) => Array.isArray(CFG.nascondi) && CFG.nascondi.includes(cat);
 let selezionato = null;
 const schede = [];           // {f, el, vista, attiva, stampa, azioni}
 let attiva = null;
@@ -60,7 +64,7 @@ function analizzaVersioni() {
     const base = f.nome.slice(0, f.nome.length - (f.est ? f.est.length + 1 : 0));
     const m = RE_VER.exec(base);
     f.ultima = true; f.superati = 0;
-    if (!m) { f.chiave = null; continue; }
+    if (!m) { f.chiave = null; f.chiaveData = chiaveData(f, base); continue; }
     f.ver = m[3]; f.verOrd = /\d/.test(m[3]) ? parseInt(m[3], 10) : m[3].toUpperCase().charCodeAt(0) - 64;
     f.chiave = f.dir + '|' + m[1].toLowerCase().replace(/\s+/g, ' ') + '|' + f.est;
     if (!gruppi.has(f.chiave)) gruppi.set(f.chiave, []);
@@ -72,10 +76,31 @@ function analizzaVersioni() {
     g[0].superati = g.length - 1;
     for (const f of g.slice(1)) { f.ultima = false; f.supDa = g[0]; }
   }
+  // 2.1: file senza revNN -> criterio generico: stesso nome a meno di date, copie e parole come old/finale,
+  // stessa cartella e stesso tipo: l'ultima versione e' quella con la data di modifica piu' recente.
+  const perData = new Map();
+  if (CFG.perData !== false) for (const f of FILES) if (f.chiaveData) { if (!perData.has(f.chiaveData)) perData.set(f.chiaveData, []); perData.get(f.chiaveData).push(f); }
+  for (const g of perData.values()) {
+    if (g.length < 2) continue;
+    g.sort((a, b) => b.mtime - a.mtime);
+    for (const f of g) { f.chiave = f.chiaveData; f.perData = true; f.ver = giorno(f.mtime); }
+    g[0].superati = g.length - 1;
+    for (const f of g.slice(1)) { f.ultima = false; f.supDa = g[0]; }
+  }
+}
+const giorno = (t) => new Date(t * 1000).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit' });
+function chiaveData(f, base) {   // nome "ripulito": senza date, ore, (1), - Copia, old, def, finale, bozza...
+  let s = base.toLowerCase()
+    .replace(/(19|20)\d\d[-_. ]?[01]\d[-_. ]?[0-3]\d([-_. t]?[0-2]\d[-_.:h]?[0-5]\d([-_.:m]?[0-5]\d)?)?/g, ' ')
+    .replace(/\b[0-3]?\d[-_.][01]?\d[-_.](19|20)?\d\d\b/g, ' ')
+    .replace(/\(\d{1,3}\)|\[\d{1,3}\]/g, ' ')
+    .replace(/\b(copia|copy|kopie|copie|old|vecchio|vecchia|new|nuovo|nuova|def|definitivo|definitiva|final|finale|ultimo|ultima|bozza|draft|agg|aggiornato|aggiornata|updated)\b/g, ' ')
+    .replace(/[\s_\-.]+/g, ' ').trim();
+  return s ? f.dir + '|' + s + '|' + f.est + '|d' : null;
 }
 
 // ------------------------------------------------------------------ avvio
-let STATO_ = { versione: '2.0.1 web', data: '14/12/2026' };
+let STATO_ = { versione: '2.1.0 web', data: '14/12/2026' };
 // 1.2: dispositivo (testi e istruzioni). SUL = "sull'iPad" / "sul dispositivo Android"
 const ANDROID = /Android/i.test(navigator.userAgent);
 const SUL = 'sul dispositivo', DALL = 'dal dispositivo';
@@ -138,7 +163,7 @@ async function caricaAlbero(mantieni = false) {
   FILES = A.files.map(([dir, nome, size, mtime]) => {
     const est = estDi(nome);
     return { rel: (dir ? dir + '/' : '') + nome, dir, nome, est, cat: EST2CAT[est] || 'ALTRO', size, mtime };
-  });
+  }).filter((f) => !cfgNascosto(f.cat));
   analizzaVersioni();
   DIRS = new Map();
   for (const d of A.cartelle) DIRS.set(d, { sub: [], files: [] });
@@ -218,7 +243,11 @@ function conta(d) {
   for (const s of v.sub) n += conta(s);
   conteggi.set(d, n); return n;
 }
+// 2.3: DXF/DWG 3D riconosciuti dal nome («3D» come parola: …_3D.dxf, Nube_3D_…): badge arancione e apertura nella vista 3D
+const E3D = /(^|[^A-Za-z0-9])3D([^A-Za-z]|$)/i;
+const is3D = (f) => (f.est === 'dxf' || f.est === 'dwg') && E3D.test(f.nome);
 function iconaFile(f) {
+  if (is3D(f)) return el('span', { class: 'ic ic3d', title: 'Disegno 3D: si apre in assonometria con orbita 3D', text: f.est.toUpperCase() + ' 3D' });
   const c = CAT[f.cat]; return el('span', { class: 'ic', style: `background:${c ? c.col : '#9aa5ab'}`, text: (f.est || '?').slice(0, 4).toUpperCase() });
 }
 function rigaFile(f, livello, conPercorso = false, q = '') {
@@ -228,7 +257,7 @@ function rigaFile(f, livello, conPercorso = false, q = '') {
   else nm.textContent = f.nome;
   if (conPercorso) nm.append(el('span', { class: 'ris-perc', text: f.dir || '(radice)' }));
   r.append(el('span', { class: 'fr' }), iconaFile(f), nm);
-  if (f.chiave && (f.superati || !f.ultima)) r.append(el('span', { class: 'ver' + (f.ultima ? '' : ' vecchia'), title: f.ultima ? `Ultima versione (${f.superati} precedenti nella stessa cartella)` : `Superata da ${f.supDa.nome}`, text: (f.ultima ? '★ ' : '') + f.ver }));
+  if (f.chiave && (f.superati || !f.ultima)) r.append(el('span', { class: 'ver' + (f.ultima ? '' : ' vecchia'), title: (f.ultima ? `Ultima versione (${f.superati} precedenti nella stessa cartella)` : `Superata da ${f.supDa.nome}`) + (f.perData ? ' · criterio: data di modifica più recente (nome senza revisione)' : ''), text: (f.ultima ? '★ ' : '') + f.ver }));
   r.append(el('span', { class: 'dim', text: kB(f.size) }));
   r.onclick = () => apriFile(f);
   return r;
@@ -277,7 +306,8 @@ function disegnaAlbero() {
       const nome = s.slice(s.lastIndexOf('/') + 1);
       const r = el('div', { class: 'nodo cartella' + (aperta ? ' aperta' : ''), role: 'treeitem', 'aria-expanded': String(aperta), style: `--l:${liv}`, title: s },
         el('span', { class: 'fr', text: '▶' }), el('span', { class: 'cart' }), el('span', { class: 'nm', text: nome }), el('span', { class: 'ct', text: n.toLocaleString('it-IT') }),
-        el('button', { class: 'solo-cap', title: 'Mostra solo questo capitolo', 'aria-label': 'Mostra solo ' + nome, text: '◎', onclick: (e) => { e.stopPropagation(); impostaCapitolo(s); } }));
+        el('button', { class: 'solo-cap', title: 'Mostra solo questo capitolo', 'aria-label': 'Mostra solo ' + nome, text: '◎', onclick: (e) => { e.stopPropagation(); impostaCapitolo(s); } }),
+        el('button', { class: 'solo-cap conf-cap' + (confrontoA === s ? ' scelta' : ''), title: confrontoA === s ? 'Cartella A del confronto (clic per annullare)' : confrontoA ? 'Confronta con la cartella A' : 'Confronta questa cartella con un\'altra', 'aria-label': 'Confronta ' + nome, text: '⇄', onclick: (e) => { e.stopPropagation(); confrontaCartella(s); } }));
       r.onclick = () => { if (aperte.has(s)) aperte.delete(s); else aperte.add(s); salvaAperte(); disegnaAlbero(); };
       frag.append(r);
       if (aperta) giu(s, liv + 1);
@@ -293,17 +323,20 @@ function disegnaAlbero() {
 function chiudiTutte() { for (const s of [...schede]) chiudi(s); }
 function chiudi(s) {
   const i = schede.indexOf(s); if (i < 0) return;
-  s.el.remove(); s.vista.remove(); schede.splice(i, 1); s.chiusura?.();
+  s.el.remove(); s.box.remove(); schede.splice(i, 1); s.chiusura?.(); disponi();
   if (attiva === s) { attiva = null; const altra = schede[Math.min(i, schede.length - 1)]; if (altra) attiva_(altra); else vuota(); }
 }
 function vuota() { if (TELEFONO()) document.body.classList.remove('senza-lato'); $('vista-vuota').classList.add('attiva'); $('barra-file').style.display = 'none'; selezionato = null; marcaSel(); }
 function marcaSel() { document.querySelectorAll('#albero .nodo.file').forEach((n) => n.classList.toggle('sel', n.dataset.rel === selezionato)); }
 function attiva_(s) {
-  for (const x of schede) { x.el.classList.toggle('attiva', x === s); x.vista.classList.toggle('attiva', x === s); }
+  for (const x of schede) { x.el.classList.toggle('attiva', x === s); x.box.classList.toggle('attiva', x === s); }
+  if (modoViste === 'lib') s.box.style.zIndex = ++zTop;
   $('vista-vuota').classList.remove('attiva');
   attiva = s; selezionato = s.f.rel; marcaSel();
   const f = s.f;
   $('barra-file').style.display = 'flex';
+  for (const id of ['b-stampa-win', 'b-esplora', 'b-apri']) { const b = $(id); if (b) b.classList.toggle('nascosto-virt', !!f.virtuale); }
+  if (f.virtuale) { $('dett').innerHTML = `<b>${esc(f.nome)}</b>`; $('dett').title = f.rel; const az = $('azioni-vista'); az.innerHTML = ''; for (const b of s.azioni) az.append(b); return; }
   $('dett').innerHTML = `<b>${esc(f.nome)}</b> &nbsp; ${esc(f.dir || '(radice)')} · ${kB(f.size)} · ${data(f.mtime)}` +
     (f.chiave && !f.ultima ? ` · <span style="color:#8a6d00">superata da ${esc(f.supDa.nome)}</span>` : f.superati ? ` · <span style="color:#1f5c3f">ultima versione</span>` : '');
   $('dett').title = f.rel;
@@ -316,9 +349,124 @@ function nuovaScheda(f) {
   s.el = el('div', { class: 'scheda', role: 'tab', title: f.rel, onclick: () => attiva_(s), onauxclick: (e) => { if (e.button === 1) chiudi(s); } },
     iconaFile(f), el('span', { class: 'nm', text: f.nome }), el('button', { class: 'x', title: 'Chiudi', text: '×', onclick: (e) => { e.stopPropagation(); chiudi(s); } }));
   s.vista = el('div', { class: 'vista' });
-  $('schede').append(s.el); $('viste').append(s.vista); schede.push(s);
+  // 2.1: ogni vista sta in un riquadro con barra del titolo (visibile solo nei modi Affiancati e Finestre libere)
+  s.box = el('div', { class: 'vbox', onpointerdown: () => { if (attiva !== s) attiva_(s); } },
+    el('div', { class: 'vtit', title: f.rel, onpointerdown: (e) => trascina(e, s) }, iconaFile(f), el('span', { class: 'nm', text: f.nome }, f.dir ? el('small', { text: '  ' + f.dir }) : null),
+      el('button', { class: 'x', title: 'Chiudi', text: '×', onpointerdown: (e) => e.stopPropagation(), onclick: (e) => { e.stopPropagation(); chiudi(s); } })),
+    s.vista);
+  $('schede').append(s.el); $('viste').append(s.box); schede.push(s); disponi();
   return s;
 }
+// ------------------------------------------------------------------ 2.1 confronto: più file insieme
+// Modi: 'una' = un file alla volta (schede), 'aff' = tutti i file aperti affiancati, 'lib' = finestre libere.
+let modoViste = localStorage.getItem('pv-disposizione') || 'una', zTop = 10, nLib = 0;
+function disponi() {
+  const v = $('viste'), n = schede.length, m = n ? modoViste : 'una';
+  v.classList.toggle('aff', m === 'aff'); v.classList.toggle('lib', m === 'lib');
+  v.style.setProperty('--col', n <= 3 ? Math.max(1, n) : n === 4 ? 2 : n <= 9 ? 3 : 4);
+  for (const s of schede) {
+    if (m === 'lib') {
+      if (s.pos && s.box.style.width) { s.pos.w = s.box.offsetWidth; s.pos.h = s.box.offsetHeight; }
+      s.pos ??= posIniziale();
+      Object.assign(s.box.style, { left: s.pos.x + 'px', top: s.pos.y + 'px', width: s.pos.w + 'px', height: s.pos.h + 'px' });
+    } else s.box.style.cssText = '';
+  }
+  document.querySelectorAll('#disp button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === modoViste)));
+}
+function posIniziale() {
+  const r = $('viste').getBoundingClientRect(), k = nLib++ % 8;
+  return { x: 14 + k * 30, y: 10 + k * 26, w: Math.round(Math.max(320, r.width * 0.55)), h: Math.round(Math.max(240, r.height * 0.62)) };
+}
+function trascina(e, s) {             // sposta una finestra libera trascinando la sua barra del titolo
+  if (modoViste !== 'lib' || e.button !== 0) return;
+  const t = e.currentTarget, x0 = e.clientX - s.box.offsetLeft, y0 = e.clientY - s.box.offsetTop;
+  t.setPointerCapture(e.pointerId); e.preventDefault();
+  t.onpointermove = (ev) => {
+    s.pos.x = Math.max(0, ev.clientX - x0); s.pos.y = Math.max(0, ev.clientY - y0);
+    s.box.style.left = s.pos.x + 'px'; s.box.style.top = s.pos.y + 'px';
+  };
+  t.onpointerup = () => { t.onpointermove = t.onpointerup = null; };
+}
+function impostaDisposizione(m) {
+  modoViste = m; localStorage.setItem('pv-disposizione', m); disponi();
+  if (m !== 'una' && schede.length < 2) avvisoStampa('Confronto: apri altri file dall\'elenco (o con ⇄ confronta due cartelle). Ogni file aperto si aggiunge accanto agli altri.', false, 6000);
+}
+document.querySelectorAll('#disp button').forEach((b) => { b.onclick = () => impostaDisposizione(b.dataset.m); });
+addEventListener('blur', () => setTimeout(() => {   // un clic dentro un visualizzatore (iframe) rende attivo quel file
+  const fr = document.activeElement;
+  if (fr && fr.tagName === 'IFRAME') { const s = schede.find((x) => x.box.contains(fr)); if (s && s !== attiva) attiva_(s); }
+}, 0));
+
+// ------------------------------------------------------------------ 2.1 confronto di due cartelle
+let confrontoA = null;
+function confrontaCartella(d) {
+  if (!confrontoA || confrontoA === d) {
+    confrontoA = confrontoA === d ? null : d; disegnaAlbero();
+    avvisoStampa(confrontoA ? `Cartella A: ${d}. Ora premi ⇄ sulla seconda cartella da confrontare.` : 'Confronto annullato.', false, 7000);
+    return;
+  }
+  const a = confrontoA; confrontoA = null; disegnaAlbero(); avvisoStampa('', false); apriConfronto(a, d);
+}
+function apriConfronto(a, b) {
+  const nome = (d) => d.slice(d.lastIndexOf('/') + 1) || d;
+  const sotto = (d) => { const m = new Map(); for (const f of FILES) if (f.rel.startsWith(d + '/')) m.set(f.rel.slice(d.length + 1).toLowerCase(), f); return m; };
+  const A = sotto(a), B = sotto(b), righe = [];
+  for (const [k, fa] of A) {
+    const fb = B.get(k);
+    if (!fb) { righe.push({ k, fa, stato: 'soloA', p: fa.rel.slice(a.length + 1) }); continue; }
+    const uguali = fa.size === fb.size && Math.abs(fa.mtime - fb.mtime) < 3;
+    righe.push({ k, fa, fb, stato: uguali ? 'uguale' : 'diverso', p: fa.rel.slice(a.length + 1) });
+  }
+  for (const [k, fb] of B) if (!A.has(k)) righe.push({ k, fb, stato: 'soloB', p: fb.rel.slice(b.length + 1) });
+  // file presenti da una sola parte ma con revisione diversa dello stesso documento (rev02 <-> rev03)
+  const chiaveRev = (k) => { const i = k.lastIndexOf('.'), base = i > 0 ? k.slice(0, i) : k, m = RE_VER.exec(base); return m ? m[1] + '|' + k.slice(i + 1) : null; };
+  const soloB = new Map();
+  for (const r of righe) if (r.stato === 'soloB') { const c = chiaveRev(r.k); if (c) soloB.set(c, r); }
+  for (const r of righe) if (r.stato === 'soloA') {
+    const c = chiaveRev(r.k), rb = c && soloB.get(c);
+    if (rb && !rb.unita) { r.fb = rb.fb; r.stato = 'revisione'; rb.unita = true; }
+  }
+  const tutte = righe.filter((r) => !r.unita).sort((x, y) => x.k.localeCompare(y.k));
+  const f = { rel: '⇄ ' + a + ' ↔ ' + b, nome: nome(a) + ' ↔ ' + nome(b), dir: '', est: '⇄', cat: 'ALTRO', size: 0, mtime: Date.now() / 1000 };
+  const s0 = schede.find((s) => s.f.rel === f.rel); if (s0) chiudi(s0);
+  const s = nuovaScheda(f); attiva_(s);
+  const ETI = { diverso: ['Diverso', '#b45309'], revisione: ['Revisione diversa', '#7c3aed'], soloA: ['Solo in A', '#1d4ed8'], soloB: ['Solo in B', '#0f766e'], uguale: ['Uguale', '#4b5563'] };
+  const conta = (st) => tutte.filter((r) => r.stato === st).length;
+  let filtro = tutte.length - conta('uguale') ? 'diff' : 'tutti';
+  const corpo = el('div', { class: 'conf-corpo' });
+  const cella = (g, altro) => g ? el('td', { class: 'conf-f' + (altro && g.mtime > altro.mtime + 2 ? ' piu-recente' : '') },
+    el('a', { href: '#', text: g.rel.slice(g.rel.lastIndexOf('/') + 1), title: 'Apri ' + g.rel, onclick: (e) => { e.preventDefault(); apriFile(g); } }),
+    el('small', { text: ` ${kB(g.size)} · ${data(g.mtime)}` })) : el('td', { class: 'conf-f vuoto', text: '—' });
+  function disegna() {
+    corpo.innerHTML = '';
+    const vis = tutte.filter((r) => filtro === 'tutti' || (filtro === 'diff' ? r.stato !== 'uguale' : r.stato === filtro));
+    const t = el('table', { class: 'conf' }, el('thead', {}, el('tr', {}, el('th', { text: 'Percorso' }), el('th', { text: 'A · ' + nome(a) }), el('th', { text: 'B · ' + nome(b) }), el('th', { text: 'Stato' }), el('th', {}))));
+    const tb = el('tbody');
+    for (const r of vis.slice(0, 3000)) {
+      const cart = r.p.includes('/') ? r.p.slice(0, r.p.lastIndexOf('/')) : '';
+      tb.append(el('tr', {}, el('td', { class: 'conf-p', text: cart || '·' }), cella(r.fa, r.fb), cella(r.fb, r.fa),
+        el('td', {}, el('span', { class: 'conf-st', style: `background:${ETI[r.stato][1]}`, text: ETI[r.stato][0] })),
+        el('td', {}, r.fa && r.fb ? el('button', { class: 'b', text: 'Affianca', title: 'Apre i due file uno accanto all\'altro', onclick: () => affianca(r.fa, r.fb) }) : '', r.fa && r.fb && r.stato !== 'uguale' && typeof famigliaDiff === 'function' && famigliaDiff(r.fa) && famigliaDiff(r.fa) === famigliaDiff(r.fb) ? el('button', { class: 'b', text: '≠ Differenze', title: 'Confronta il contenuto dei due file', onclick: () => apriDiff(r.fa, r.fb) }) : '')));
+    }
+    t.append(tb); corpo.append(t);
+    if (vis.length > 3000) corpo.append(el('div', { class: 'avviso', text: `Mostrate 3000 righe su ${vis.length}.` }));
+    if (!vis.length) corpo.append(el('div', { class: 'attesa', text: 'Nessun file in questa categoria.' }));
+    barra.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.f === filtro)));
+  }
+  const bott = (cod, testo) => el('button', { class: 'b', 'data-f': cod, text: testo, onclick: () => { filtro = cod; disegna(); } });
+  const barra = el('div', { class: 'conf-barra' },
+    el('b', { text: 'Confronto di cartelle' }), el('span', { class: 'conf-ab', text: `A = ${a}   ·   B = ${b}` }),
+    bott('diff', `Differenze (${tutte.length - conta('uguale')})`), bott('diverso', `Diversi (${conta('diverso')})`), bott('revisione', `Revisione diversa (${conta('revisione')})`),
+    bott('soloA', `Solo in A (${conta('soloA')})`), bott('soloB', `Solo in B (${conta('soloB')})`), bott('uguale', `Uguali (${conta('uguale')})`), bott('tutti', `Tutti (${tutte.length})`));
+  s.vista.innerHTML = ''; s.vista.append(el('div', { class: 'conf-wrap' }, barra,
+    el('div', { class: 'nota', text: 'I file si abbinano per percorso relativo. «Diverso» = stessa posizione ma dimensione o data diverse (in verde il più recente). «Revisione diversa» = stesso documento con revNN diversa. Clic sul nome per aprirlo; «Affianca» li apre fianco a fianco.' }), corpo));
+  disegna();
+}
+function affianca(fa, fb) {
+  if (modoViste === 'una') impostaDisposizione('aff');
+  apriFile(fa); apriFile(fb);
+}
+
 function gemello(f, est) {       // stesso nome, altra estensione, stessa cartella
   const b = f.rel.slice(0, f.rel.length - f.est.length);
   return FILES.find((g) => g.rel.toLowerCase() === (b + est).toLowerCase());
@@ -332,6 +480,9 @@ function apriFile(f) {
   const s = nuovaScheda(f);
   const pdf = f.est !== 'pdf' && gemello(f, 'pdf');
   if (pdf) s.azioni.push(bottone('PDF gemello', () => apriFile(pdf), 'Apre il PDF con lo stesso nome nella stessa cartella'));
+  if (typeof LEGGIBILE_IA === 'function' && LEGGIBILE_IA(f)) s.azioni.push(bottone('🤖 Analizza', () => riassumiFile(f), 'Analisi del documento con l\'IA: riassunto, logico-grammaticale, semantica, esegetica su un argomento, revisione tecnica (gratis con claude.ai, oppure chiave API o modello locale)'));
+  if (typeof revisionaFile === 'function' && typeof ESA_LEGGIBILE === 'function' && ESA_LEGGIBILE(f) && f.est !== 'csv') s.azioni.push(bottone('🔎 Revisiona', () => revisionaFile(f), 'Revisione del documento con l\'IA: refusi, numeri incoerenti, norme superate, contenuti mancanti (con le pagine)'));
+  if (typeof famigliaDiff === 'function' && famigliaDiff(f)) s.azioni.push(bottone('≠ Confronta…', () => sceltaDiff(f), 'Confronta il contenuto con un\'altra versione e segnala le differenze'));
   attiva_(s);
   attesa(s, 'Lettura del file…');
   blobDi(f.rel).then((blob) => {
@@ -450,7 +601,7 @@ const VISTE = {
     s.immagine = () => fr.contentWindow.immagineStampa?.(3);
   },
   async cad(s, f, src) {
-    const fr = el('iframe', { src: 'cad/index.html?f=' + encodeURIComponent(f.rel), title: f.nome });
+    const fr = el('iframe', { src: (f.est === 'dxf' && is3D(f) ? 'cad/3d.html' : 'cad/index.html') + '?f=' + encodeURIComponent(f.rel), title: f.nome });
     s.vista.innerHTML = ''; s.vista.style.overflow = 'hidden'; s.vista.append(fr);
     s.stampa = () => fr.contentWindow.stampa?.();
     s.immagine = () => fr.contentWindow.immagineStampa?.(3);

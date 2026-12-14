@@ -24,8 +24,16 @@ immagini e testo, tutto in un'unica finestra, senza modificare nessun file.
   - DOC, RTF, XLS, PPT/PPTX convertiti in PDF con Microsoft Office o LibreOffice, se installati (su una copia temporanea);
   - file firmati `.p7m` (CAdES): estrae e mostra il documento contenuto.
 - **Stampa** con la finestra di stampa del sistema (stampante o plotter, formato carta), anche per le viste 3D e CAD.
-- **Sola lettura**: Project Viewer non scrive mai nella cartella del progetto. Niente viene inviato in rete.
-- Interfaccia in **italiano e inglese** (automatica, con selettore in alto).
+- **Confronto** di due file (PDF, Word, Excel: parole e celle cambiate) o di due cartelle/consegne; più file affiancati o in finestre libere.
+- **Strumenti IFC**: rendering realistico, piani e box di sezione, zoom finestra / zoom tutto, selezione multipla (Ctrl+clic, finestra e intersezione),
+  **controllo interferenze** sui triangoli con regole e falsi positivi, **controllo del modello** (dati mancanti, spazi di manutenzione, porte e vie d'esodo),
+  quantità per disciplina, esportazione **BCF 2.1**, Excel e report PDF. I DXF 3D si aprono in 3D e si convertono in IFC.
+- **Esame degli elaborati** (🔎 Esame): congruenza fra documenti (stesso dato con valori diversi, revisioni superate citate), cartigli e registro elaborati,
+  check-list (es. CAM, DNSH) abbinate alle pagine che le soddisfano, domande al progetto con risposta per file e pagina.
+- **Analisi con l'IA a richiesta** (🤖 Analizza, 🤖 Chiedi): riassunto, analisi logico-grammaticale, semantica, esegetica su un argomento, revisione tecnica.
+  Gratis copiando e incollando in claude.ai, oppure con la tua chiave Claude API (a consumo, con stima del costo) o con un modello locale (Ollama).
+- **Sola lettura**: Project Viewer non scrive mai nella cartella del progetto. Niente viene inviato in rete, salvo quando premi un pulsante di invio all'IA.
+- Interfaccia in **italiano e inglese** (automatica, con selettore in alto) e **manuale d'uso** bilingue (pulsante ? o F1).
 
 ![Disegno DXF](screenshots/desktop_dxf_it.png)
 

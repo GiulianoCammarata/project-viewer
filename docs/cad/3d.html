@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<script src="../i18n.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Disegno 3D · Project Viewer</title>
+<!-- PROJECT VIEWER - visualizzatore DXF 3D - versione 1.2 (14/12/2026): + Zoom tutto / finestra sui layer accesi, ⇩ Crea IFC: linee, polilinee 3D, 3DFACE, SOLID, polyface e polygon mesh,
+     cerchi/archi con estrusione, blocchi (INSERT annidati), testi; vista salvata nel file (VPORT *ACTIVE), orbita 3D, viste standard. -->
+<link rel="stylesheet" href="../app.css">
+<script type="importmap">{"imports": {"three": "../ifc/lib/three.module.min.js"}}</script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:var(--fondo)}
+.barra{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 10px;background:#fff;border-bottom:1px solid var(--linea);box-sizing:border-box}
+.barra .tit{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30%}
+.barra .info{color:var(--grigio);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:80px}
+.barra .gr{display:flex;gap:3px}.barra .gr .b{padding:0 7px}
+.tag3d{background:#d35400;color:#fff;border-radius:5px;padding:1px 6px;font-size:11px;font-weight:700}
+#corpo{position:absolute;top:var(--alto,45px);bottom:0;left:0;right:0;display:grid;grid-template-columns:1fr 240px}
+body.senza-layer #corpo{grid-template-columns:1fr 0}body.senza-layer #pannello{display:none}
+#vista{position:relative;overflow:hidden;background:#1b1f23}body.chiaro #vista{background:#fff}
+#vista canvas{display:block;width:100%;height:100%}
+#pannello{background:#fff;border-left:1px solid var(--linea);display:flex;flex-direction:column;min-height:0}
+#pannello h2{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--verde-scuro);margin:10px 12px 6px}
+#layer{overflow:auto;flex:1;padding:0 8px 10px 12px}
+.riga{display:flex;align-items:center;gap:6px;padding:2px 0;font-size:12.5px;cursor:pointer}
+.riga span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.25)}
+#hud{position:absolute;left:10px;bottom:10px;background:rgba(11,11,16,.75);color:#fff;padding:5px 10px;border-radius:6px;font-size:12px;pointer-events:none;max-width:75%}
+#stato{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(27,31,35,.82);color:#fff;font-size:15px;font-weight:600;z-index:3;text-align:center;padding:30px}
+#stato.errore{background:#fff;color:#8a1c1c;font-weight:500}
+.b[aria-pressed="true"]{background:var(--verde,#00a862);color:#fff}
+</style>
+</head>
+<body>
+<div class="barra" id="barra">
+  <span class="tag3d">3D</span><span class="tit" id="titolo">Disegno 3D</span>
+  <span class="info" id="info"></span>
+  <span class="gr" title="Viste standard">
+    <button class="b" data-v="file" title="Vista salvata nel file (VPORT *ACTIVE), come la apre AutoCAD">Vista del file</button>
+    <button class="b" data-v="pianta" title="Pianta (dall'alto)">Pianta</button>
+    <button class="b" data-v="so" title="Assonometria da sud-ovest">Iso SO</button>
+    <button class="b" data-v="se" title="Assonometria da sud-est">Iso SE</button>
+    <button class="b" data-v="ne" title="Assonometria da nord-est">Iso NE</button>
+    <button class="b" data-v="no" title="Assonometria da nord-ovest">Iso NO</button>
+    <button class="b" data-v="fronte" title="Prospetto frontale (da sud)">Fronte</button>
+    <button class="b" data-v="lato" title="Prospetto laterale (da est)">Lato</button>
+  </span>
+  <span class="gr" title="Zoom sui layer accesi">
+    <button class="b" id="b-zt" title="Inquadra a pieno schermo i soli layer accesi (doppio clic sulla vista)">⤢ Zoom tutto</button>
+    <button class="b" id="b-zf" aria-pressed="false" title="Trascina un rettangolo sulla zona da ingrandire">⬚ Zoom finestra</button>
+  </span>
+  <button class="b" id="b-orto" aria-pressed="true" title="Assonometria (proiezione parallela) o prospettiva">Assonometria</button>
+  <button class="b" id="b-testi" aria-pressed="true" title="Mostra o nasconde i testi">Testi</button>
+  <button class="b" id="b-sfondo">Sfondo bianco</button>
+  <button class="b" id="b-layer" aria-pressed="true">Layer</button>
+  <button class="b" id="b-2d" title="Apre lo stesso file nel visualizzatore 2D (pianta, layout)">Vista 2D</button>
+  <button class="b" id="b-ifc" title="Crea un file IFC nuovo con la geometria di questo DXF (un elemento per entità o blocco, raggruppati per layer). Il DXF non viene modificato; l'IFC va nella cartella Download.">⇩ Crea IFC</button>
+  <button class="b" id="b-png" title="Salva la vista come immagine PNG">PNG</button>
+  <button class="b" id="b-stampa" title="Stampa la vista su fondo bianco">Stampa</button>
+</div>
+<div id="corpo">
+  <div id="vista"><canvas id="c"></canvas><div id="hud">Sinistro ruota · destro, centrale o Maiusc+sinistro sposta · rotella zoom · doppio clic zoom tutto</div><div id="stato">Caricamento…</div></div>
+  <div id="pannello"><h2>Layer (<span id="n-layer">0</span>)</h2>
+    <div style="display:flex;gap:6px;margin:0 12px 6px"><button class="b" id="b-tutti">Tutti</button><button class="b" id="b-nessuno">Nessuno</button></div>
+    <div id="layer"></div></div>
+</div>
+<script type="module" src="./dxf3d.js"></script>
+</body>
+</html>

@@ -16,23 +16,42 @@
 
   const EN = /*DIZIONARIO*/{};
   const RX = /*REGOLE*/[];
-  const SALTA = '[translate="no"],[data-solo],script,style,textarea,pre,code,.testo,table.xl,.docx-sfondo,.docx-wrapper,.nm,.ris-perc,.p,#dett,#nome-prog,#perc-prog,.sf-perc,.sf-v,.recente,.no-i18n,#prop-corpo td,.prop-val';
+  const SALTA = '[translate="no"],[data-solo],script,style,textarea,pre,code,.testo,table.xl,.docx-sfondo,.docx-wrapper,.nm,.ris-perc,.p,#dett,#nome-prog,#perc-prog,.sf-perc,.sf-v,.recente,.no-i18n,#prop-corpo td,.prop-val,.ria-md,.ria-txt,table.diff-t,.diff-x td.ca,.diff-x td.cb,.diff-ab a,.diff-cand span,#dlg-diff select option';
   const fatti = new Set(Object.values(EN));
   const mancanti = window.__pvMancanti = new Set();
 
+  // parte: testo esatto, regola (con i gruppi tradotti a loro volta), "Parete × Solaio", "Parete × Canale: 4",
+  // "Revisione diversa (2)", "Dati mancanti: Nessun tipo", pezzi separati da " · " o "; "
+  function parte(x, prof = 0) {
+    if (EN[x] !== undefined) return EN[x];
+    if (prof > 4 || !/[A-Za-zÀ-ú]{2}/.test(x)) return undefined;
+    for (const [re, sost] of RX) {
+      const g = re.exec(x);
+      // $1 = gruppo così com'è; $T1 = gruppo tradotto a sua volta (solo dove la regola lo chiede)
+      if (g) return sost.replace(/\$(T?)(\d)/g, (_, tt, n) => { const v = g[+n] ?? ''; return tt ? (parte(v, prof + 1) ?? v) : v; });
+    }
+    for (const sep of [' · ', '; ']) {
+      if (x.includes(sep)) {
+        const p = x.split(sep), q = p.map((y) => parte(y, prof + 1) ?? y);
+        return q.some((y, i) => y !== p[i]) ? q.join(sep) : undefined;
+      }
+    }
+    let mm = /^(.+?)(: \d+| \(\d+\))$/.exec(x);
+    if (mm) { const h = parte(mm[1], prof + 1); if (h !== undefined) return h + mm[2]; }
+    if (x.includes(' × ')) {
+      const p = x.split(' × '), q = p.map((y) => EN[y] ?? y);
+      if (q.some((y, i) => y !== p[i])) return q.join(' × ');
+    }
+    mm = /^([^:]{2,60}): (.+)$/.exec(x);
+    if (mm) { const h = parte(mm[1], prof + 1), c = parte(mm[2], prof + 1); if (h !== undefined && c !== undefined) return h + ': ' + c; }
+    return undefined;
+  }
   function tr(s) {
     if (L === 'it' || !s) return s;
     const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
     const t = m[2];
     if (!t || !/[A-Za-zÀ-ú]{2}/.test(t) || fatti.has(t)) return s;
-    let r = EN[t];
-    if (r === undefined) {
-      for (const [re, sost] of RX) { if (re.test(t)) { r = t.replace(re, sost); break; } }
-    }
-    if (r === undefined && t.includes(' · ')) {            // es. "ARC · Architettonico": parti tradotte una per una
-      const parti = t.split(' · '), tp = parti.map((x) => EN[x] ?? x);
-      if (tp.some((x, i) => x !== parti[i])) r = tp.join(' · ');
-    }
+    const r = parte(t);
     if (r === undefined) { mancanti.add(t); return s; }
     fatti.add(r);
     return m[1] + r + m[3];

@@ -1,0 +1,4 @@
+Project Viewer 1.7.2 / 2.1 (14/12/2026): patch applicata a cad.js (OrbitControls di dxf-viewer):
+- mouseButtons = {LEFT: PAN, MIDDLE: PAN, RIGHT: PAN}: si sposta il disegno con qualsiasi tasto, la rotella fa lo zoom;
+- Maiusc/Ctrl + tasto sinistro: sposta (prima non faceva nulla perché la rotazione è disattivata nel 2D).
+Dopo una nuova build di cad.js riapplicare: vedi stringhe 'case qn.PAN' e 'mouseButtons={LEFT:qn.PAN'.

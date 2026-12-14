@@ -24,8 +24,16 @@ all in one window, without changing a single file.
   - DOC, RTF, XLS, PPT/PPTX converted to PDF with Microsoft Office or LibreOffice if installed (on a temporary copy);
   - signed files `.p7m` (CAdES): the document inside is extracted and shown.
 - **Printing** with the system print dialog (printer or plotter, paper size), also for 3D and CAD views.
-- **Read only**: Project Viewer never writes into the project folder. Nothing is sent over the Internet.
-- Interface in **English and Italian** (automatic, with a selector at the top).
+- **Compare** two files (PDF, Word, Excel: changed words and cells) or two folders/deliveries; open several files side by side or in free windows.
+- **IFC tools**: realistic rendering, section planes and section box, zoom window / zoom all, multiple selection (Ctrl+click, window and crossing),
+  **clash detection** on the triangles with rules and false positives, **model checking** (missing data, maintenance spaces, doors and escape routes),
+  quantities by discipline, export to **BCF 2.1**, Excel and PDF report. 3D DXF files open in 3D and can be converted to IFC.
+- **Document review** (🔎 Review): consistency between documents (same data with different values, superseded revisions cited), title blocks and
+  document register, checklists (e.g. CAM, DNSH) matched to the pages that satisfy them, questions to the project answered with file and page.
+- **AI analysis on request** (🤖 Analyse, 🤖 Ask): summary, grammatical, semantic and exegetical analysis on a topic, technical review.
+  Free by copy and paste into claude.ai, or with your own Claude API key (pay per use, cost estimate first), or a local model (Ollama).
+- **Read only**: Project Viewer never writes into the project folder. Nothing is sent over the Internet unless you press an AI send button.
+- Interface in **English and Italian** (automatic, with a selector at the top) and a bilingual **user manual** (? button or F1).
 
 ![DXF drawing](screenshots/desktop_dxf_en.png)
 

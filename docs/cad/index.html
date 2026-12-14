@@ -46,6 +46,7 @@ body.senza-layer #pannello{display:none}
   <button class="b" id="b-misura" aria-pressed="false" title="Distanza tra due punti (Esc per uscire)">Misura</button>
   <button class="b" id="b-sfondo">Sfondo bianco</button>
   <button class="b" id="b-layer" aria-pressed="true">Layer</button>
+  <button class="b" id="b-3d" style="display:none;background:#d35400;color:#fff;border-color:#d35400" title="Apre il DXF nella vista 3D: assonometria, orbita, viste Pianta/Iso/Fronte/Lato">🧊 Vista 3D</button>
   <button class="b" id="b-png" title="Salva la vista corrente come immagine PNG">PNG</button>
   <button class="b" id="b-stampa" title="Stampa la vista corrente su fondo bianco">Stampa</button>
 </div>
@@ -65,5 +66,14 @@ body.senza-layer #pannello{display:none}
 <script>/* 1.2: sul telefono il pannello layer parte chiuso */
 if (matchMedia('(max-width:700px)').matches) { document.body.classList.add('senza-layer'); document.getElementById('b-layer').setAttribute('aria-pressed', 'false'); }</script>
 <script type="module" src="./cad.js"></script>
+<script>/* 2.3: pulsante «Vista 3D» per i DXF; se il disegno ha quote Z diverse, lo si segnala */
+(async () => { const q = new URLSearchParams(location.search), f = q.get('f') || '', b = document.getElementById('b-3d');
+  if (!/\.dxf$/i.test(f)) return; b.style.display = ''; b.onclick = () => { q.delete('no3d'); location.href = '3d.html?' + q.toString(); };
+  try { const u = q.get('u') || '/file/' + f.split('/').map(encodeURIComponent).join('/');
+    const r = await fetch(u, { headers: { Range: 'bytes=0-4000000' } }); const t = await r.text();
+    const z = t.match(/\n\s*3[0-3]\r?\n\s*(-?[0-9.eE+-]+)/g) || []; let n = 0;
+    for (const m of z) { const v = Math.abs(parseFloat(m.split(/\r?\n/).pop())); if (v > 1e-6 && v < 1e19) n++; }
+    if (n > 20) { b.textContent = '🧊 Disegno 3D: apri in 3D'; b.title = 'Il disegno contiene ' + n + '+ punti con quota Z: aprilo nella vista 3D'; }
+  } catch (e) { /* */ } })();</script>
 </body>
 </html>

@@ -1,14 +1,20 @@
 // PROJECT VIEWER - service worker - versione 2.0.0 (14/12/2026)
 // Mette in cache tutta l'app alla prima apertura: dopo funziona anche senza rete. I file dei progetti NON passano di qui.
-const VERSIONE = 'pv-f193f7c001';
+const VERSIONE = 'pv-9b407d41f0';
 const FILE = [
+"aiuto.html",
 "app.css",
 "app.js",
+"cad/3d.html",
 "cad/cad-worker.js",
 "cad/cad.js",
+"cad/dxf3d.js",
 "cad/index.html",
 "cad/libredwg-web.js",
 "cad/libredwg-web.wasm",
+"config.js",
+"differenze.js",
+"esame.js",
 "fonte.js",
 "fonts/DejaVuSans.ttf",
 "fonts/DejaVuSansCondensed.ttf",
@@ -20,6 +26,9 @@ const FILE = [
 "ifc/index.html",
 "ifc/lib/OrbitControls.js",
 "ifc/lib/PointerLockControls.js",
+"ifc/lib/RoomEnvironment.js",
+"ifc/lib/bvh.js",
+"ifc/lib/postfx.js",
 "ifc/lib/three.module.min.js",
 "ifc/lib/web-ifc-api.js",
 "ifc/lib/web-ifc-mt.wasm",
@@ -31,7 +40,8 @@ const FILE = [
 "lib/pdfjs/pdf.min.js",
 "lib/pdfjs/pdf.worker.min.js",
 "lib/xlsx.full.min.js",
-"manifest.webmanifest"
+"manifest.webmanifest",
+"riassunto.js"
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSIONE).then((c) => c.addAll(['./', ...FILE])).then(() => self.skipWaiting()));

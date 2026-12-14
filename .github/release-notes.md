@@ -1,3 +1,11 @@
+### What's new in 2.1 · Novità della 2.1
+- **AI analysis** of a document (🤖 Analyse): summary, grammatical, semantic, exegetical on a topic, technical review; long documents split into parts by pages. Free via claude.ai copy and paste, or your own API key, or Ollama.
+- **Document review** (🔎 Review): consistency between documents, title blocks and register, checklists, questions answered with file and page.
+- **IFC**: realistic rendering, sections and section box, multiple selection, clash detection with rules and false positives, model checking, quantities, BCF 2.1 / Excel / PDF.
+- **3D DXF** in 3D and conversion to IFC; **compare** files and folders; **⚙ Settings**; read-only «Open with program»; bilingual **user manual** (? or F1).
+
+---
+
 **Windows** (nothing to install): download `ProjectViewer-…-windows-x64.zip`, unzip it, double-click **Project Viewer.exe**.
 **macOS**: download `ProjectViewer-…-macos.zip`, unzip it, double-click **Project Viewer.command** (first time: right-click → Open).
 **iPad / iPhone / Android**: https://giulianocammarata.github.io/project-viewer/

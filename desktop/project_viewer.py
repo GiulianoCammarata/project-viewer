@@ -15,10 +15,12 @@ PV_NASCONDI (folder names to hide, separated by ";", "*" allowed, e.g. "OLD*;_AR
 
 Il codice è commentato in italiano (lingua del progetto originale); l'interfaccia è in italiano e inglese.
 """
+import stat
+import re
 import glob, hashlib, http.server, json, mimetypes, os, shutil, socket, subprocess, sys, tempfile, threading
-import time, urllib.parse, webbrowser
+import time, urllib.error, urllib.parse, urllib.request, webbrowser
 
-VERSIONE = "2.0.1"
+VERSIONE = "2.1.0"
 DATA_VERSIONE = "14/12/2026"
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
@@ -655,6 +657,99 @@ def converti_p7m(p):
 
 
 # ------------------------------------------------------------------ server HTTP
+# ------------------------------------------------------------------ 2.1 riassunto con l'intelligenza artificiale (facoltativo)
+# Tre vie: (1) gratuita: il testo preparato si incolla in claude.ai (nessun dato passa da qui);
+# (2) chiave Claude API personale dell'utente, salvata SOLO su questo PC in BASE_DATI/ia.json, mai nel programma;
+# (3) modello locale gratuito Ollama (http://127.0.0.1:11434), se installato.
+IA_FILE = os.path.join(BASE_DATI, "ia.json")
+IA_MODELLI = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50)}
+URL_CONSENTITI = ("https://claude.ai/", "https://console.anthropic.com/", "https://platform.claude.com/", "https://ollama.com/")
+
+
+def ia_leggi():
+    try:
+        with open(IA_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def ia_salva(chiave, modello):
+    os.makedirs(BASE_DATI, exist_ok=True)
+    d = ia_leggi()
+    if chiave is not None:
+        chiave = chiave.strip()
+        if chiave:
+            d["chiave"] = chiave
+        else:
+            d.pop("chiave", None)
+    if modello in IA_MODELLI:
+        d["modello"] = modello
+    with open(IA_FILE, "w", encoding="utf-8") as f:
+        json.dump(d, f)
+    try:
+        os.chmod(IA_FILE, 0o600)
+    except OSError:
+        pass
+
+
+def ollama_modelli():
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=0.6) as r:
+            return [m.get("name") for m in json.load(r).get("models", []) if m.get("name")]
+    except Exception:
+        return None
+
+
+def ia_stato():
+    d = ia_leggi()
+    return {"chiave": bool(d.get("chiave")), "finale": (d.get("chiave") or "")[-4:], "modello": d.get("modello") or "claude-opus-5-5",
+            "prezzi": IA_MODELLI, "ollama": ollama_modelli()}
+
+
+def ia_claude(testo, max_tokens=8000):
+    d = ia_leggi()
+    if not d.get("chiave"):
+        raise ValueError("Nessuna chiave Claude API impostata")
+    modello = d.get("modello") if d.get("modello") in IA_MODELLI else "claude-opus-5-5"
+    corpo = {"model": modello, "max_tokens": int(max_tokens), "messages": [{"role": "user", "content": testo}]}
+    intest = {"content-type": "application/json", "x-api-key": d["chiave"], "anthropic-version": "2026-10-21"}
+    if modello != "claude-haiku-5-5":     # se un filtro rifiuta la richiesta, il server riprova da solo con un altro modello
+        corpo["fallbacks"] = "default"; intest["anthropic-beta"] = "server-side-fallback-2026-07-01"
+    req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(corpo).encode("utf-8"), headers=intest, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=600) as r:
+            ris = json.load(r)
+    except urllib.error.HTTPError as e:
+        try:
+            msg = json.load(e).get("error", {}).get("message") or str(e)
+        except Exception:
+            msg = str(e)
+        raise ValueError(f"Claude API {e.code}: {msg}")
+    testo_out = "\n".join(b.get("text", "") for b in ris.get("content", []) if b.get("type") == "text").strip()
+    if ris.get("stop_reason") == "refusal" and not testo_out:
+        raise ValueError("La richiesta è stata rifiutata dal modello.")
+    u = ris.get("usage", {})
+    pi, po = IA_MODELLI.get(ris.get("model") or modello, IA_MODELLI[modello])
+    costo = (u.get("input_tokens", 0) * pi + u.get("output_tokens", 0) * po) / 1e6
+    return {"testo": testo_out, "modello": ris.get("model") or modello, "input": u.get("input_tokens", 0), "output": u.get("output_tokens", 0),
+            "costo": round(costo, 4), "troncato": ris.get("stop_reason") == "max_tokens"}
+
+
+def ia_ollama(testo, modello):
+    ms = ollama_modelli()
+    if not ms:
+        raise ValueError("Ollama non risponde su 127.0.0.1:11434")
+    modello = modello if modello in ms else ms[0]
+    req = urllib.request.Request("http://127.0.0.1:11434/api/generate", data=json.dumps({"model": modello, "prompt": testo, "stream": False}).encode("utf-8"),
+                                 headers={"content-type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=1800) as r:
+        ris = json.load(r)
+    return {"testo": (ris.get("response") or "").strip(), "modello": modello, "costo": 0}
+
+
+
 class Gestore(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "ProjectViewer/" + VERSIONE
@@ -766,9 +861,28 @@ class Gestore(http.server.BaseHTTPRequestHandler):
                 return self._json(stampa_windows(f, q.get("n") or "Vista", "immagine"))
             except Exception as e:
                 return self._json({"errore": str(e)}, 500)
+        if u.path in ("/api/ia_chiave", "/api/ia_claude", "/api/ia_ollama"):    # 2.1 riassunto con l'IA
+            try:
+                d = json.loads(corpo.decode("utf-8") or "{}")
+                if u.path == "/api/ia_chiave":
+                    ia_salva(d.get("chiave"), d.get("modello"))
+                    return self._json(ia_stato())
+                if u.path == "/api/ia_claude":
+                    return self._json(ia_claude(str(d.get("testo", ""))[:900000], d.get("max_tokens") or 8000))
+                return self._json(ia_ollama(str(d.get("testo", ""))[:900000], d.get("modello") or ""))
+            except Exception as e:
+                return self._json({"errore": str(e)}, 400)
         return self._json({"errore": "API sconosciuta"}, 404)
 
     def _api(self, nome, q):
+        if nome == "ia_stato":
+            return self._json(ia_stato())
+        if nome == "apri_url":            # solo indirizzi noti (claude.ai, console), nel browser predefinito
+            url = q.get("u", "")
+            if not url.startswith(URL_CONSENTITI):
+                return self._json({"errore": "Indirizzo non consentito"}, 400)
+            webbrowser.open(url)
+            return self._json({"ok": True})
         if nome == "stato":
             return self._json({"versione": VERSIONE, "data": DATA_VERSIONE, "radice": STATO["radice"],
                                "recenti": [r for r in STATO["recenti"] if os.path.isdir(r)], "strumenti": STRUMENTI,
@@ -827,13 +941,25 @@ class Gestore(http.server.BaseHTTPRequestHandler):
                 return self._json(stampa_windows(orig, nome_v, modo))
             except Exception as e:
                 return self._json({"errore": str(e)}, 500)
-        if nome == "apri":       # apre con il programma predefinito di Windows (es. nanoCAD per i DWG)
+        if nome == "apri":       # 1.7.1: si esce dal viewer; per default copia temporanea in sola lettura
             p = percorso_sicuro(q.get("p", ""))
-            if WIN:
-                os.startfile(p)
-            elif MAC:
-                subprocess.Popen(["open", p])
-            return self._json({"ok": WIN or MAC})
+            try:
+                return self._json(apri_con(p, originale=q.get("originale") == "1", prog=q.get("prog", ""), scegli=q.get("scegli") == "1"))
+            except Exception as e:
+                return self._json({"errore": str(e)}, 500)
+        if nome == "assoc":      # programma predefinito per l'estensione del file
+            p = q.get("p", "")
+            return self._json({"predefinito": programma_predefinito(os.path.splitext(p)[1].lower()), "win": WIN, "mac": MAC})
+        if nome == "programmi":  # 1.7.5: elenco dei programmi installati (registro di Windows)
+            try:
+                return self._json(programmi_installati(q.get("ext", "")))
+            except Exception as e:
+                return self._json({"errore": str(e), "consigliati": [], "tutti": []})
+        if nome == "scegli_programma":
+            try:
+                return self._json({"prog": scegli_programma()})
+            except Exception as e:
+                return self._json({"errore": str(e)}, 500)
         if nome == "esplora":    # mostra il file in Esplora risorse
             p = percorso_sicuro(q.get("p", ""))
             if WIN:
@@ -842,6 +968,245 @@ class Gestore(http.server.BaseHTTPRequestHandler):
                 subprocess.Popen(["open", "-R", p] if os.path.isfile(p) else ["open", p])
             return self._json({"ok": WIN or MAC})
         return self._json({"errore": "API sconosciuta"}, 404)
+
+
+# ------------------------------------------------------------------ 1.7.1 / 2.1: "Apri con programma" (si esce dal viewer)
+# Per default si apre una COPIA TEMPORANEA in sola lettura (%LOCALAPPDATA%\ProjectViewer\aperti): l'originale non si tocca.
+# Il file originale si apre solo se l'utente lo chiede esplicitamente ("consenti la modifica").
+APERTI = os.path.join(BASE_DATI, "aperti")
+PS_PROGRAMMA = r"""[Console]::OutputEncoding=[Text.Encoding]::UTF8
+Add-Type -AssemblyName System.Windows.Forms
+$f=New-Object System.Windows.Forms.OpenFileDialog
+$f.Title='PROJECT VIEWER - scegli il programma con cui aprire i file'
+$f.Filter='Programmi (*.exe)|*.exe'
+if (Test-Path -LiteralPath $env:ProgramFiles) { $f.InitialDirectory=$env:ProgramFiles }
+$t=New-Object System.Windows.Forms.Form; $t.TopMost=$true; $t.ShowInTaskbar=$false
+if ($f.ShowDialog($t) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.FileName) }
+$t.Dispose()"""
+
+
+def programma_predefinito(ext):
+    """Nome del programma associato all'estensione (Windows: AssocQueryString; Mac: non rilevato), "" se nessuno."""
+    if not WIN or not ext:
+        return ""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        f = ctypes.windll.shlwapi.AssocQueryStringW
+        f.argtypes = [wintypes.DWORD, wintypes.DWORD, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
+        for tipo in (4, 2):   # ASSOCSTR_FRIENDLYAPPNAME, poi ASSOCSTR_EXECUTABLE
+            n = wintypes.DWORD(1024); buf = ctypes.create_unicode_buffer(1024)
+            if f(0x400, tipo, ext, None, buf, ctypes.byref(n)) == 0 and buf.value:
+                if tipo == 2 and buf.value.lower().endswith(("openwith.exe", "rundll32.exe")):
+                    return ""
+                return buf.value
+    except Exception:
+        pass
+    return ""
+
+
+def pulisci_aperti(giorni=7):
+    """Toglie le copie temporanee aperte più di 7 giorni fa (togliendo prima l'attributo sola lettura)."""
+    try:
+        for n in os.listdir(APERTI):
+            d = os.path.join(APERTI, n)
+            if os.path.isdir(d) and time.time() - os.path.getmtime(d) > giorni * 86400:
+                def _sblocca(fn, x, _e):
+                    try:
+                        os.chmod(x, stat.S_IWRITE); fn(x)
+                    except Exception:
+                        pass
+                shutil.rmtree(d, onerror=_sblocca)
+    except Exception:
+        pass
+
+
+def copia_sola_lettura(p):
+    pulisci_aperti()
+    d = os.path.join(APERTI, time.strftime("%Y%m%d_%H%M%S"))
+    os.makedirs(d, exist_ok=True)
+    dest = os.path.join(d, os.path.basename(p))
+    shutil.copy2(p, dest)
+    try:
+        os.chmod(dest, stat.S_IREAD | stat.S_IRGRP | stat.S_IROTH)    # attributo "sola lettura"
+    except Exception:
+        pass
+    return dest
+
+
+def programma_valido(prog):
+    if not prog:
+        return ""
+    prog = os.path.normpath(prog)
+    if WIN and prog.lower().endswith(".exe") and os.path.isfile(prog):
+        return prog
+    if MAC and prog.endswith(".app") and os.path.isdir(prog):
+        return prog
+    raise RuntimeError(f"Programma non trovato o non valido: {prog}")
+
+
+def apri_con(p, originale=False, prog="", scegli=False):
+    bersaglio = p if originale else copia_sola_lettura(p)
+    prog = programma_valido(prog)
+    ext = os.path.splitext(p)[1].lower()
+    cwd = os.path.dirname(bersaglio)      # cartella di lavoro del programma: non quella di Project Viewer
+    if WIN:
+        if prog:
+            subprocess.Popen([prog, bersaglio], cwd=cwd)
+            return {"ok": True, "con": os.path.basename(prog), "copia": not originale, "percorso": bersaglio}
+        if scegli or not programma_predefinito(ext):
+            ow = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "OpenWith.exe")
+            if os.path.isfile(ow):
+                subprocess.Popen([ow, bersaglio], cwd=cwd)
+            else:
+                subprocess.Popen(["rundll32.exe", "shell32.dll,OpenAs_RunDLL", bersaglio], cwd=cwd)
+            return {"ok": True, "con": "scelta", "copia": not originale, "percorso": bersaglio}
+        try:
+            os.startfile(bersaglio, cwd=cwd)
+        except TypeError:
+            os.startfile(bersaglio)
+        return {"ok": True, "con": programma_predefinito(ext), "copia": not originale, "percorso": bersaglio}
+    if MAC:
+        if not prog and scegli:
+            r = subprocess.run(["osascript", "-e", 'POSIX path of (choose application with prompt "Con quale programma aprire il file?")'],
+                               capture_output=True, text=True, timeout=600)
+            prog = r.stdout.strip().rstrip("/")
+            if not prog:
+                return {"ok": False, "annullato": True}
+        subprocess.Popen(["open", "-a", prog, bersaglio] if prog else ["open", bersaglio])
+        return {"ok": True, "con": os.path.basename(prog) if prog else "predefinito", "copia": not originale, "percorso": bersaglio}
+    return {"ok": False, "errore": "Disponibile solo su Windows e Mac"}
+
+
+def programmi_installati(ext=""):
+    """1.7.5: programmi installati letti dal registro di Windows (nessun comando esterno):
+    consigliati = registrati per l'estensione (OpenWithProgids, OpenWithList, predefinito); tutti = App Paths + elenco «App installate»."""
+    if not WIN:
+        return {"consigliati": [], "tutti": []}
+    import winreg
+    tutti, consigliati, visti = {}, {}, set()
+
+    def exe_da(cmd):
+        cmd = (cmd or "").strip()
+        if not cmd:
+            return ""
+        cmd = os.path.expandvars(cmd)
+        if cmd.startswith('"'):
+            cmd = cmd[1:].split('"', 1)[0]
+        else:
+            low = cmd.lower(); i = low.find(".exe")
+            cmd = cmd[:i + 4] if i >= 0 else cmd.split(",")[0]
+        cmd = cmd.split(",")[0].strip()
+        return cmd if cmd.lower().endswith(".exe") and os.path.isfile(cmd) else ""
+
+    def leggi(radice, chiave, valore=""):
+        try:
+            with winreg.OpenKey(radice, chiave) as k:
+                return winreg.QueryValueEx(k, valore)[0]
+        except OSError:
+            return None
+
+    def sottochiavi(radice, chiave):
+        out = []
+        try:
+            with winreg.OpenKey(radice, chiave) as k:
+                i = 0
+                while True:
+                    try:
+                        out.append(winreg.EnumKey(k, i)); i += 1
+                    except OSError:
+                        break
+        except OSError:
+            pass
+        return out
+
+    def valori(radice, chiave):
+        out = []
+        try:
+            with winreg.OpenKey(radice, chiave) as k:
+                i = 0
+                while True:
+                    try:
+                        out.append(winreg.EnumValue(k, i)); i += 1
+                    except OSError:
+                        break
+        except OSError:
+            pass
+        return out
+
+    def aggiungi(dove, nome, exe):
+        if not exe:
+            return
+        key = exe.lower()
+        if key in dove:
+            return
+        n = (nome or "").strip() or os.path.splitext(os.path.basename(exe))[0]
+        if re.search(r"(unins|uninstall|setup|update|helper|crash|installer|reporter)", os.path.basename(exe), re.I):
+            return
+        dove[key] = {"nome": n, "exe": exe}
+
+    HK = [winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER]
+    for r in HK:
+        for base in (r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths", r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths"):
+            for n in sottochiavi(r, base):
+                aggiungi(tutti, os.path.splitext(n)[0], exe_da(leggi(r, base + "\\" + n) or ""))
+        for base in (r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"):
+            for n in sottochiavi(r, base):
+                nome = leggi(r, base + "\\" + n, "DisplayName")
+                if not nome or leggi(r, base + "\\" + n, "SystemComponent") == 1:
+                    continue
+                exe = exe_da(leggi(r, base + "\\" + n, "DisplayIcon") or "")
+                if not exe:
+                    cart = leggi(r, base + "\\" + n, "InstallLocation") or ""
+                    if cart and os.path.isdir(cart):
+                        cand = [f for f in os.listdir(cart) if f.lower().endswith(".exe") and not re.search(r"unins|setup|update", f, re.I)]
+                        if len(cand) == 1:
+                            exe = os.path.join(cart, cand[0])
+                        else:
+                            b = os.path.join(cart, "bin")
+                            if os.path.isdir(b):
+                                cand = [f for f in os.listdir(b) if f.lower().endswith(".exe") and not re.search(r"unins|setup|update|cmd|console", f, re.I)]
+                                if len(cand) >= 1:
+                                    exe = os.path.join(b, sorted(cand, key=len)[0])
+                aggiungi(tutti, nome, exe)
+    if ext:
+        ext = ext if ext.startswith(".") else "." + ext
+        progids = set()
+        for r in (winreg.HKEY_CLASSES_ROOT,):
+            for n, _, _ in valori(r, ext + r"\OpenWithProgids"):
+                progids.add(n)
+            d = leggi(r, ext)
+            if d:
+                progids.add(d)
+            for n in sottochiavi(r, ext + r"\OpenWithList"):
+                exe = None
+                for b in (r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\\" + n,):
+                    exe = exe_da(leggi(winreg.HKEY_LOCAL_MACHINE, b) or "")
+                if exe:
+                    aggiungi(consigliati, os.path.splitext(n)[0], exe)
+        for n, _, _ in valori(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\\" + ext + r"\OpenWithProgids"):
+            progids.add(n)
+        for pid in progids:
+            cmd = leggi(winreg.HKEY_CLASSES_ROOT, pid + r"\shell\open\command") or leggi(winreg.HKEY_CLASSES_ROOT, pid + r"\shell\edit\command")
+            exe = exe_da(cmd or "")
+            nome = leggi(winreg.HKEY_CLASSES_ROOT, pid + r"\shell\open", "FriendlyAppName") or leggi(winreg.HKEY_CLASSES_ROOT, pid) or ""
+            if exe:
+                t = tutti.get(exe.lower())
+                aggiungi(consigliati, t["nome"] if t else nome, exe)
+    ordina = lambda d: sorted(d.values(), key=lambda x: x["nome"].lower())
+    return {"consigliati": ordina(consigliati), "tutti": ordina(tutti)}
+
+
+def scegli_programma():
+    if WIN:
+        r = subprocess.run(["powershell", "-NoProfile", "-STA", "-Command", PS_PROGRAMMA], capture_output=True, text=True,
+                           encoding="utf-8", timeout=900, creationflags=0x08000000)
+        return r.stdout.strip()
+    if MAC:
+        r = subprocess.run(["osascript", "-e", 'POSIX path of (choose application with prompt "Programma con cui aprire i file")'],
+                           capture_output=True, text=True, timeout=900)
+        return r.stdout.strip().rstrip("/")
+    return ""
 
 
 def porta_libera(p0=8790):

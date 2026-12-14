@@ -13,9 +13,13 @@ It bundles the following libraries, each under its own license; the license text
 | SheetJS Community Edition | 0.18.5 | Apache-2.0 | `*/lib/xlsx.full.min.js` | https://git.sheetjs.com/sheetjs/sheetjs |
 | docx-preview | 0.3.x | Apache-2.0 | `*/lib/docx-preview.min.js` | https://github.com/VolodymyrBaydalka/docxjs |
 | JSZip | 3.10 | MIT or GPL-3.0 | `*/lib/jszip.min.js` | https://github.com/Stuk/jszip |
-| pdf.js | 3.11.174 | Apache-2.0 | `docs/lib/pdfjs` (web app only) | https://github.com/mozilla/pdf.js |
+| pdf.js | 3.11.174 | Apache-2.0 | `*/lib/pdfjs` (text extraction for comparison, review and AI; PDF display in the web app) | https://github.com/mozilla/pdf.js |
 | DejaVu fonts | 2.37 | Bitstream Vera / DejaVu license | `*/fonts` | https://dejavu-fonts.github.io |
 | three.js `PointerLockControls`, `OrbitControls` | r170 | MIT | `*/ifc/lib` | three.js examples |
+| three.js `RoomEnvironment`, postprocessing passes (EffectComposer, RenderPass, OutputPass, SMAAPass) | r170 | MIT | `*/ifc/lib/RoomEnvironment.js`, `postfx.js` | three.js examples |
+| n8ao | 2.1.1 | ISC | `*/ifc/lib/postfx.js` (esbuild bundle, see `LICENSE_postfx.txt`) | https://github.com/N8python/n8ao |
+| postprocessing (pmndrs) | — | Zlib | `*/ifc/lib/postfx.js` | https://github.com/pmndrs/postprocessing |
+| three-mesh-bvh | 0.8.3 | MIT | `*/ifc/lib/bvh.js` (see `LICENSE_bvh.txt`) | https://github.com/gkjohnson/three-mesh-bvh |
 
 The Windows release ZIP also contains the **Python** embeddable distribution (PSF License, `python/LICENSE_Python.txt`),
 https://www.python.org.

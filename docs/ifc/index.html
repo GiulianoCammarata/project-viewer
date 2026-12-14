@@ -11,13 +11,13 @@
 :root{--g:#00a862;--ink:#0b0b10;--mist:#eef6f1;--line:#cfd8d3;--pan:#ffffff}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;font:14px/1.45 system-ui,"Segoe UI",Inter,sans-serif;color:var(--ink);background:#dfe6e2;overflow:hidden}
-header{height:48px;background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px}
+header{height:48px;background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}header button{white-space:nowrap;flex:none}header h1{white-space:nowrap;flex:none}
 header h1{font-size:17px;font-weight:600;margin:0 10px 0 0;white-space:nowrap}
 header .sp{flex:1}
 button,select,input[type=file]::file-selector-button{font:600 13px system-ui,"Segoe UI",sans-serif;min-height:34px;padding:0 10px;border:1.5px solid #fff;border-radius:7px;background:transparent;color:#fff;cursor:pointer}
 button[aria-pressed=true]{background:#fff;color:var(--ink)}
 button:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
-#app{position:absolute;top:48px;bottom:0;left:0;right:0;display:grid;grid-template-columns:var(--sx,270px) 1fr var(--dx,290px)}
+#app{position:absolute;top:48px;bottom:0;left:0;right:0;display:grid;grid-template-columns:var(--sx,270px) 1fr var(--dx,290px);grid-template-rows:minmax(0,1fr)}
 /* 1.8: pannelli laterali a scomparsa (pulsanti ☰ Modelli e ☰ Proprietà) */
 @media (min-width:701px){body.chiudi-sx{--sx:0px}body.chiudi-dx{--dx:0px}
 body.chiudi-sx aside:not(.dx),body.chiudi-dx aside.dx{padding:0;border:0;overflow:hidden}}
@@ -38,6 +38,10 @@ input[type=range]{width:100%}
 #lista-ifc .f:hover{background:var(--mist)}
 #lista-ifc .f small{display:block;color:#667;font-weight:400}
 #lista-ifc .f.caricato{background:#d9f3e5}
+#lista-ifc .fr{display:flex;gap:4px;align-items:flex-start}#lista-ifc .fr input{margin-top:7px;flex:none}
+#lista-mod .m{display:flex;gap:6px;align-items:center;font-size:12px;padding:2px 0}#lista-mod .m span{flex:1;overflow-wrap:anywhere}#lista-mod button{min-height:22px;padding:0 6px;font-size:11px}
+#clash-ris table{width:100%;border-collapse:collapse;font-size:11.5px}#clash-ris td{padding:2px 3px;border-bottom:1px solid var(--line);vertical-align:top;cursor:pointer}#clash-ris tr:hover td{background:var(--mist)}
+#clash-ris .gr{font-weight:700;margin-top:6px}
 #vista{position:relative;background:linear-gradient(#e9efec,#cfd9d4)}
 canvas{display:block;width:100%;height:100%}
 #hud{position:absolute;left:10px;bottom:10px;background:rgba(11,11,16,.72);color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;pointer-events:none;max-width:70%}
@@ -69,6 +73,44 @@ kbd{border:1px solid #bbb;border-bottom-width:2px;border-radius:3px;padding:0 4p
 #pad button{min-height:50px;font-size:20px;background:rgba(11,11,16,.55);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:10px;user-select:none;-webkit-user-select:none}
 body.pad-on #hud{max-width:calc(100% - 210px)}
 #pad button:active{background:rgba(0,168,98,.85)}
+#pan-sez{position:absolute;left:10px;top:10px;z-index:3;width:300px;max-width:calc(100% - 20px);box-sizing:border-box;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:9px;padding:8px 10px;box-shadow:0 3px 14px rgba(0,0,0,.18);font-size:13px}
+#pan-sez button,#pan-sez select{color:var(--ink);border-color:var(--line);background:#fff;min-height:28px}#pan-sez button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+#pan-sez input[type=range]{flex:1;min-width:0}#pan-sez .ax{width:14px;font-weight:700;color:#30533f}#pan-sez select{flex:1}
+
+/* 2.1 modi dei pannelli laterali (schermo largo), scelti in Configurazione: fissi | auto (a scomparsa) | flot (flottanti) */
+.grip{display:none}
+@media (min-width:701px){
+body.pann-auto #app,body.pann-flot #app{grid-template-columns:1fr!important}
+body.pann-auto #vista,body.pann-flot #vista{grid-column:1;grid-row:1}
+body.pann-auto aside{position:absolute;top:0;bottom:0;left:0;width:300px;z-index:5;padding:10px 12px!important;border:0!important;overflow:auto!important;
+  transform:translateX(calc(-100% + 12px));transition:transform .18s ease .25s;box-shadow:3px 0 14px rgba(0,0,0,.18);opacity:.97}
+body.pann-auto aside.dx{left:auto;right:0;transform:translateX(calc(100% - 12px));box-shadow:-3px 0 14px rgba(0,0,0,.18)}
+body.pann-auto aside::after{content:"";position:absolute;top:50%;right:3px;width:5px;height:48px;margin-top:-24px;border-radius:3px;background:var(--g);opacity:.55}
+body.pann-auto aside.dx::after{right:auto;left:3px}
+body.pann-auto aside:hover,body.pann-auto aside.fisso{transform:none;transition-delay:0s}
+body.pann-auto aside:hover::after,body.pann-auto aside.fisso::after{display:none}
+body.pann-auto.chiudi-sx aside:not(.dx),body.pann-auto.chiudi-dx aside.dx{display:none}
+body.pann-flot aside{position:absolute;top:10px;left:10px;width:285px;height:auto;max-height:calc(100% - 20px);z-index:5;border:1px solid var(--line)!important;border-radius:10px;
+  box-shadow:0 6px 22px rgba(0,0,0,.22);resize:both;overflow:auto!important;background:rgba(255,255,255,.95);padding:0 12px 10px!important}
+body.pann-flot aside.dx{left:auto;right:10px}
+body.pann-flot.chiudi-sx aside:not(.dx),body.pann-flot.chiudi-dx aside.dx{display:none}
+body.pann-flot .grip{display:flex;align-items:center;gap:6px;position:sticky;top:0;margin:0 -12px 6px;padding:6px 10px;background:var(--g);color:#fff;font-weight:600;font-size:12px;cursor:move;user-select:none;z-index:1}
+body.pann-flot .grip button{margin-left:auto;background:none;border:0;color:#fff;font-size:15px;cursor:pointer;min-height:0;padding:0 4px}
+}
+/* 2.1: barra piu' compatta (richiesta utente) */
+header{height:40px;gap:6px}#app{top:40px!important}header h1{font-size:15px!important}header button,header select{font-size:12px;min-height:28px;padding:0 8px;border-width:1px}
+/* 2.2: barra su due righe se non basta lo spazio (prima i pulsanti a destra, es. ✂ Sezione, uscivano dallo schermo) */
+@media (min-width:701px){header{flex-wrap:wrap;height:auto!important;min-height:40px;padding:4px 8px;overflow:visible;row-gap:4px}}
+#b-sez{background:#fff3e0;color:#7a3e00;border-color:#ffb74d;font-weight:600}#b-sez[aria-pressed="true"]{background:#ff9800;color:#fff;border-color:#ff9800}
+header select{border-radius:999px;border:1px solid rgba(255,255,255,.7);background:#fff;color:#0b0b10;font:inherit;font-size:12px;min-height:28px;padding:0 6px}
+#clash-ris table{table-layout:fixed;width:100%}#clash-ris td.ab{width:auto}#clash-ris td.ab div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#clash-ris td.ab .a::before{content:'A ';color:#e53935;font-weight:700}#clash-ris td.ab .b::before{content:'B ';color:#1e88e5;font-weight:700}#clash-ris tr td:nth-child(2){width:38px;text-align:right}#clash-ris tr td:nth-child(3){width:84px}
+#clash-ris details{margin:2px 0 4px}#clash-ris summary{cursor:pointer;font-size:12px;font-weight:600}#clash-ris tr.st-falso td,.cl-falso{color:#9aa0a6}
+#clash-ris tr.st-falso{background:#f4f5f6}#ver-ris details{margin:2px 0 4px}#ver-ris summary{cursor:pointer;font-size:12px;font-weight:600}#ver-ris table{width:100%;border-collapse:collapse}#ver-ris td{border-bottom:1px solid #eee;padding:2px 3px;cursor:pointer;font-size:11.5px}#ver-ris tr:hover td{background:#f3f8f5}#ver-ris .cat-tit{margin:8px 0 2px;padding:3px 6px;border-radius:4px;font-weight:700;font-size:12px}#ver-ris .cat-reale{background:#fdecea;color:#b71c1c}#ver-ris .cat-incassato{background:#eef3fb;color:#1a4f8b}#ver-ris .cat-attraversamento{background:#fff4e0;color:#a75a00}.ver-n{justify-content:space-between;padding-left:22px}.ver-n input{width:62px}#clash-ris .cat-tit{margin:8px 0 2px;padding:3px 6px;border-radius:4px;font-weight:700;font-size:12px}#clash-ris .cat-tit.cat-reale{background:#fdecea;color:#b71c1c}#clash-ris .cat-tit.cat-attraversamento{background:#fff4e0;color:#a75a00}#clash-ris .cat-tit.cat-incassato{background:#eef3fb;color:#1a4f8b}#clash-ris .cat-tit.cat-falso{background:#f1f2f3;color:#888}.cat-reale{color:#b71c1c}.cat-attr{color:#a75a00}.cat-inc{color:#1a4f8b}#clash-ris tr.st-accettata td{color:#2e7d32}#clash-ris select.cl-stato{font-size:11px;padding:0;min-height:20px;width:82px}
+#clash-regole{border:1px solid var(--line);border-radius:6px;padding:4px 6px;margin-top:4px;font-size:12px}#clash-regole select{font-size:11px;max-width:96px}
+#sez-tipi{margin:4px 0}#sez-tipi button[aria-pressed="true"]{background:#ff9800;color:#fff;border-color:#ff9800}
+#rett-sel{position:absolute;border:1.5px dashed #1565c0;background:rgba(21,101,192,.08);pointer-events:none;display:none;z-index:20}#rett-sel.cross{border-color:#2e7d32;background:rgba(46,125,50,.08)}
+#props .sel-l{cursor:pointer;color:#1565c0}#props .sel-l:hover{text-decoration:underline}
+#rett-zoom{position:absolute;border:1.5px dashed #1f7a4d;background:rgba(31,122,77,.08);pointer-events:none;display:none;z-index:20}
 </style>
 </head>
 <body>
@@ -76,12 +118,19 @@ body.pad-on #hud{max-width:calc(100% - 210px)}
   <h1>Modello IFC</h1>
   <button id="t-sx" aria-pressed="true" title="Mostra o nasconde il pannello dei modelli (a sinistra)" onclick="pannello('sx')">☰ Modelli</button>
   <button id="t-dx" aria-pressed="true" title="Mostra o nasconde il pannello delle proprietà (a destra)" onclick="pannello('dx')">☰ Proprietà</button>
-  <button id="m-orbita" aria-pressed="true" title="Rotazione, zoom e spostamento con il mouse">Orbita</button>
-  <button id="m-cammina" aria-pressed="false" title="Prima persona ad altezza occhi 1,6 m, con gravità e collisioni">Cammina</button>
-  <button id="m-vola" aria-pressed="false" title="Prima persona libera, senza gravità">Vola</button>
+  <button id="m-orbita" aria-pressed="true" title="Sinistro ruota; destro, centrale o Maiusc+sinistro sposta; rotella zoom">Orbita</button>
+  <button id="m-sposta" aria-pressed="false" title="Sposta (pan): con il tasto sinistro (o un dito) si trascina il modello. Sempre disponibili anche Maiusc+sinistro, tasto destro o centrale">✥ Sposta</button>
+  <button id="m-cammina" aria-pressed="false" title="A piedi: occhi a 1,6 m dal pavimento, gravità, pareti e impianti fermano, le porte si attraversano (C: collisioni sì/no)">Cammina</button>
+  <button id="m-vola" aria-pressed="false" title="Volo libero: niente gravità né collisioni, attraversa pareti e solai e sale sopra l'edificio (E/Q o PagSu/PagGiù)">Vola</button>
   <button id="m-misura" aria-pressed="false" title="Misura la distanza tra due punti">Misura</button>
+  <button id="m-reale" aria-pressed="true" title="Vista realistica: materiali (calcestruzzo, intonaco, vetro, acciaio, rame…), riflessi e ombre del sole. Spento = colori per disciplina">✦ Realistico</button>
+  <button id="b-sez" aria-pressed="false" title="Sezioni (tasto X): piano orizzontale, verticale, box di sezione o piano su una superficie scelta con un clic, con campitura del taglio. Funziona anche in Cammina e Vola">✂ Sezione</button>
+  <select id="qualita" aria-label="Qualità del rendering" title="Qualità del rendering: Base = veloce; Alta = ombreggiatura dei contatti, spigoli, anti-aliasing; Massima = per schede grafiche dedicate"><option value="base">Qualità: Base</option><option value="alta">Qualità: Alta</option><option value="massima">Qualità: Massima</option></select>
   <span class="sp"></span>
-  <button id="b-adatta" title="Inquadra tutto">Inquadra</button>
+  <button id="b-adatta" title="Inquadra l'edificio: la parte principale VISIBILE, esclusi gli elementi isolati e lontani (es. allacci lunghi). Tasto Z">⛶ Inquadra</button>
+  <button id="b-zoom-tot" title="Zoom totale: tutto ciò che è visibile, anche gli elementi lontani. Le discipline spente non contano">⊞ Tutto</button>
+  <button id="b-zoom-sel" title="Zoom sull'elemento selezionato o sugli elementi isolati">◎ Selezione</button>
+  <button id="b-zoom-fin" aria-pressed="false" title="Zoom finestra: trascina un rettangolo sulla vista (Esc annulla)">⬚ Finestra</button>
   <button id="b-stampa" title="Condivide o stampa la vista corrente (foglio di condivisione del dispositivo)" onclick="stampa()">Condividi vista</button>
   <button id="b-file" title="Apre uno o più file .ifc dall'app File">Apri IFC…</button><input id="file" type="file" accept=".ifc" multiple hidden>
 </header>
@@ -89,7 +138,34 @@ body.pad-on #hud{max-width:calc(100% - 210px)}
   <aside>
     <h2>Modelli IFC del progetto</h2>
     <div id="lista-ifc"><span class="nota">Lettura dell'elenco…</span></div>
-    <div class="btns" style="margin-top:6px"><button id="b-scarica">Chiudi tutti i modelli</button></div>
+    <div class="btns" style="margin-top:6px"><button id="b-federa" title="Apre insieme, sovrapposti, i modelli spuntati nell'elenco (es. architettonico + HVAC): modello federato al volo, i file non vengono modificati">⧉ Federa selezionati</button><button id="b-scarica">Chiudi tutti i modelli</button></div>
+    <div id="lista-mod"></div>
+    <h2>Interferenze</h2>
+    <div class="riga"><label for="clash-tol">Compenetrazione minima</label><select id="clash-tol"><option value="0.02">2 cm</option><option value="0.05" selected>5 cm</option><option value="0.10">10 cm</option><option value="0.25">25 cm</option></select></div>
+    <div class="riga"><input type="checkbox" id="clash-stessa"><label for="clash-stessa" title="Controlla anche elementi della stessa disciplina (es. tubi H2 contro tubi H2)">anche nella stessa disciplina</label></div>
+    <div class="riga"><input type="checkbox" id="clash-falsi"><label for="clash-falsi" title="I falsi positivi (esclusi da una regola o segnati a mano) restano in elenco in grigio: questa spunta li mostra o li nasconde">Mostra falsi positivi (in grigio)</label></div>
+    <div class="btns"><button id="b-clash" title="Elementi visibili di discipline diverse: prima gli ingombri, poi il controllo vero sui triangoli (compenetrazione o elemento dentro l'altro)">⚠ Controlla interferenze</button><button id="b-clash-regole" title="Coppie di elementi che si toccano per costruzione (pilastro×solaio, parete×solaio…): le loro interferenze diventano falsi positivi">Regole…</button></div>
+    <div id="clash-regole" style="display:none"></div>
+    <div class="btns" style="margin-top:4px"><button id="b-clash-bcf" title="BCF 2.1 (.bcfzip): un argomento per interferenza con vista, immagine e GUID dei due elementi, da aprire nel programma di modellazione">⇩ BCF</button><button id="b-clash-xlsx" title="Elenco Excel con stato, GUID, file e coordinate">⇩ Excel</button><button id="b-clash-pdf" title="Report con un'immagine per interferenza, da stampare o salvare in PDF">⎙ Report PDF</button></div>
+    <div class="btns" style="margin-top:4px"><button id="b-clash-ia" title="Prepara un testo con riepilogo ed elenco delle interferenze e chiede a Claude (o a un modello locale) un commento: priorità, cause probabili, come risolverle">🤖 Commenta con IA</button></div>
+    <div id="clash-ris" class="nota"></div>
+    <h2>Controllo modello</h2>
+    <div class="nota">Regole sugli elementi visibili. Soglie modificabili: vanno verificate con le norme del progetto.</div>
+    <div class="riga"><input type="checkbox" id="ver-dati"><label for="ver-dati" title="Nome, tipo (IfcRelDefinesByType), materiale, piano, GlobalId ripetuti">Dati mancanti</label></div>
+    <div class="riga"><input type="checkbox" id="ver-manut"><label for="ver-manut" title="Almeno un lato libero (da 10 cm sopra la base fino a 2 m) per la profondità indicata">Spazi di manutenzione</label></div>
+    <div class="riga ver-n"><label for="ver-quadri">quadri elettrici, davanti (m)</label><input type="number" id="ver-quadri" step="0.1" min="0.3" max="3"></div>
+    <div class="riga ver-n"><label for="ver-appar">apparecchiature, su un lato (m)</label><input type="number" id="ver-appar" step="0.1" min="0.2" max="3"></div>
+    <div class="riga"><input type="checkbox" id="ver-esodoOn"><label for="ver-esodoOn" title="Larghezza delle porte; uscite = nome con «uscita, esodo, emergenza, sicurezza, esterna»; per la distanza valgono anche le porte su un solo locale; distanza in linea d'aria dal punto più lontano di ogni locale all'uscita più vicina (stima)">Porte e vie d'esodo</label></div>
+    <div class="riga ver-n"><label for="ver-porta">porte, larghezza minima (m)</label><input type="number" id="ver-porta" step="0.05" min="0.5" max="3"></div>
+    <div class="riga ver-n"><label for="ver-uscita">uscite, larghezza minima (m)</label><input type="number" id="ver-uscita" step="0.05" min="0.5" max="3"></div>
+    <div class="riga ver-n"><label for="ver-esodo">distanza massima dall'uscita (m)</label><input type="number" id="ver-esodo" step="5" min="5" max="200"></div>
+    <div class="riga"><input type="checkbox" id="ver-coer"><label for="ver-coer" title="Elementi a una quota diversa dal piano a cui sono assegnati; locali senza nome">Coerenza</label></div>
+    <div class="btns"><button id="b-verifica" title="Controlla il modello con le regole spuntate">✔ Controlla modello</button></div>
+    <div class="btns" style="margin-top:4px"><button id="b-ver-bcf" title="BCF 2.1: una segnalazione per elemento, da aprire nel programma di modellazione">⇩ BCF</button><button id="b-ver-xlsx" title="Excel: riepilogo e un foglio per regola">⇩ Excel</button><button id="b-ver-pdf" title="Report da stampare o salvare in PDF">⎙ Report PDF</button></div>
+    <div class="btns" style="margin-top:4px"><button id="b-ver-ia" title="Prepara un testo con l'esito del controllo e chiede a Claude (o a un modello locale) un commento: cosa correggere prima e come">🤖 Commenta con IA</button></div>
+    <div id="ver-ris" class="nota"></div>
+    <h2>Quantità del modello</h2>
+    <div class="btns"><button id="b-quant" title="Numero di elementi e lunghezze (canali, tubi, cavi, passerelle) degli elementi visibili, per disciplina e classe; poi confronto con relazioni e computo">Σ Quantità</button></div>
     <h2>Discipline</h2>
     <div id="discipline" class="nota">Nessun modello caricato.</div>
     <h2>Categorie IFC</h2>
@@ -97,20 +173,31 @@ body.pad-on #hud{max-width:calc(100% - 210px)}
     <h2>Piani</h2>
     <div id="piani" class="nota">Nessun modello caricato.</div>
     <div id="piani-cmd" style="display:none">
+      <div class="riga"><span class="n" style="width:92px">Esplodi</span><select id="esploso-modo" aria-label="Modo della vista esplosa" style="flex:1"><option value="piano">per piano</option><option value="ambienti">per ambienti (locali)</option><option value="disciplina">per disciplina</option></select></div>
       <div class="riga"><span class="n" style="width:92px">Vista esplosa</span><input type="range" id="esploso" min="0" max="12" step="0.5" value="0" aria-label="Distanza tra i piani nella vista esplosa"><span class="n" id="esploso-txt" style="width:40px">no</span></div>
       <div class="btns"><button id="piani-tutti">Tutti i piani</button></div>
     </div>
-    <h2>Sezione</h2>
-    <div class="riga"><select id="sez-asse" aria-label="Asse del piano di sezione">
-      <option value="off">Nessuna</option><option value="z">Orizzontale (quota z)</option>
-      <option value="x">Verticale est-ovest (x)</option><option value="y">Verticale nord-sud (y)</option></select>
-      <button id="sez-inv" aria-pressed="false" title="Inverte il lato tagliato">Inverti</button></div>
-    <input id="sez-val" type="range" min="0" max="1" step="0.001" value="0.5" aria-label="Posizione del piano di sezione">
-    <div class="nota" id="sez-txt"></div>
   </aside>
   <div id="vista">
     <canvas id="c"></canvas>
     <div id="mirino"></div>
+    <div id="pan-sez" style="display:none">
+      <div class="riga"><b>Sezione</b><span style="flex:1"></span><button class="mini" onclick="document.getElementById('b-sez').click()" title="Togli la sezione e chiudi (anche ✂ Sezione o il tasto X)">✕ Togli sezione</button></div>
+      <div id="sez-tipi" class="btns"><button class="mini" data-t="z" title="Piano orizzontale: il cursore sceglie la quota">⬓ Orizzontale</button><button class="mini" data-t="x" title="Piano verticale est-ovest: il cursore lo sposta lungo x">◧ Verticale x</button><button class="mini" data-t="y" title="Piano verticale nord-sud: il cursore lo sposta lungo y">◨ Verticale y</button><button class="mini" data-t="box" title="Box di sezione: sei cursori">▣ Box</button><button class="mini" data-t="sup" title="Piano parallelo alla faccia che clicchi (parete, solaio…)">☝ Su una faccia</button></div>
+      <div class="riga"><select id="sez-asse" aria-label="Asse del piano di sezione">
+        <option value="off">Nessuna</option><option value="z">Orizzontale (quota z)</option>
+        <option value="x">Verticale est-ovest (x)</option><option value="y">Verticale nord-sud (y)</option>
+        <option value="box">Box di sezione</option><option value="sup">Su una superficie (clic su una faccia)</option></select>
+        <button id="sez-inv" aria-pressed="false" title="Inverte il lato tagliato">Inverti</button></div>
+      <div id="sez-un"><input id="sez-val" type="range" min="0" max="1" step="0.001" value="0.5" aria-label="Posizione del piano di sezione"></div>
+      <div id="sez-box" style="display:none">
+        <div class="riga"><span class="ax">x</span><input id="bx1" type="range" min="0" max="1" step="0.001" value="0" aria-label="Box: x minimo"><input id="bx2" type="range" min="0" max="1" step="0.001" value="1" aria-label="Box: x massimo"></div>
+        <div class="riga"><span class="ax">y</span><input id="by1" type="range" min="0" max="1" step="0.001" value="0" aria-label="Box: y minimo"><input id="by2" type="range" min="0" max="1" step="0.001" value="1" aria-label="Box: y massimo"></div>
+        <div class="riga"><span class="ax">z</span><input id="bz1" type="range" min="0" max="1" step="0.001" value="0" aria-label="Box: quota minima"><input id="bz2" type="range" min="0" max="1" step="0.001" value="0.55" aria-label="Box: quota massima"></div>
+      </div>
+      <div class="riga"><input type="checkbox" id="sez-camp" checked><label for="sez-camp">Campitura del taglio</label></div>
+      <div class="nota" id="sez-txt"></div>
+    </div>
     <div id="pad"><button data-k="KeyQ" title="Scendi (Vola)">⤓</button><button data-k="KeyW" title="Avanti">▲</button><button data-k="KeyE" title="Sali (Vola)">⤒</button>
       <button data-k="KeyA" title="Sinistra">◀</button><button data-k="KeyS" title="Indietro">▼</button><button data-k="KeyD" title="Destra">▶</button></div>
     <div id="hud">Apri un modello dall'elenco a sinistra o trascina qui un file .ifc.</div>
@@ -125,8 +212,12 @@ body.pad-on #hud{max-width:calc(100% - 210px)}
     <div class="nota" id="aiuto"></div>
     <div class="riga"><label for="vel">Velocità di cammino</label><span class="n" id="vel-txt"></span></div>
     <input id="vel" type="range" min="0.5" max="8" step="0.1" value="1.6">
-    <div class="riga"><input type="checkbox" id="collisioni" checked><label for="collisioni">Collisioni con pareti e impianti</label></div>
-    <h2>Elemento selezionato</h2>
+    <div class="riga"><label for="partenza">Partenza</label><select id="partenza" aria-label="Punto di partenza di Cammina e Vola"><option value="vista">dalla vista attuale</option><option value="centro">al centro dell'edificio</option></select></div>
+    <div class="btns"><button id="b-punto" title="Poi clic su un pavimento del modello: si entra lì in Cammina">📍 Entra con un clic sul pavimento</button></div>
+    <div class="riga"><input type="checkbox" id="collisioni" checked><label for="collisioni">Collisioni in Cammina (tasto C): pareti e impianti fermano, le porte no</label></div>
+    <h2>Elementi selezionati</h2>
+    <div class="nota">Clic = seleziona · <kbd>Ctrl</kbd>+clic = aggiunge o toglie · Esc = deseleziona</div>
+    <div class="btns"><button id="b-sel-piu" aria-pressed="false" title="Ogni clic aggiunge o toglie un elemento dalla selezione (utile su tablet)">＋ Aggiungi</button><button id="b-sel-fin" aria-pressed="false" title="Trascina un rettangolo: da sinistra a destra prende gli elementi tutti dentro (finestra), da destra a sinistra anche quelli toccati (intersezione). Con Ctrl si aggiungono alla selezione.">⬚ Seleziona a finestra</button><button id="b-sel-no" title="Toglie la selezione (Esc)">✕ Deseleziona</button></div>
     <div class="btns"><button id="b-nascondi">Nascondi</button><button id="b-isola">Isola</button><button id="b-trasp">Trasparente</button><button id="b-tutto">Mostra tutto</button></div>
     <div id="props" class="nota" style="margin-top:8px">Clic su un elemento per vederne le proprietà.</div>
   </aside>
@@ -142,12 +233,39 @@ function statoPannelli() {
 function pannello(l) {
   const b = document.body.classList;
   if (TEL_()) { const c = 'pan-' + l, a = !b.contains(c); b.remove('pan-sx', 'pan-dx'); if (a) b.add(c); }
+  else if (b.contains('pann-auto')) {              // a scomparsa: il pulsante ☰ blocca il pannello aperto (o lo libera)
+    const a = document.querySelector(l === 'dx' ? 'aside.dx' : '#app > aside:not(.dx)'); a.classList.toggle('fisso');
+  }
   else { b.toggle('chiudi-' + l); try { localStorage.setItem('pv-ifc-chiusi', ['sx', 'dx'].filter((x) => b.contains('chiudi-' + x)).join(',')); } catch (e) {} }
   statoPannelli(); dispatchEvent(new Event('resize'));
 }
 try { (localStorage.getItem('pv-ifc-chiusi') || '').split(',').filter(Boolean).forEach((x) => document.body.classList.add('chiudi-' + x)); } catch (e) {}
 addEventListener('resize', statoPannelli); statoPannelli();
+addEventListener('keydown', (e) => { if (e.key === 'F1') { e.preventDefault(); try { parent.apriAiuto && parent.apriAiuto(); } catch (x) {} } });   // F1 anche dal modello 3D
+/* 2.1: modo dei pannelli scelto in Configurazione (fissi, a scomparsa al passaggio del mouse, flottanti) */
+(function () {
+  let m = 'fissi'; try { m = localStorage.getItem('pv-ifc-pannelli') || 'fissi'; } catch (e) {}
+  if (m === 'auto' || m === 'flot') document.body.classList.add('pann-' + m);
+  document.querySelectorAll('#app > aside').forEach((a) => {
+    const dx = a.classList.contains('dx');
+    const g = document.createElement('div'); g.className = 'grip';
+    g.innerHTML = '<span>⠿ ' + (dx ? 'Proprietà' : 'Modelli') + '</span><button title="Chiudi">×</button>';
+    g.querySelector('button').onclick = () => pannello(dx ? 'dx' : 'sx');
+    a.prepend(g);
+    g.onpointerdown = (e) => {                     // trascina il pannello flottante
+      if (e.target.tagName === 'BUTTON') return;
+      const r = a.getBoundingClientRect(), p = a.offsetParent.getBoundingClientRect(), x0 = e.clientX - r.left, y0 = e.clientY - r.top;
+      g.setPointerCapture(e.pointerId);
+      g.onpointermove = (ev) => { a.style.left = Math.max(0, ev.clientX - p.left - x0) + 'px'; a.style.top = Math.max(0, ev.clientY - p.top - y0) + 'px'; a.style.right = 'auto'; };
+      g.onpointerup = () => { g.onpointermove = g.onpointerup = null; };
+    };
+  });
+})();
 </script>
 <script type="module" src="./app.js"></script>
+<script>/* 2.2: l'area di disegno parte sotto la barra, qualunque sia la sua altezza */
+(() => { const h = document.querySelector('header'), a = document.getElementById('app');
+  const f = () => { if (innerWidth > 700) a.style.setProperty('top', h.offsetHeight + 'px', 'important'); else a.style.removeProperty('top'); };
+  new ResizeObserver(f).observe(h); addEventListener('resize', f); f(); })();</script>
 </body>
 </html>
