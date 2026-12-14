@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+/release/
+/dist/
+desktop/python/
+desktop/Project Viewer.exe
+.DS_Store
+Thumbs.db

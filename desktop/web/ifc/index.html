@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script src="../i18n.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>IFC · Project Viewer</title>
+<script type="importmap">{"imports": {"three": "./lib/three.module.min.js"}}</script>
+<style>
+:root{--g:#00a862;--ink:#0b0b10;--mist:#eef6f1;--line:#cfd8d3;--pan:#ffffff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:14px/1.45 system-ui,"Segoe UI",Inter,sans-serif;color:var(--ink);background:#dfe6e2;overflow:hidden}
+header{height:48px;background:var(--g);color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px}
+header h1{font-size:17px;font-weight:600;margin:0 10px 0 0;white-space:nowrap}
+header .sp{flex:1}
+button,select,input[type=file]::file-selector-button{font:600 13px system-ui,"Segoe UI",sans-serif;min-height:34px;padding:0 10px;border:1.5px solid #fff;border-radius:7px;background:transparent;color:#fff;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+#app{position:absolute;top:48px;bottom:0;left:0;right:0;display:grid;grid-template-columns:300px 1fr 320px}
+aside{background:var(--pan);overflow:auto;padding:10px 12px;border-right:1px solid var(--line)}
+aside.dx{border-right:none;border-left:1px solid var(--line)}
+aside h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#30533f;margin:14px 0 6px}
+aside h2:first-child{margin-top:2px}
+aside button,aside select{color:var(--ink);border-color:var(--line);background:#fff;min-height:30px}
+aside button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.riga{display:flex;align-items:center;gap:6px;margin:3px 0}
+.riga label{flex:1;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw{width:14px;height:14px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.2)}
+.n{color:#667;font-size:12px}
+input[type=range]{width:100%}
+#lista-ifc{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px}
+#lista-ifc .f{display:block;width:100%;text-align:left;border:none;border-radius:5px;padding:4px 6px;min-height:0;font-weight:500;background:none}
+#lista-ifc .f:hover{background:var(--mist)}
+#lista-ifc .f small{display:block;color:#667;font-weight:400}
+#lista-ifc .f.caricato{background:#d9f3e5}
+#vista{position:relative;background:linear-gradient(#e9efec,#cfd9d4)}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:10px;bottom:10px;background:rgba(11,11,16,.72);color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;pointer-events:none;max-width:70%}
+#mirino{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000;display:none;pointer-events:none}
+#attesa{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.6);font-size:16px;font-weight:600}
+#drop{position:absolute;inset:12px;border:3px dashed var(--g);border-radius:12px;display:none;align-items:center;justify-content:center;font-size:18px;font-weight:600;background:rgba(255,255,255,.7)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+td{border-bottom:1px solid #eef;padding:2px 4px;vertical-align:top;word-break:break-word}
+td:first-child{color:#556;width:42%}
+tr.ps td{background:var(--mist);font-weight:600;color:#234}
+.btns{display:flex;flex-wrap:wrap;gap:5px}
+.nota{font-size:12px;color:#556}
+button.mini{min-height:24px;padding:0 6px;font-size:11.5px}
+.riga.piano.solo{background:#d9f3e5;border-radius:5px}
+kbd{border:1px solid #bbb;border-bottom-width:2px;border-radius:3px;padding:0 4px;font-size:11px;background:#fafafa}
+#pad{position:absolute;right:14px;bottom:14px;display:none;grid-template-columns:repeat(3,54px);gap:6px;z-index:3;touch-action:none}
+#pad button{min-height:50px;font-size:20px;background:rgba(11,11,16,.55);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:10px;user-select:none;-webkit-user-select:none}
+body.pad-on #hud{max-width:calc(100% - 210px)}
+#pad button:active{background:rgba(0,168,98,.85)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Modello IFC</h1>
+  <button id="m-orbita" aria-pressed="true" title="Rotazione, zoom e spostamento con il mouse">Orbita</button>
+  <button id="m-cammina" aria-pressed="false" title="Prima persona ad altezza occhi 1,6 m, con gravità e collisioni">Cammina</button>
+  <button id="m-vola" aria-pressed="false" title="Prima persona libera, senza gravità">Vola</button>
+  <button id="m-misura" aria-pressed="false" title="Misura la distanza tra due punti">Misura</button>
+  <span class="sp"></span>
+  <button id="b-adatta" title="Inquadra tutto">Inquadra</button>
+  <button id="b-png" title="Salva la vista come PNG" onclick="salvaPNG()">PNG</button>
+  <button id="b-stampa" title="Stampa la vista corrente" onclick="stampa()">Stampa</button>
+  <button id="b-file" title="Apre uno o più file .ifc dal PC (si possono anche trascinare nella vista)">Apri IFC dal PC…</button><input id="file" type="file" accept=".ifc" multiple hidden>
+</header>
+<div id="app">
+  <aside>
+    <h2>Modelli IFC del progetto</h2>
+    <div id="lista-ifc"><span class="nota">Lettura dell'elenco…</span></div>
+    <div class="btns" style="margin-top:6px"><button id="b-scarica">Chiudi tutti i modelli</button></div>
+    <h2>Discipline</h2>
+    <div id="discipline" class="nota">Nessun modello caricato.</div>
+    <h2>Categorie IFC</h2>
+    <div id="categorie" class="nota">—</div>
+    <h2>Piani</h2>
+    <div id="piani" class="nota">Nessun modello caricato.</div>
+    <div id="piani-cmd" style="display:none">
+      <div class="riga"><span class="n" style="width:92px">Vista esplosa</span><input type="range" id="esploso" min="0" max="12" step="0.5" value="0" aria-label="Distanza tra i piani nella vista esplosa"><span class="n" id="esploso-txt" style="width:40px">no</span></div>
+      <div class="btns"><button id="piani-tutti">Tutti i piani</button></div>
+    </div>
+    <h2>Sezione</h2>
+    <div class="riga"><select id="sez-asse" aria-label="Asse del piano di sezione">
+      <option value="off">Nessuna</option><option value="z">Orizzontale (quota z)</option>
+      <option value="x">Verticale est-ovest (x)</option><option value="y">Verticale nord-sud (y)</option></select>
+      <button id="sez-inv" aria-pressed="false" title="Inverte il lato tagliato">Inverti</button></div>
+    <input id="sez-val" type="range" min="0" max="1" step="0.001" value="0.5" aria-label="Posizione del piano di sezione">
+    <div class="nota" id="sez-txt"></div>
+  </aside>
+  <div id="vista">
+    <canvas id="c"></canvas>
+    <div id="mirino"></div>
+    <div id="pad"><button data-k="KeyQ" title="Scendi (Vola)">⤓</button><button data-k="KeyW" title="Avanti">▲</button><button data-k="KeyE" title="Sali (Vola)">⤒</button>
+      <button data-k="KeyA" title="Sinistra">◀</button><button data-k="KeyS" title="Indietro">▼</button><button data-k="KeyD" title="Destra">▶</button></div>
+    <div id="hud">Apri un modello dall'elenco a sinistra o trascina qui un file .ifc.</div>
+    <div id="attesa">Caricamento del modello…</div>
+    <div id="drop">Rilascia qui i file .ifc</div>
+  </div>
+  <aside class="dx">
+    <h2>Punti di vista</h2>
+    <select id="viste" aria-label="Punti di vista salvati" style="width:100%"><option value="">— locali e viste —</option></select>
+    <div class="btns" style="margin-top:6px"><button id="b-salva-vista">Salva vista attuale</button></div>
+    <h2>Navigazione</h2>
+    <div class="nota" id="aiuto"></div>
+    <div class="riga"><label for="vel">Velocità di cammino</label><span class="n" id="vel-txt"></span></div>
+    <input id="vel" type="range" min="0.5" max="8" step="0.1" value="1.6">
+    <div class="riga"><input type="checkbox" id="collisioni" checked><label for="collisioni">Collisioni con pareti e impianti</label></div>
+    <h2>Elemento selezionato</h2>
+    <div class="btns"><button id="b-nascondi">Nascondi</button><button id="b-isola">Isola</button><button id="b-trasp">Trasparente</button><button id="b-tutto">Mostra tutto</button></div>
+    <div id="props" class="nota" style="margin-top:8px">Clic su un elemento per vederne le proprietà.</div>
+  </aside>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

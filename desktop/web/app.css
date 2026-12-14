@@ -1,0 +1,33 @@
+/* PROJECT VIEWER - stile comune - versione 1.0 (12/12/2026) */
+:root{--verde:#00a862;--verde-scuro:#1f5c3f;--inchiostro:#14181c;--grigio:#5d6870;--linea:#d6dde1;--fondo:#eef2f3;--pannello:#fff;
+  --sel:#dff3e8;--hover:#f1f6f3;--testata:#18252d;--rosso:#b3261e}
+*{box-sizing:border-box}
+body{font:13.5px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--inchiostro)}
+.b{font:600 12.5px "Segoe UI",system-ui,sans-serif;min-height:30px;padding:0 11px;border:1px solid var(--linea);border-radius:7px;background:#fff;color:var(--inchiostro);cursor:pointer;white-space:nowrap}
+.b:hover{background:var(--hover);border-color:#b9c5cb}
+.b[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
+.b.primario{background:var(--verde);border-color:var(--verde);color:#fff}
+.b.primario:hover{background:#00955a}
+.b:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--verde);outline-offset:1px}
+.b:disabled{opacity:.45;cursor:default}
+
+/* 1.1.1 avviso filtro attivo */
+.avviso-filtro{display:flex;gap:8px;align-items:center;margin:6px 10px;padding:8px 10px;border-radius:8px;background:#fff4d6;border:1px solid #e8c25a;font-size:13px;color:#5a4300}
+.avviso-filtro span{flex:1}
+.avviso-filtro .b{white-space:nowrap}
+
+/* 1.4 selezione di un solo capitolo */
+.riga-cap{display:flex;align-items:center;gap:7px}
+.riga-cap label{font:600 12px "Segoe UI",system-ui,sans-serif;color:var(--grigio)}
+.riga-cap select{flex:1;min-width:0;padding:5px 6px;border:1px solid var(--linea);border-radius:7px;font:inherit;background:#fff}
+.riga-cap.attivo select{border-color:#2b6cb0;background:#eaf2fb;font-weight:600}
+.avviso-capitolo{display:flex;gap:8px;align-items:center;margin:6px 10px;padding:7px 10px;border-radius:8px;background:#eaf2fb;border:1px solid #8fb3dc;color:#173f6b}
+.avviso-capitolo .cart{width:18px;height:13px;flex:none;background:#f0b429;border-radius:2px 3px 3px 3px;position:relative;margin-top:3px}
+.avviso-capitolo .cart::before{content:"";position:absolute;left:0;top:-3px;width:8px;height:4px;background:#f0b429;border-radius:2px 2px 0 0}
+.avviso-capitolo .tc{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.avviso-capitolo small{font-size:11px;opacity:.8}
+.avviso-capitolo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avviso-capitolo .b{min-height:26px;padding:0 8px}
+.nodo .solo-cap{flex:none;border:0;background:none;color:#2b6cb0;font-size:15px;line-height:1;padding:0 3px;cursor:pointer;opacity:0}
+.nodo:hover .solo-cap,.nodo .solo-cap:focus-visible{opacity:1}
+@media (pointer:coarse){.nodo .solo-cap{opacity:.75;font-size:18px;padding:0 6px}}

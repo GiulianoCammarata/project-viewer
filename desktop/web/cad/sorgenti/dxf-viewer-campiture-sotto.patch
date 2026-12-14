@@ -1,0 +1,32 @@
+--- /tmp/DxfScene.orig.js	2026-12-13 01:23:53.656754748 +0000
++++ node_modules/dxf-viewer/src/DxfScene.js	2026-12-13 01:23:53.673450731 +0000
+@@ -1338,7 +1338,7 @@
+                 }
+                 yield new Entity({
+                     type: Entity.Type.TRIANGLES,
+-                    vertices, indices, layer, color
++                    vertices, indices, layer, color, lineType: -1 /* PV: riempimento hatch, disegnato sotto */
+                 })
+             }
+             return
+@@ -2395,7 +2395,7 @@
+         }
+         const key = new BatchingKey(entity.layer, blockCtx?.name,
+                                     BatchingKey.GeometryType.INDEXED_TRIANGLES,
+-                                    entity.color, 0)
++                                    entity.color, entity.lineType === -1 ? -1 : 0)
+         const batch = this._GetBatch(key)
+         /* A large solid hatch may exceed the chunk limit. */
+         for (const triChunk of entity._IterateTriangleChunks()) {
+--- /tmp/DxfViewer.orig.js	2026-12-13 01:23:53.658736437 +0000
++++ node_modules/dxf-viewer/src/DxfViewer.js	2026-12-13 01:23:53.673891643 +0000
+@@ -626,7 +626,9 @@
+         }
+         const objects = new Batch(this, scene, batch).CreateObjects()
+ 
++        const sotto = batch.key.geometryType === BatchingKey.GeometryType.INDEXED_TRIANGLES && batch.key.lineType === -1
+         for (const obj of objects) {
++            if (sotto) obj.renderOrder = -1   /* PV: campiture piene sotto testi e linee */
+             this.scene.add(obj)
+             const layer = obj._dxfViewerLayer ?? this.defaultLayer
+             layer.PushObject(obj)

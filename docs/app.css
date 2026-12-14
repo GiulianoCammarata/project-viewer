@@ -1,0 +1,17 @@
+/* PROJECT VIEWER - stile comune - versione 1.0 (12/12/2026) */
+:root{--verde:#00a862;--verde-scuro:#1f5c3f;--inchiostro:#14181c;--grigio:#5d6870;--linea:#d6dde1;--fondo:#eef2f3;--pannello:#fff;
+  --sel:#dff3e8;--hover:#f1f6f3;--testata:#18252d;--rosso:#b3261e}
+*{box-sizing:border-box}
+body{font:13.5px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--inchiostro)}
+.b{font:600 12.5px "Segoe UI",system-ui,sans-serif;min-height:30px;padding:0 11px;border:1px solid var(--linea);border-radius:7px;background:#fff;color:var(--inchiostro);cursor:pointer;white-space:nowrap}
+.b:hover{background:var(--hover);border-color:#b9c5cb}
+.b[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
+.b.primario{background:var(--verde);border-color:var(--verde);color:#fff}
+.b.primario:hover{background:#00955a}
+.b:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--verde);outline-offset:1px}
+.b:disabled{opacity:.45;cursor:default}
+
+/* 1.1.1 avviso filtro attivo */
+.avviso-filtro{display:flex;gap:8px;align-items:center;margin:6px 10px;padding:8px 10px;border-radius:8px;background:#fff4d6;border:1px solid #e8c25a;font-size:13px;color:#5a4300}
+.avviso-filtro span{flex:1}
+.avviso-filtro .b{white-space:nowrap}
