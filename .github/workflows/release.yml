@@ -1,0 +1,32 @@
+# Builds the Windows and macOS ZIPs and publishes them as a GitHub Release when a tag v* is pushed.
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Portable Python for Windows + launcher
+        run: |
+          pip install ziglang
+          python tools/prepare_python_windows.py
+          python tools/build_release.py
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip --title "Project Viewer ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
+      - name: Keep the ZIPs as build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-viewer-zips
+          path: dist/*.zip
