@@ -1,3 +1,5 @@
+// 2.3 (15/12/2026): sigla PVM, schema IFC dei file creati (IFC2x3/IFC4/IFC4.3) e schema mostrato nei modelli, filtro senza doppioni,
+//   PDF → DXF/DWG, «⟳ Ricarica» e «⟲ Chiudi tutto e ricarica», file letti sempre dal disco.
 // 2.2 (15/12/2026): computi XPWE, archivi ZIP/RAR/7Z, immagini, modelli 3D e nuvole di punti, GIS, finestre staccabili, Unione PDF con copertine, aggiornamento automatico, automazione, DXF↔DWG.
 // 2.1 (14/12/2026): ultime versioni per data, apertura multipla e confronto (cartelle e contenuto PDF/Word/Excel), Σ Riassunto, ⚙ Configurazione, manuale (? e F1).
 // PROJECT VIEWER - interfaccia principale - versione 1.6.3 (13/12/2026)
@@ -116,7 +118,7 @@ function chiaveData(f, base) {   // nome "ripulito": senza date, ore, (1), - Cop
 // ------------------------------------------------------------------ avvio
 async function avvio() {
   STATO = await api('stato');
-  $('pie-ver').textContent = `Project Viewer & Organizer ${STATO.versione} · ${STATO.data}`;
+  $('pie-ver').textContent = `PVM · Project Viewer & Organizer ${STATO.versione} · ${STATO.data}`;
   const s = STATO.strumenti || {};
   const v = (ok, t) => `${t} ${ok ? '✓' : '✗'}`;
   $('pie-strumenti').textContent = ['DWG/DXF interno ✓', v(s.word, 'Word'), v(s.excel, 'Excel'), v(s.powerpoint, 'PowerPoint'),
@@ -183,6 +185,8 @@ $('sf-win').onclick = async () => {
 $('b-vai').onclick = () => $('perc').value.trim() && apriRadice($('perc').value.trim());
 $('perc').onkeydown = (e) => { if (e.key === 'Enter') $('b-vai').onclick(); };
 $('b-cambia').onclick = () => benvenuto();
+$('b-ricarica').onclick = () => ricaricaVista();
+$('b-chiudi-ricarica').onclick = () => chiudiTuttoRicarica();
 $('b-aggiorna').onclick = async () => {
   if (!STATO?.radice || inLettura) return;
   inLettura = true; ultimaLettura = 0;
@@ -220,7 +224,7 @@ async function caricaAlbero(mantieni = false, gia = null) {
     if (!mantieni) $('albero').innerHTML = '<div class="attesa" style="height:auto;padding:30px"><div class="rotella"></div>Lettura della cartella…</div>';
   }
   A = gia || await api('albero'); ultimaLettura = Date.now();
-  document.title = A.nome + ' · Project Viewer & Organizer';
+  document.title = A.nome + ' · PVM';
   $('nome-prog').textContent = A.nome; $('perc-prog').textContent = A.radice; $('perc-prog').title = A.radice;
   FILES = A.files.map(([dir, nome, size, mtime]) => {
     const est = estDi(nome);
@@ -361,10 +365,13 @@ function disegnaAlbero() {
     frag.append(el('div', { class: 'avviso-filtro' }, el('span', { text: `Filtro attivo: ${cosa}. Le cartelle senza questi file sono nascoste.` }),
       el('button', { class: 'b', text: 'Mostra tutto', onclick: () => { filtroCat = 'TUTTI'; soloUltime = false; $('solo-ultime').checked = false; localStorage.setItem('pv-ultime', '0'); chips(); disegnaAlbero(); } })));
   }
-  if (filtroCat !== 'TUTTI' && tot && tot <= 12) {          // 1.8.8: pochi file filtrati: elencati subito qui, con la cartella
-    frag.append(el('div', { class: 'vuoto', style: 'padding:4px 12px;font-weight:600', text: `${tot} file ${filtroCat === 'ALTRO' ? 'di altri formati' : NOMI_CHIP[filtroCat] || filtroCat}:` }));
-    for (const f of FILES.filter(visibile)) frag.append(rigaFile(f, 0, true));
-    frag.append(el('div', { class: 'vuoto', style: 'padding:6px 12px 2px', text: 'Nelle cartelle:' }));
+  // 1.8.8 / 1.9.7: pochi file filtrati SPARSI in più cartelle: elenco unico con la cartella accanto al nome, al posto
+  // dell'albero (prima comparivano due volte: elenco + albero). In una cartella sola basta l'albero, già aperto dal filtro.
+  const filtrati = filtroCat !== 'TUTTI' && tot && tot <= 12 ? FILES.filter(visibile) : [];
+  const piatto = filtrati.length > 0 && new Set(filtrati.map((f) => f.dir)).size > 1;
+  if (piatto) {
+    frag.append(el('div', { class: 'vuoto', style: 'padding:4px 12px;font-weight:600', text: `${tot} file ${filtroCat === 'ALTRO' ? 'di altri formati' : NOMI_CHIP[filtroCat] || filtroCat} in ${new Set(filtrati.map((f) => f.dir)).size} cartelle:` }));
+    for (const f of filtrati) frag.append(rigaFile(f, 0, true));
   }
   if (capitolo) {                                            // 1.4: capitolo selezionato
     const su = capitolo.includes('/') ? capitolo.slice(0, capitolo.lastIndexOf('/')) : '';
@@ -389,13 +396,32 @@ function disegnaAlbero() {
     }
     for (const f of v.files) if (visibile(f)) frag.append(rigaFile(f, liv));
   };
-  giu(capitolo, 0);
+  if (!piatto) giu(capitolo, 0);
   if (!tot) frag.append(el('div', { class: 'vuoto', text: 'Nessun file con questi filtri.' }));
   box.append(frag); box.scrollTop = sc;
 }
 
 // ------------------------------------------------------------------ schede
 function chiudiTutte() { for (const s of [...schede]) chiudi(s); }
+// 1.9.8: ricarica dal disco la vista attiva (anche se il file è stato riscritto con la stessa data)
+async function ricaricaVista(s = attiva) {
+  if (!s || s.f.virtuale) return;
+  let n = [s.f.mtime, s.f.size];
+  try { const r = await api('mtimes', { p: s.f.rel }); if (r[s.f.rel]) n = r[s.f.rel]; } catch (e) { /* si ricarica comunque */ }
+  if (typeof _pagine !== 'undefined') for (const k of [..._pagine.keys()]) if (k.startsWith(s.f.rel + '|')) _pagine.delete(k);
+  if (window.PV_ricaricaVista) window.PV_ricaricaVista(s, n, true);
+  else { const f = s.f; chiudi(s); apriFile(f); }
+}
+// 1.9.8: chiude tutte le viste, rilegge la cartella, svuota le memorie e riapre gli stessi file dal disco
+async function chiudiTuttoRicarica() {
+  const aperti = schede.filter((s) => !s.f.virtuale).map((s) => s.f.rel), att = attiva && attiva.f.rel;
+  chiudiTutte();
+  if (typeof _pagine !== 'undefined') _pagine.clear();
+  ultimaLettura = 0; await caricaAlbero(true);
+  for (const r of aperti) { const f = FILES.find((x) => x.rel === r); if (f) apriFile(f); }
+  const sa = schede.find((s) => s.f.rel === att); if (sa) attiva_(sa);
+  avvisoStampa(`Viste chiuse e riaperte dal disco: ${aperti.length} file${aperti.length - schede.length > 0 ? ` (${aperti.length - schede.length} non più presenti)` : ''}.`, false, 4500);
+}
 function chiudi(s) {
   const i = schede.indexOf(s); if (i < 0) return;
   s.el.remove(); s.box.remove(); schede.splice(i, 1); s.chiusura?.(); disponi();
@@ -558,6 +584,7 @@ function gemello(f, est) {       // stesso nome, altra estensione, stessa cartel
 function bottone(testo, fn, titolo) { return el('button', { class: 'b', text: testo, title: titolo || '', onclick: fn }); }
 
 function apriFile(f) {
+  f = FILES.find((x) => x.rel === f.rel) || f;          // dati (data, dimensione) dell'ultima lettura della cartella
   const s0 = schede.find((s) => s.f.rel === f.rel);
   if (s0) { attiva_(s0); return; }
   const s = nuovaScheda(f);
@@ -565,10 +592,11 @@ function apriFile(f) {
   if (pdf) s.azioni.push(bottone('PDF gemello', () => apriFile(pdf), 'Apre il PDF con lo stesso nome nella stessa cartella'));
   if (typeof LEGGIBILE_IA === 'function' && LEGGIBILE_IA(f)) s.azioni.push(bottone('🤖 Analizza', () => riassumiFile(f), 'Analisi del documento con l\'IA: riassunto, logico-grammaticale, semantica, esegetica su un argomento, revisione tecnica (gratis con claude.ai, oppure chiave API o modello locale)'));
   if (typeof revisionaFile === 'function' && typeof ESA_LEGGIBILE === 'function' && ESA_LEGGIBILE(f) && f.est !== 'csv') s.azioni.push(bottone('🔎 Revisiona', () => revisionaFile(f), 'Revisione del documento con l\'IA: refusi, numeri incoerenti, norme superate, contenuti mancanti (con le pagine)'));
+  if (f.est === 'pdf') s.azioni.push(bottone('⇄ PDF → DXF/DWG…', () => window.PV_PDFDXF?.finestra(f), 'Trasforma il PDF vettoriale (tavole esportate da un CAD) in DXF e, se vuoi, in DWG: linee, curve e testi, un layer per colore. Il PDF non cambia: i file vanno in Download. Le scansioni non si convertono.'));
   if (f.est === 'dxf') s.azioni.push(bottone('⇄ Salva come DWG…', () => window.PV_DWG?.finestra([f]), 'Crea il DWG da questo DXF con un CAD del PC (ODA File Converter, AutoCAD, nanoCAD o altro), nella versione scelta. Il DXF non cambia: il DWG va in Download.'));
   if (typeof famigliaDiff === 'function' && famigliaDiff(f)) s.azioni.push(bottone('≠ Confronta…', () => sceltaDiff(f), 'Confronta il contenuto con un\'altra versione e segnala le differenze'));
   attiva_(s);
-  VISTE[viewerPer(f.est)](s, f, urlFile(f.rel)).catch((e) => errore(s, e));
+  VISTE[viewerPer(f.est)](s, f, urlFile(f.rel) + (f.virtuale ? '' : `?v=${f.mtime}_${f.size}`)).catch((e) => errore(s, e));
   attiva_(s);
   $('schede').scrollLeft = 1e6;
 }
@@ -742,7 +770,7 @@ async function stampaWindows() {
 $('b-stampa-win').onclick = stampaWindows;
 addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && attiva) { e.preventDefault(); if (e.shiftKey) stampaWindows(); else stampa(); }
-  if (e.key === 'F5' && STATO?.radice) { e.preventDefault(); caricaAlbero(true); }
+  if (e.key === 'F5' && STATO?.radice) { e.preventDefault(); if (e.ctrlKey) chiudiTuttoRicarica(); else if (e.shiftKey) ricaricaVista(); else caricaAlbero(true); }
   if (e.ctrlKey && e.key.toLowerCase() === 'f' && document.activeElement?.tagName !== 'INPUT') { /* ricerca del browser */ }
 });
 

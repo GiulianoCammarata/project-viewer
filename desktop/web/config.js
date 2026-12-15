@@ -3,7 +3,7 @@
    Raccoglie in una finestra tutte le opzioni. Le impostazioni restano solo su questo dispositivo (memoria del browser/finestra).
    «Ripristina predefiniti» le cancella tutte (non la lingua e non la chiave API). */
 'use strict';
-const CFG_CHIAVI = ['pv-config', 'pv-ultime', 'pv-senza-lato', 'pv-disposizione', 'pv-ifc-pannelli', 'pv-ifc-reale', 'pv-ifc-chiusi', 'pv-ifc-qualita'];
+const CFG_CHIAVI = ['pv-config', 'pv-ultime', 'pv-senza-lato', 'pv-disposizione', 'pv-ifc-pannelli', 'pv-ifc-reale', 'pv-ifc-chiusi', 'pv-ifc-qualita', 'pv-ifc-schema'];
 const CFG_TIPI = { PDF: 'PDF', CAD: 'Disegni CAD (DWG, DXF, DGN)', IFC: 'Modelli IFC', DOC: 'Word e testi (DOC, DOCX, RTF, ODT)', XLS: 'Fogli (XLS, XLSX, CSV, ODS)',
   CME: 'Computi PriMus (XPWE)', GIS: 'Mappe GIS (shapefile, GeoJSON, KML, GPX)', M3D: 'Modelli 3D e nuvole di punti (STL, OBJ, glTF, STEP, IGES, LAS…)', PPT: 'Presentazioni (PPT, PPTX)', IMG: 'Immagini', TXT: 'Testo e codice (TXT, JSON, XML…)', VID: 'Video e audio', P7M: 'Firmati digitalmente (P7M)', ZIP: 'Archivi (ZIP, RAR, 7Z)', ALTRO: 'Altri file' };
 
@@ -40,7 +40,8 @@ function apriConfigurazione() {
       sez('Modelli IFC',
         riga(el('span', { text: 'Pannelli laterali (Modelli, Proprietà)' }), scelta('cfg-pann', [['fissi', 'Fissi (si chiudono con ☰)'], ['auto', 'A scomparsa: si aprono passando col mouse sul bordo'], ['flot', 'Flottanti: finestre da spostare sopra il disegno']], ls('pv-ifc-pannelli', 'fissi'))),
         casella('cfg-reale', 'Rendering realistico (materiali, luce, ombre) all\'apertura; altrimenti colori per disciplina', ls('pv-ifc-reale') !== '0'),
-        riga(el('span', { text: 'Qualità del rendering 3D' }), scelta('cfg-qual', [['base', 'Base (veloce, PC modesti e tablet)'], ['alta', 'Alta: ombreggiatura dei contatti, spigoli, anti-aliasing'], ['massima', 'Massima (scheda grafica dedicata)']], ls('pv-ifc-qualita', 'alta')))),
+        riga(el('span', { text: 'Qualità del rendering 3D' }), scelta('cfg-qual', [['base', 'Base (veloce, PC modesti e tablet)'], ['alta', 'Alta: ombreggiatura dei contatti, spigoli, anti-aliasing'], ['massima', 'Massima (scheda grafica dedicata)']], ls('pv-ifc-qualita', 'alta'))),
+        riga(el('span', { text: 'Schema IFC dei file creati (DXF 3D → IFC)', title: 'La lettura riconosce da sola IFC2x3, IFC4 e IFC4.3. Questa scelta vale per gli IFC che il viewer scrive.' }), scelta('cfg-schema', [['IFC2X3', 'IFC2x3 (programmi meno recenti)'], ['IFC4', 'IFC4 (predefinito, consigliato)'], ['IFC4X3_ADD2', 'IFC4.3 ADD2 (infrastrutture, programmi recenti)']], ls('pv-ifc-schema', 'IFC4')))),
       WEBAPP ? '' : sez('Apri con programma (si esce dal viewer)',
         el('div', { class: 'nota', text: 'Project Viewer è in sola lettura. «Apri con programma…» apre per default una copia temporanea in sola lettura; il file originale solo se lo consenti nella finestra. Qui si può fissare il programma per ogni tipo di file (es. dwg → nanoCAD).' }),
         el('div', { id: 'cfg-programmi' }),
@@ -87,6 +88,7 @@ function apriConfigurazione() {
       localStorage.setItem('pv-ifc-pannelli', v('cfg-pann'));
       localStorage.setItem('pv-ifc-reale', c('cfg-reale') ? '1' : '0');
       localStorage.setItem('pv-ifc-qualita', v('cfg-qual') || 'alta');
+      localStorage.setItem('pv-ifc-schema', v('cfg-schema') || 'IFC4');
     } catch (e) { /* memoria non disponibile */ }
     if (lingua && v('cfg-lingua') && v('cfg-lingua') !== (document.documentElement.lang || 'it').slice(0, 2)) { window.pvLingua(v('cfg-lingua')); return; }
     location.reload();

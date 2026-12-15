@@ -35,6 +35,8 @@ all in one window, without changing a single file.
 - **New in 2.2 (PC version)**: PriMus **XPWE** bills of quantities as a printed A4 document or table, with Excel export; **ZIP/RAR/7Z/TAR** archives
   browsable, folders compressed to ZIP/7Z; images with zoom, rotation, EXIF, **TIFF and HEIC**; **3D models** (STL, OBJ, glTF, PLY, STEP, IGES) and
   **point clouds** (LAS, LAZ, XYZ, E57); **GIS** maps (shapefile, GeoJSON, KML/KMZ, GPX, GeoTIFF).
+- **New in 2.3 (PVM)**: **PDF → DXF/DWG** for vector drawings; **⟳ Reload** and **⟲ Close all and reload** (files always read from disk);
+  choice of the **IFC schema** (IFC2x3, IFC4, IFC4.3) for created IFC files; manual chapter on PVM as a **design control tool**.
 - **Organizer** (PC version): detachable windows for a second monitor; **PDF merge** with cover pages or headers filled in from the file names and a
   cover page editor; **auto refresh** of files rewritten by calculations; **automation** of printing/plotting, PDF conversion, merging, ZIP and
   document lists (by hand, on a schedule or when files change); **DXF ↔ DWG** with ODA File Converter, AutoCAD, nanoCAD or another CAD.

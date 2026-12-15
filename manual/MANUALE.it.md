@@ -28,6 +28,8 @@ Chiudendo la finestra il programma termina.
   - Se il nome contiene `revNN`, `VersNN`, `_vN` o una lettera di revisione, vale la revisione più alta.
   - Se il nome non ha la revisione, si confrontano i file con lo stesso nome a meno di date, copie e parole come *old*, *finale*, *bozza*, *(1)*, *- Copia*. Vale quello con la **data di modifica più recente**. Accanto al nome compare la data (★ = più recente).
 - **⟳ Rileggi file** (F5) aggiorna l'elenco; lo fa anche da solo ogni 30 s.
+- **⟳ Ricarica** (sopra la vista, `Maiusc+F5`) rilegge dal disco il file aperto, per esempio dopo che un calcolo lo ha riscritto.
+- **⟲ Chiudi tutto e ricarica** (in alto, `Ctrl+F5`) chiude tutte le viste, rilegge la cartella, svuota le memorie del programma e riapre gli stessi file dal disco: si vedono sicuramente le ultime versioni salvate. Con **● Aggiorna da solo** acceso (cap. 7) i file aperti si aggiornano senza premere nulla.
 - **☰ Elenco** nasconde o mostra l'elenco, per allargare la vista.
 
 ## 3. Visualizzare i file
@@ -275,12 +277,20 @@ Quando è acceso, un file aperto che viene riscritto (per esempio dai risultati 
 ### ⚙▶ Automazione
 Lavori ripetuti senza aprire finestre:
 - **quali file**: una cartella (con sottocartelle, tipi, nome con jolly, solo ultime versioni, solo i cambiati) oppure un elenco **⏺ Registrato** aprendo i file nell'ordine voluto;
-- **cosa fare**: stampa o plottaggio sulla stampante scelta, conversione in PDF, unione PDF con copertina, ZIP, elenco documenti in Excel, DXF → DWG;
+- **cosa fare**: stampa o plottaggio sulla stampante scelta, conversione in PDF, unione PDF con copertina, ZIP, elenco documenti in Excel, DXF → DWG, PDF → DXF/DWG;
 - **quando**: a mano, a un'ora in certi giorni, ogni N minuti o quando i file cambiano (solo con il programma aperto).
 I risultati vanno in *Download\Project Viewer*.
 
 ### ⇄ DXF ↔ DWG
 Sui DXF il pulsante **⇄ Salva come DWG…** crea il DWG (versione 2000–2018) con **ODA File Converter** (gratuito, https://www.opendesign.com/guestfiles/oda_file_converter), AutoCAD, nanoCAD o un altro CAD indicato. Si lavora su una copia; il DWG va in *Download\Project Viewer\DWG*. Se ODA è installato, i DWG si leggono anche con ODA (più fedele); **⇄ Leggi con LibreDWG / ODA** cambia lettore.
+
+### ⇄ PDF → DXF / DWG
+Sui PDF il pulsante **⇄ PDF → DXF/DWG…** trasforma una tavola PDF **vettoriale** (esportata da un CAD o da un programma di calcolo) in DXF e, se si spunta, anche in DWG:
+- si leggono linee, polilinee, curve (approssimate con segmenti), rettangoli e testi; ogni colore del PDF diventa un layer `PDF_RRGGBB` con il colore AutoCAD più vicino, i testi vanno sul layer `PDF_TESTI` (stile Arial, con altezza e larghezza come nel PDF), il bordo del foglio su `PDF_FOGLIO`;
+- **unità**: millimetri sulla carta (1 mm del foglio = 1 unità) oppure metri reali alla scala del disegno 1:N; le pagine scelte (es. `1, 3-5`) vanno affiancate nello stesso DXF o in un file per pagina; le campiture piene diventano contorni (si possono escludere);
+- il DXF (R12, letto da tutti i CAD) va in *Download\Project Viewer\DXF*; il DWG si crea con il programma e la versione scelti in **⇄ Salva come DWG** (ODA File Converter, AutoCAD, nanoCAD…) e va in *Download\Project Viewer\DWG*. Il PDF non cambia;
+- limiti: una **scansione** (PDF fatto di immagini) non ha vettori e non si converte; le quote diventano linee e testi, non quote associative; i retini perdono il tratteggio; i testi trasformati in curve dal programma che ha fatto il PDF restano linee.
+La stessa conversione è disponibile come azione dell'**Automazione** («Converti i PDF vettoriali in DXF»).
 
 ## 8. PVM come strumento di controllo del progetto
 
@@ -335,6 +345,8 @@ Raccoglie tutte le opzioni. Si salvano solo su questo dispositivo.
 |---|---|
 | F1 | questo manuale |
 | F5 | rileggi l'elenco dei file |
+| Maiusc+F5 | ricarica dal disco il file aperto |
+| Ctrl+F5 | chiudi tutto e ricarica dal disco |
 | Ctrl+P | anteprima di stampa |
 | Ctrl+Maiusc+P | stampa con Windows o Mac |
 | T (IFC) | mostra o nasconde il terreno |

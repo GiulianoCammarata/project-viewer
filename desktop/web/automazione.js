@@ -16,6 +16,7 @@
     unisci: 'Unisci in un solo PDF con testata (frontespizio, intestazione, indice)',
     zip: 'Comprimi in un archivio ZIP',
     dwg: 'Converti i DXF in DWG (programma e versione scelti in «Salva come DWG»)',
+    pdfdxf: 'Converti i PDF vettoriali in DXF (opzioni scelte in «PDF → DXF/DWG», anche DWG)',
     elenco: 'Elenco documenti (Excel: codice, titolo, revisione, data)',
   };
   const QUANDO = { mano: 'Solo quando premo ▶ Esegui', ora: 'Ogni giorno all\'ora scelta', ogni: 'Ogni N minuti', cambio: 'Quando i file cambiano (calcoli rigenerati)' };
@@ -149,6 +150,13 @@
           try { fatti.push(await window.PV_DWG.converti(f)); } catch (e) { errori.push(`${f.nome}: ${e.message}`); }
         }
         if (!files.some((x) => x.est === 'dxf')) errori.push('nessun DXF fra i file scelti');
+      } else if (a.azione === 'pdfdxf') {
+        if (!window.PV_PDFDXF) throw new Error('modulo PDF → DXF non caricato');
+        for (const [i, f] of files.filter((x) => x.est === 'pdf').entries()) {
+          log(`${i + 1} ${f.nome}`);
+          try { const r = await window.PV_PDFDXF.converti(f); fatti.push(...r.file, ...r.dwg); } catch (e) { errori.push(`${f.nome}: ${e.message}`); }
+        }
+        if (!files.some((x) => x.est === 'pdf')) errori.push('nessun PDF fra i file scelti');
       } else if (a.azione === 'zip') {
         const rels = files.map((f) => f.rel);
         const pz = rels.map((r) => r.split('/').slice(0, -1));
@@ -174,7 +182,7 @@
       ag.firme = Object.fromEntries(fileDi({ ...ag, sel: { ...ag.sel, soloCambiati: false } }).map((f) => [f.rel, f.mtime + '_' + f.size]));
       if (a.id) aggiorna(ag);
       const msg = `«${a.nome}»: ${fatti.length} fatti${errori.length ? `, ${errori.length} con errori` : ''} (${ag.ultimo.durata} s).`;
-      log('■ ' + msg + (errori.length ? '\n  ' + errori.join('\n  ') : '') + (fatti.length && a.azione !== 'stampa' ? '\n  Risultati in ' + (a.azione === 'zip' ? fatti[0] : (a.azione === 'dwg' ? 'Download\\Project Viewer\\DWG' : 'Download\\Project Viewer\\' + dir)) : ''));
+      log('■ ' + msg + (errori.length ? '\n  ' + errori.join('\n  ') : '') + (fatti.length && a.azione !== 'stampa' ? '\n  Risultati in ' + (a.azione === 'zip' ? fatti[0] : (a.azione === 'dwg' ? 'Download\\Project Viewer\\DWG' : a.azione === 'pdfdxf' ? 'Download\\Project Viewer\\DXF' : 'Download\\Project Viewer\\' + dir)) : ''));
       avvisoStampa('Automazione ' + msg, errori.length > 0, 9000);
       disegnaLista?.();
     }

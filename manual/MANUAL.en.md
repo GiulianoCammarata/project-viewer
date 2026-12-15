@@ -28,6 +28,8 @@ Closing the window ends the program.
   - If the name contains `revNN`, `VersNN`, `_vN` or a revision letter, the highest revision wins.
   - If the name has no revision, files with the same name are compared, ignoring dates, copies and words such as *old*, *final*, *draft*, *(1)*, *- Copy*. The one with the **most recent modification date** wins. The date is shown next to the name (★ = most recent).
 - **⟳ Reload files** (F5) refreshes the list. It also refreshes by itself every 30 s.
+- **⟳ Reload** (above the view, `Shift+F5`) reads the open file again from disk, e.g. after a calculation has rewritten it.
+- **⟲ Close all and reload** (at the top, `Ctrl+F5`) closes all views, re-reads the folder, clears the program's memory and reopens the same files from disk: you are sure to see the latest saved versions. With **● Auto refresh** on (chapter 7) open files update without pressing anything.
 - **☰ List** hides or shows the list, to widen the view.
 
 ## 3. Viewing files
@@ -270,12 +272,20 @@ When on, an open file that is rewritten (for example by calculation results) rel
 ### ⚙▶ Automation
 Repeated jobs without dialogs:
 - **which files**: a folder (with subfolders, types, name with wildcards, latest versions only, changed files only) or a list **⏺ Recorded** by opening the files in the chosen order;
-- **what to do**: print or plot on the chosen printer, convert to PDF, PDF merge with cover page, ZIP, document list in Excel, DXF → DWG;
+- **what to do**: print or plot on the chosen printer, convert to PDF, PDF merge with cover page, ZIP, document list in Excel, DXF → DWG, PDF → DXF/DWG;
 - **when**: by hand, at a time on given days, every N minutes or when the files change (only while the program is open).
 Results go to *Downloads\Project Viewer*.
 
 ### ⇄ DXF ↔ DWG
 On DXF files the **⇄ Save as DWG…** button creates the DWG (version 2000–2018) with **ODA File Converter** (free, https://www.opendesign.com/guestfiles/oda_file_converter), AutoCAD, nanoCAD or another CAD you indicate. It works on a copy; the DWG goes to *Downloads\Project Viewer\DWG*. If ODA is installed, DWG files can also be read with ODA (more faithful); **⇄ Read with LibreDWG / ODA** switches reader.
+
+### ⇄ PDF → DXF / DWG
+On PDF files the **⇄ PDF → DXF/DWG…** button turns a **vector** PDF drawing (exported from a CAD or calculation program) into DXF and, if ticked, also DWG:
+- lines, polylines, curves (approximated by segments), rectangles and texts are read; each PDF colour becomes a `PDF_RRGGBB` layer with the nearest AutoCAD colour, texts go on the `PDF_TESTI` layer (Arial style, height and width as in the PDF), the sheet border on `PDF_FOGLIO`;
+- **units**: millimetres on paper (1 mm of the sheet = 1 unit) or real metres at the drawing scale 1:N; the chosen pages (e.g. `1, 3-5`) are placed side by side in one DXF or one file per page; solid fills become outlines (they can be excluded);
+- the DXF (R12, read by every CAD) goes to *Downloads\Project Viewer\DXF*; the DWG is made with the program and version chosen in **⇄ Save as DWG** (ODA File Converter, AutoCAD, nanoCAD…) and goes to *Downloads\Project Viewer\DWG*. The PDF does not change;
+- limits: a **scan** (PDF made of images) has no vectors and cannot be converted; dimensions become lines and texts, not associative dimensions; hatches lose their pattern; texts turned into curves by the program that made the PDF stay as lines.
+The same conversion is available as an **Automation** action ("Convert vector PDFs to DXF").
 
 ## 8. PVM as a design control tool
 
@@ -330,6 +340,8 @@ All options in one place. They are saved only on this device.
 |---|---|
 | F1 | this manual |
 | F5 | reload the file list |
+| Shift+F5 | reload the open file from disk |
+| Ctrl+F5 | close all and reload from disk |
 | Ctrl+P | print preview |
 | Ctrl+Shift+P | print with Windows or Mac |
 | T (IFC) | show or hide the ground |

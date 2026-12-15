@@ -1,4 +1,6 @@
 // PROJECT VIEWER - DXF 3D - versione 1.2 (14/12/2026)
+// 1.3 (15/12/2026): schema dell'IFC creato a scelta in ⚙ Configurazione (pv-ifc-schema): IFC2X3, IFC4 (predefinito), IFC4X3_ADD2.
+//      IFC2X3: facce come IfcFaceBasedSurfaceModel, canali/tubi/passerelle come IfcFlowSegment, OwnerHistory obbligatoria.
 // 1.2: «⇩ Crea IFC»: un IFC4 nuovo con la geometria del DXF (un elemento per entità o blocco, raggruppati per layer;
 //      facce -> IfcTriangulatedFaceSet, linee -> tubi grafici IfcSweptDiskSolid + asse; classe dedotta dal layer, Pset PV_DXF).
 // 1.1: Zoom tutto / Zoom finestra / viste standard calcolati sui SOLI layer accesi (una linea MT di centinaia di metri
@@ -309,8 +311,9 @@ function guid() {                     // GlobalId IFC (22 caratteri) da 128 bit 
 }
 const stp = (t) => "'" + String(t ?? '').replace(/'/g, "''").replace(/\\/g, '\\\\').replace(/[^\x20-\x7e]/g, (c) => '\\X2\\' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0') + '\\X0\\') + "'";
 const rn = (v) => { let s = String(Math.round(v * 1e4) / 1e4); if (s === '-0') s = '0'; return /[.e]/.test(s) ? s : s + '.'; };
-function classeDaLayer(l, haFacce) {    // dedotta dal nome del layer; nel dubbio elemento generico
+function classeDaLayer(l, haFacce, s2x3) {    // dedotta dal nome del layer; nel dubbio elemento generico
   const u = l.toUpperCase();
+  if (s2x3) return /CANAL|DUCT|TUB|PIPE|PIPING|PASSEREL|CAVIDOTT|POLIFOR|TRAY/.test(u) || (!haFacce && /(^|_)(H2|GAS|ACS|RAF|ANT|IDR)(_|$)/.test(u)) ? 'IFCFLOWSEGMENT' : 'IFCBUILDINGELEMENTPROXY';
   if (/CANAL|DUCT/.test(u)) return 'IFCDUCTSEGMENT';
   if (/TUB|PIPE|PIPING/.test(u) || (!haFacce && /(^|_)(H2|GAS|ACS|RAF|ANT|IDR)(_|$)/.test(u))) return 'IFCPIPESEGMENT';
   if (/PASSEREL|CAVIDOTT|POLIFOR|TRAY/.test(u)) return 'IFCCABLECARRIERSEGMENT';
@@ -326,6 +329,8 @@ function catene(lin) {                  // segmenti -> polilinee continue (fine 
 }
 async function creaIFC() {
   if (!dati) return;
+  const SCHEMA = (() => { try { return localStorage.getItem('pv-ifc-schema') || 'IFC4'; } catch (e) { return 'IFC4'; } })();
+  const S2 = SCHEMA === 'IFC2X3';
   const RAGGIO = 0.015;                 // tubi grafici per le linee: 3 cm di diametro (non è il diametro reale)
   stato('Creazione dell\'IFC…'); await new Promise((ok) => setTimeout(ok, 20));
   try {
@@ -341,34 +346,39 @@ async function creaIFC() {
     const lp1 = E(`IFCLOCALPLACEMENT(${lp0},${ax})`), bld = E(`IFCBUILDING('${guid()}',$,${stp(base)},$,$,${lp1},$,$,.ELEMENT.,$,$,$)`);
     const lp2 = E(`IFCLOCALPLACEMENT(${lp1},${ax})`), sto = E(`IFCBUILDINGSTOREY('${guid()}',$,'DXF 3D',$,$,${lp2},$,$,.ELEMENT.,0.)`);
     E(`IFCRELAGGREGATES('${guid()}',$,$,$,${prj},(${site}))`); E(`IFCRELAGGREGATES('${guid()}',$,$,$,${site},(${bld}))`); E(`IFCRELAGGREGATES('${guid()}',$,$,$,${bld},(${sto}))`);
-    const lpE = E(`IFCLOCALPLACEMENT(${lp2},${ax})`);
+    const lpE = S2 ? null : E(`IFCLOCALPLACEMENT(${lp2},${ax})`);
     const stili = new Map(), stile = (c) => { if (!stili.has(c)) { const q = new THREE.Color(c); const rgb = E(`IFCCOLOURRGB($,${rn(q.r)},${rn(q.g)},${rn(q.b)})`);
       stili.set(c, E(`IFCSURFACESTYLE($,.BOTH.,(${E(`IFCSURFACESTYLERENDERING(${rgb},0.,$,$,$,$,$,$,.NOTDEFINED.)`)}))`)); } return stili.get(c); };
     const perLayer = new Map(), psets = new Map(), conta = new Map(); let nTri = 0, nLin = 0;
     for (const el of geo.elementi) {
       const sig = (/^[A-Za-z0-9]+_(.+)$/.exec(el.layer)?.[1] || el.layer).split('_')[0].toUpperCase().replace(/[^A-Z0-9]/g, '') || 'DXF';
-      const cl = classeDaLayer(el.layer, el.tri.length > 0), q = (conta.get(el.layer) || 0) + 1; conta.set(el.layer, q);
+      const cl = classeDaLayer(el.layer, el.tri.length > 0, S2), q = (conta.get(el.layer) || 0) + 1; conta.set(el.layer, q);
       const nomeEl = `${sig}-${el.blocco || el.tipo} ${q}`, reps = [];
       const ss = stile(el.col);
       if (el.tri.length) {                 // facce: punti senza doppioni + indici
         const idx = new Map(), pts = [], tri = [];
         for (let a = 0; a < el.tri.length; a += 3) { const key = rn(el.tri[a] * k) + ',' + rn(el.tri[a + 1] * k) + ',' + rn(el.tri[a + 2] * k); let j = idx.get(key); if (!j) { pts.push('(' + key + ')'); j = pts.length; idx.set(key, j); } tri.push(j); }
         const f = []; for (let a = 0; a + 2 < tri.length; a += 3) if (tri[a] !== tri[a + 1] && tri[a + 1] !== tri[a + 2] && tri[a] !== tri[a + 2]) f.push(`(${tri[a]},${tri[a + 1]},${tri[a + 2]})`);
-        if (f.length) { const fs = E(`IFCTRIANGULATEDFACESET(${E(`IFCCARTESIANPOINTLIST3D((${pts.join(',')}),$)`)},$,$,(${f.join(',')}),$)`); E(`IFCSTYLEDITEM(${fs},(${ss}),$)`);
+        if (f.length && S2) {              // IFC2X3: niente tessellazione indicizzata -> superficie a facce
+          const ip = pts.map((q) => E(`IFCCARTESIANPOINT(${q})`));
+          const facce = f.map((q) => { const [a1, b1, c1] = q.slice(1, -1).split(',').map((v) => ip[+v - 1]); return E(`IFCFACE((${E(`IFCFACEOUTERBOUND(${E(`IFCPOLYLOOP((${a1},${b1},${c1}))`)},.T.)`)}))`); });
+          const fs = E(`IFCFACEBASEDSURFACEMODEL((${E(`IFCCONNECTEDFACESET((${facce.join(',')}))`)}))`); E(`IFCSTYLEDITEM(${fs},(${E(`IFCPRESENTATIONSTYLEASSIGNMENT((${ss}))`)}),$)`);
+          reps.push(E(`IFCSHAPEREPRESENTATION(${body},'Body','SurfaceModel',(${fs}))`)); nTri += f.length;
+        } else if (f.length) { const fs = E(`IFCTRIANGULATEDFACESET(${E(`IFCCARTESIANPOINTLIST3D((${pts.join(',')}),$)`)},$,$,(${f.join(',')}),$)`); E(`IFCSTYLEDITEM(${fs},(${ss}),$)`);
           reps.push(E(`IFCSHAPEREPRESENTATION(${body},'Body','Tessellation',(${fs}))`)); nTri += f.length; }
       } else if (el.lin.length) {          // solo linee (tubi disegnati come polilinee 3D): asse + tubo grafico
         const cs = catene(el.lin.map((v) => v * k)), solidi = [], curve = [];
         for (const c of cs) {
           const pl = E(`IFCPOLYLINE((${c.map((p) => E(`IFCCARTESIANPOINT((${rn(p[0])},${rn(p[1])},${rn(p[2])}))`)).join(',')}))`); curve.push(pl);
           let lung = 0; for (let a = 1; a < c.length; a++) lung += Math.hypot(c[a][0] - c[a - 1][0], c[a][1] - c[a - 1][1], c[a][2] - c[a - 1][2]);
-          if (lung > 1e-4) { const sd = E(`IFCSWEPTDISKSOLID(${pl},${rn(RAGGIO)},$,$,$)`); E(`IFCSTYLEDITEM(${sd},(${ss}),$)`); solidi.push(sd); }
+          if (lung > 1e-4) { const sd = E(`IFCSWEPTDISKSOLID(${pl},${rn(RAGGIO)},$,${S2 ? '0.,' + rn(c.length - 1) : '$,$'})`); E(`IFCSTYLEDITEM(${sd},(${S2 ? E(`IFCPRESENTATIONSTYLEASSIGNMENT((${ss}))`) : ss}),$)`); solidi.push(sd); }
         }
         if (solidi.length) reps.push(E(`IFCSHAPEREPRESENTATION(${body},'Body','AdvancedSweptSolid',(${solidi.join(',')}))`));
         if (curve.length) reps.push(E(`IFCSHAPEREPRESENTATION(${asse},'Axis','Curve3D',(${curve.join(',')}))`)); nLin += cs.length;
       }
       if (!reps.length) continue;
       const pds = E(`IFCPRODUCTDEFINITIONSHAPE($,$,(${reps.join(',')}))`);
-      const id = E(`${cl}('${guid()}',$,${stp(nomeEl)},$,${stp(el.layer)},${lpE},${pds},$,${cl === 'IFCBUILDINGELEMENTPROXY' ? '.NOTDEFINED.' : '$'})`);
+      const id = E(`${cl}('${guid()}',$,${stp(nomeEl)},$,${stp(el.layer)},${S2 ? E(`IFCLOCALPLACEMENT(${lp2},${ax})`) : lpE},${pds},$${cl === 'IFCFLOWSEGMENT' ? '' : cl === 'IFCBUILDINGELEMENTPROXY' ? (S2 ? ',$' : ',.NOTDEFINED.') : ',$'})`);
       if (!perLayer.has(el.layer)) perLayer.set(el.layer, []); perLayer.get(el.layer).push(id);
       const kp = el.layer + '|' + el.tipo + '|' + el.blocco + '|' + (el.lin.length && !el.tri.length ? 'L' : 'F');
       if (!psets.has(kp)) psets.set(kp, { el: [], v: [['Layer', el.layer], ['EntitaDXF', el.tipo], ['Blocco', el.blocco], ['FileDXF', nome], ['Geometria', el.tri.length ? 'facce del DXF' : `linee del DXF: tubo grafico Ø ${RAGGIO * 2000} mm, non il diametro reale`]] });
@@ -382,13 +392,18 @@ async function creaIFC() {
       const pv = v.filter(([, t]) => t).map(([a, t]) => E(`IFCPROPERTYSINGLEVALUE(${stp(a)},$,IFCLABEL(${stp(t)}),$)`));
       E(`IFCRELDEFINESBYPROPERTIES('${guid()}',$,$,$,(${el.join(',')}),${E(`IFCPROPERTYSET('${guid()}',$,'PV_DXF',$,(${pv.join(',')}))`)})`);
     }
+    if (S2) {                            // IFC2X3: ogni oggetto con GlobalId vuole la OwnerHistory
+      const org = E("IFCORGANIZATION($,'Project Viewer & Organizer',$,$,$)"), pers = E("IFCPERSON($,'PVM',$,$,$,$,$,$)");
+      const oh = E(`IFCOWNERHISTORY(${E(`IFCPERSONANDORGANIZATION(${pers},${org},$)`)},${E(`IFCAPPLICATION(${org},'2.3','Project Viewer & Organizer','PVM')`)},$,.ADDED.,$,$,$,${Math.floor(Date.now() / 1000)})`);
+      for (let a = 0; a < L.length; a++) L[a] = L[a].replace(/^(#\d+=IFC\w+\('[0-9A-Za-z_$]{22}'),\$,/, `$1,${oh},`);
+    }
     const ora = new Date().toISOString().slice(0, 19);
-    const testo = `ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');\nFILE_NAME(${stp(base + '.ifc')},'${ora}',('Project Viewer'),(''),'Project Viewer DXF 3D','Project Viewer','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n${L.join('\n')}\nENDSEC;\nEND-ISO-10303-21;\n`;
+    const testo = `ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((${S2 ? "'ViewDefinition [CoordinationView_V2.0]'" : "'ViewDefinition [ReferenceView_V1.2]'"}),'2;1');\nFILE_NAME(${stp(base + '.ifc')},'${ora}',('Project Viewer'),(''),'Project Viewer DXF 3D','Project Viewer','');\nFILE_SCHEMA(('${SCHEMA}'));\nENDSEC;\nDATA;\n${L.join('\n')}\nENDSEC;\nEND-ISO-10303-21;\n`;
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([testo], { type: 'application/x-step' })); a.download = base + '_da_DXF.ifc'; document.body.append(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
     stato('');
-    $('hud').textContent = `IFC creato: ${tutti.length} elementi in ${perLayer.size} layer (${nTri} triangoli, ${nLin} polilinee come tubi grafici) → ${base}_da_DXF.ifc nella cartella Download. Il DXF non è stato modificato.`;
-    window.PVIFC = { elementi: tutti.length, layer: perLayer.size, triangoli: nTri, polilinee: nLin, byte: testo.length };
+    $('hud').textContent = `IFC (${SCHEMA}) creato: ${tutti.length} elementi in ${perLayer.size} layer (${nTri} triangoli, ${nLin} polilinee come tubi grafici) → ${base}_da_DXF.ifc nella cartella Download. Il DXF non è stato modificato.`;
+    window.PVIFC = { schema: SCHEMA, elementi: tutti.length, layer: perLayer.size, triangoli: nTri, polilinee: nLin, byte: testo.length };
   } catch (e) { console.error(e); stato('Impossibile creare l\'IFC: ' + (e.message || e), true); setTimeout(() => stato(''), 6000); }
 }
 $('b-ifc').onclick = creaIFC;

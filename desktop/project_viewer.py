@@ -20,7 +20,7 @@ import re
 import glob, hashlib, http.server, json, mimetypes, os, shutil, socket, subprocess, sys, tempfile, threading
 import time, urllib.error, urllib.parse, urllib.request, webbrowser
 
-VERSIONE = "2.2.0"
+VERSIONE = "2.3.0"
 DATA_VERSIONE = "15/12/2026"
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
@@ -926,10 +926,20 @@ def motori_cad():
     return out
 
 
-def dxf_dwg(rel, motore, versione="2018", exe=""):
+def in_download_pv(p):
+    """1.9.8: percorso di un file creato dal viewer in Download\\Project Viewer (es. DXF da PDF); fuori di lì -> errore."""
+    base = os.path.realpath(os.path.join(cartella_download(), "Project Viewer"))
+    q = os.path.realpath(str(p))
+    if not os.path.normcase(q).startswith(os.path.normcase(base) + os.sep) or not os.path.isfile(q):
+        raise PermissionError("File non creato dal viewer")
+    return q
+
+
+def dxf_dwg(rel, motore, versione="2018", exe="", dl=""):
     """Converte un DXF del progetto in DWG su una COPIA temporanea; il DWG va in Download\\Project Viewer\\DWG.
-    motore: oda | autocad | nanocad | altro (exe = percorso del programma CAD, che deve accettare uno script /b)."""
-    src = percorso_sicuro(rel)
+    motore: oda | autocad | nanocad | altro (exe = percorso del programma CAD, che deve accettare uno script /b).
+    1.9.8: dl = DXF già creato dal viewer in Download\\Project Viewer (PDF -> DXF -> DWG)."""
+    src = in_download_pv(dl) if dl else percorso_sicuro(rel)
     if not src.lower().endswith(".dxf"):
         raise ValueError("Serve un file .dxf")
     ver = DWG_VERSIONI.get(str(versione), DWG_VERSIONI["2018"])
@@ -1227,7 +1237,7 @@ class Gestore(http.server.BaseHTTPRequestHandler):
             if via in ("/", "/index.html"):
                 return self._file(os.path.join(WEB, "index.html"))
             if via.startswith("/file/"):
-                return self._file(percorso_sicuro(via[6:]))
+                return self._file(percorso_sicuro(via[6:]), "no-store")   # 2.3: never an old copy of a rewritten file
             if via.startswith("/cache/"):       # /cache/<nome in cache>[/<nome leggibile>]
                 return self._file(os.path.join(CACHE, os.path.basename(via[7:].split("/")[0])), "max-age=3600")
             if via.startswith("/api/"):
@@ -1340,7 +1350,7 @@ class Gestore(http.server.BaseHTTPRequestHandler):
             return self._json({"trovati": motori_cad(), "versioni": list(DWG_VERSIONI)})
         if nome == "dxf_dwg":
             try:
-                return self._json({"file": dxf_dwg(q.get("p", ""), q.get("motore", "oda"), q.get("ver", "2018"), q.get("exe", ""))})
+                return self._json({"file": dxf_dwg(q.get("p", ""), q.get("motore", "oda"), q.get("ver", "2018"), q.get("exe", ""), q.get("dl", ""))})
             except Exception as e:
                 return self._json({"errore": str(e)}, 500)
         if nome == "stampanti":           # 1.9.0 automazione: stampanti e plotter installati (nessuna finestra)
@@ -1417,11 +1427,17 @@ class Gestore(http.server.BaseHTTPRequestHandler):
             return self._json(l)
         if nome == "mostra_file":   # file creato dal viewer (es. archivio in Download): lo mostra in Esplora risorse
             l = LAVORI.get(q.get("id", ""))
-            if l and l.get("out") and os.path.isfile(l["out"]):
+            out = l.get("out") if l else ""
+            if not out and q.get("p"):          # 1.9.8: file scritto in Download\Project Viewer (DWG, DXF da PDF)
+                try:
+                    out = in_download_pv(q.get("p"))
+                except Exception:
+                    out = ""
+            if out and os.path.isfile(out):
                 if WIN:
-                    subprocess.Popen(["explorer", "/select,", l["out"]])
+                    subprocess.Popen(["explorer", "/select,", out])
                 elif MAC:
-                    subprocess.Popen(["open", "-R", l["out"]])
+                    subprocess.Popen(["open", "-R", out])
             return self._json({"ok": True})
         if nome == "esplora":    # mostra il file in Esplora risorse
             p = percorso_sicuro(q.get("p", ""))

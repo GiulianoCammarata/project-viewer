@@ -1,3 +1,13 @@
+### What's new in 2.3 · Novità della 2.3
+Short name: **PVM** (Project Viewer & Organizer) · Sigla: **PVM**
+- **PDF → DXF / DWG**: vector PDF drawings become DXF (lines, curves, texts, one layer per colour; mm on paper or real metres at scale 1:N) and, optionally, DWG through ODA File Converter, AutoCAD or nanoCAD; also as an Automation action. · Le tavole PDF vettoriali diventano DXF e, a scelta, DWG.
+- **⟳ Reload** (Shift+F5) and **⟲ Close all and reload** (Ctrl+F5); files are always read from disk, never from the browser cache. · Pulsanti **Ricarica** e **Chiudi tutto e ricarica**.
+- **IFC schema**: choose IFC2x3, IFC4 or IFC4.3 for the IFC files PVM writes (3D DXF → IFC); the schema of each open model is shown in the Models list. · Scelta dello schema IFC.
+- Type filters list each file only once. · Filtri senza doppioni.
+- **User manual**: new chapter «PVM as a design control tool» (designer's self-check) and a rewritten Review chapter. · Manuale con il nuovo capitolo «PVM come strumento di controllo del progetto».
+
+---
+
 ### What's new in 2.2 · Novità della 2.2
 New name: **Project Viewer & Organizer** · Nuovo nome: **Project Viewer & Organizer**
 - **New formats**: bills of quantities **XPWE** (PriMus) shown as a printed A4 document or as a table, with Excel export; **ZIP / RAR / 7Z / TAR** archives browsable without extracting, and folders compressed to ZIP or 7Z; images with zoom, rotation and EXIF, plus **TIFF and HEIC**; **3D models** (STL, OBJ, glTF, PLY, STEP, IGES) and **point clouds** (LAS, LAZ, XYZ, E57); **GIS** maps (shapefile, GeoJSON, KML/KMZ, GPX, GeoTIFF); EnergyPlus and other text files with highlighting.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Project Viewer &amp; Organizer</title>
+<title>PVM · Project Viewer &amp; Organizer</title>
 <!-- PROJECT VIEWER - interfaccia principale - versione 1.1 (12/12/2026) -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300a862'/%3E%3Cpath d='M7 9h8l2 3h8v11H7z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="app.css">
@@ -123,7 +123,7 @@ footer .sp{flex:1}
 </head>
 <body data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">
 <header>
-  <span class="logo"><i></i>PROJECT VIEWER <small style="font-weight:600;opacity:.85">&amp; ORGANIZER</small></span>
+  <span class="logo" title="PVM = Project Viewer &amp; Organizer"><i></i><b style="background:#00a862;color:#fff;border-radius:4px;padding:0 5px;margin-right:6px">PVM</b>PROJECT VIEWER <small style="font-weight:600;opacity:.85">&amp; ORGANIZER</small></span>
   <span class="prog" id="nome-prog"></span>
   <span class="perc" id="perc-prog"></span>
   <span data-lingua></span>
@@ -136,6 +136,7 @@ footer .sp{flex:1}
   <button class="b" id="b-aiuto" title="Manuale d'uso (F1)">?</button>
   <button class="b" id="b-lato" title="Mostra o nasconde l'elenco dei file: la vista si allarga">☰ Elenco</button>
   <button class="b" id="b-aggiorna" title="Rilegge la cartella del progetto: file nuovi, modificati o rimossi (F5). Lo fa anche da solo ogni 30 s.">⟳ Rileggi file</button>
+  <button class="b" id="b-chiudi-ricarica" title="CHIUDI TUTTO E RICARICA (Ctrl+F5)\nChiude tutte le viste aperte, rilegge la cartella, svuota le memorie del viewer e riapre gli stessi file leggendoli di nuovo dal disco: si vedono sicuramente le versioni appena salvate.">⟲ Chiudi tutto e ricarica</button>
   <button class="b" id="b-cambia" title="Sceglie un'altra cartella di progetto" style="background:var(--verde);border-color:var(--verde);color:#fff">📂 Apri un altro progetto…</button>
 </header>
 
@@ -159,6 +160,7 @@ footer .sp{flex:1}
     <div id="barra-file">
       <div class="dett" id="dett"></div>
       <span id="azioni-vista" style="display:flex;gap:6px"></span>
+      <button class="b" id="b-ricarica" title="Ricarica questo file dal disco (Maiusc+F5): serve quando è stato riscritto da un calcolo o da un altro programma">⟳ Ricarica</button>
       <button class="b" id="b-stampa" title="Anteprima e stampa del browser (Ctrl+P)">Anteprima di stampa</button>
       <button class="b primario" id="b-stampa-win" title="Finestra Stampa di Windows: scelta di stampante o plotter, copie, formato carta (Ctrl+Maiusc+P)">Stampa con Windows…</button>
       <button class="b" id="b-esplora" title="Mostra il file in Esplora risorse">Mostra in cartella</button>
@@ -211,6 +213,7 @@ footer .sp{flex:1}
 <script src="unione.js"></script>
 <script src="dalvivo.js"></script>
 <script src="dwg.js"></script>
+<script src="pdfdxf.js"></script>
 <script src="automazione.js"></script>
 </body>
 </html>

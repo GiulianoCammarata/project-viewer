@@ -60,6 +60,10 @@ Se il nome non ha la revisione, si confrontano i file con lo stesso nome a meno 
 </li><li>
 <b>⟳ Rileggi file</b> (F5) aggiorna l'elenco; lo fa anche da solo ogni 30 s.
 </li><li>
+<b>⟳ Ricarica</b> (sopra la vista, <code>Maiusc+F5</code>) rilegge dal disco il file aperto, per esempio dopo che un calcolo lo ha riscritto.
+</li><li>
+<b>⟲ Chiudi tutto e ricarica</b> (in alto, <code>Ctrl+F5</code>) chiude tutte le viste, rilegge la cartella, svuota le memorie del programma e riapre gli stessi file dal disco: si vedono sicuramente le ultime versioni salvate. Con <b>● Aggiorna da solo</b> acceso (cap. 7) i file aperti si aggiornano senza premere nulla.
+</li><li>
 <b>☰ Elenco</b> nasconde o mostra l'elenco, per allargare la vista.
 </li></ul>
 <h2 id="it-3-visualizzare-i-file">3. Visualizzare i file</h2>
@@ -358,13 +362,25 @@ Il PDF unito va in <i>Download\Project Viewer</i>; si può anche stampare.
 <ul><li>
 <b>quali file</b>: una cartella (con sottocartelle, tipi, nome con jolly, solo ultime versioni, solo i cambiati) oppure un elenco <b>⏺ Registrato</b> aprendo i file nell'ordine voluto;
 </li><li>
-<b>cosa fare</b>: stampa o plottaggio sulla stampante scelta, conversione in PDF, unione PDF con copertina, ZIP, elenco documenti in Excel, DXF → DWG;
+<b>cosa fare</b>: stampa o plottaggio sulla stampante scelta, conversione in PDF, unione PDF con copertina, ZIP, elenco documenti in Excel, DXF → DWG, PDF → DXF/DWG;
 </li><li>
 <b>quando</b>: a mano, a un'ora in certi giorni, ogni N minuti o quando i file cambiano (solo con il programma aperto).
  I risultati vanno in <i>Download\Project Viewer</i>.
 </li></ul>
 <h3 id="it-dxf-dwg">⇄ DXF ↔ DWG</h3>
 <p>Sui DXF il pulsante <b>⇄ Salva come DWG…</b> crea il DWG (versione 2000–2018) con <b>ODA File Converter</b> (gratuito, https://www.opendesign.com/guestfiles/oda_file_converter), AutoCAD, nanoCAD o un altro CAD indicato. Si lavora su una copia; il DWG va in <i>Download\Project Viewer\DWG</i>. Se ODA è installato, i DWG si leggono anche con ODA (più fedele); <b>⇄ Leggi con LibreDWG / ODA</b> cambia lettore.</p>
+<h3 id="it-pdf-dxf-dwg">⇄ PDF → DXF / DWG</h3>
+<p>Sui PDF il pulsante <b>⇄ PDF → DXF/DWG…</b> trasforma una tavola PDF <b>vettoriale</b> (esportata da un CAD o da un programma di calcolo) in DXF e, se si spunta, anche in DWG:</p>
+<ul><li>
+si leggono linee, polilinee, curve (approssimate con segmenti), rettangoli e testi; ogni colore del PDF diventa un layer <code>PDF_RRGGBB</code> con il colore AutoCAD più vicino, i testi vanno sul layer <code>PDF_TESTI</code> (stile Arial, con altezza e larghezza come nel PDF), il bordo del foglio su <code>PDF_FOGLIO</code>;
+</li><li>
+<b>unità</b>: millimetri sulla carta (1 mm del foglio = 1 unità) oppure metri reali alla scala del disegno 1:N; le pagine scelte (es. <code>1, 3-5</code>) vanno affiancate nello stesso DXF o in un file per pagina; le campiture piene diventano contorni (si possono escludere);
+</li><li>
+il DXF (R12, letto da tutti i CAD) va in <i>Download\Project Viewer\DXF</i>; il DWG si crea con il programma e la versione scelti in <b>⇄ Salva come DWG</b> (ODA File Converter, AutoCAD, nanoCAD…) e va in <i>Download\Project Viewer\DWG</i>. Il PDF non cambia;
+</li><li>
+limiti: una <b>scansione</b> (PDF fatto di immagini) non ha vettori e non si converte; le quote diventano linee e testi, non quote associative; i retini perdono il tratteggio; i testi trasformati in curve dal programma che ha fatto il PDF restano linee.
+ La stessa conversione è disponibile come azione dell'<b>Automazione</b> («Converti i PDF vettoriali in DXF»).
+</li></ul>
 <h2 id="it-8-pvm-come-strumento-di-controllo-del-progetto">8. PVM come strumento di controllo del progetto</h2>
 <p>PVM non serve solo a guardare i file: si comporta come un <b>modulo di controllo della catena di progettazione</b>. Nella progettazione parametrica (FEE, <i>Front End Engineering</i>: dati di progetto → routine di calcolo → elaborati e modello IFC) ogni catena di calcolo termina scrivendo relazioni, tavole, computo e IFC nella cartella del progetto; PVM legge quella cartella <b>senza modificarla</b> e verifica che i risultati siano coerenti fra loro. È quindi lo strumento dell'<b>autocontrollo del progettista</b>, prima della verifica esterna della progettazione.</p>
 <h3 id="it-cosa-controlla-e-con-quale-funzione">Cosa controlla e con quale funzione</h3>
@@ -414,7 +430,7 @@ rilettura automatica.
 </li></ul>
 <p><b>Salva e applica</b> ricarica la finestra. <b>Ripristina predefiniti</b> torna alle impostazioni iniziali; lingua e chiave API restano.</p>
 <h2 id="it-10-tasti-rapidi">10. Tasti rapidi</h2>
-<table><thead><tr><th>Tasto</th><th>Azione</th></tr></thead><tbody><tr><td>F1</td><td>questo manuale</td></tr><tr><td>F5</td><td>rileggi l'elenco dei file</td></tr><tr><td>Ctrl+P</td><td>anteprima di stampa</td></tr><tr><td>Ctrl+Maiusc+P</td><td>stampa con Windows o Mac</td></tr><tr><td>T (IFC)</td><td>mostra o nasconde il terreno</td></tr><tr><td>W A S D, Q E, Maiusc, Esc (IFC)</td><td>Cammina e Vola</td></tr><tr><td>C (IFC, Cammina)</td><td>collisioni sì/no</td></tr><tr><td>Z / Maiusc+Z (IFC)</td><td>Inquadra / Zoom totale</td></tr><tr><td>F (IFC)</td><td>inquadra l'elemento selezionato</td></tr><tr><td>Maiusc + sinistro, destro, centrale</td><td>sposta la vista (pan)</td></tr><tr><td>X (IFC)</td><td>apre/chiude la Sezione</td></tr><tr><td>Ctrl+Maiusc+S / M / F</td><td>stacca la vista / massimizza / schermo intero</td></tr></tbody></table>
+<table><thead><tr><th>Tasto</th><th>Azione</th></tr></thead><tbody><tr><td>F1</td><td>questo manuale</td></tr><tr><td>F5</td><td>rileggi l'elenco dei file</td></tr><tr><td>Maiusc+F5</td><td>ricarica dal disco il file aperto</td></tr><tr><td>Ctrl+F5</td><td>chiudi tutto e ricarica dal disco</td></tr><tr><td>Ctrl+P</td><td>anteprima di stampa</td></tr><tr><td>Ctrl+Maiusc+P</td><td>stampa con Windows o Mac</td></tr><tr><td>T (IFC)</td><td>mostra o nasconde il terreno</td></tr><tr><td>W A S D, Q E, Maiusc, Esc (IFC)</td><td>Cammina e Vola</td></tr><tr><td>C (IFC, Cammina)</td><td>collisioni sì/no</td></tr><tr><td>Z / Maiusc+Z (IFC)</td><td>Inquadra / Zoom totale</td></tr><tr><td>F (IFC)</td><td>inquadra l'elemento selezionato</td></tr><tr><td>Maiusc + sinistro, destro, centrale</td><td>sposta la vista (pan)</td></tr><tr><td>X (IFC)</td><td>apre/chiude la Sezione</td></tr><tr><td>Ctrl+Maiusc+S / M / F</td><td>stacca la vista / massimizza / schermo intero</td></tr></tbody></table>
 <h2 id="it-11-riservatezza-e-sicurezza">11. Riservatezza e sicurezza</h2>
 <ul><li>
 Il programma <b>legge</b> i file e non li modifica mai (🔒 sola lettura). Le conversioni (DOC, PPT…) avvengono su copie temporanee; «Apri con programma…» apre per default una copia in sola lettura.
@@ -475,6 +491,10 @@ If the name has no revision, files with the same name are compared, ignoring dat
 </li></ul>
 </li><li>
 <b>⟳ Reload files</b> (F5) refreshes the list. It also refreshes by itself every 30 s.
+</li><li>
+<b>⟳ Reload</b> (above the view, <code>Shift+F5</code>) reads the open file again from disk, e.g. after a calculation has rewritten it.
+</li><li>
+<b>⟲ Close all and reload</b> (at the top, <code>Ctrl+F5</code>) closes all views, re-reads the folder, clears the program's memory and reopens the same files from disk: you are sure to see the latest saved versions. With <b>● Auto refresh</b> on (chapter 7) open files update without pressing anything.
 </li><li>
 <b>☰ List</b> hides or shows the list, to widen the view.
 </li></ul>
@@ -763,13 +783,25 @@ The merged PDF goes to <i>Downloads\Project Viewer</i>; it can also be printed.
 <ul><li>
 <b>which files</b>: a folder (with subfolders, types, name with wildcards, latest versions only, changed files only) or a list <b>⏺ Recorded</b> by opening the files in the chosen order;
 </li><li>
-<b>what to do</b>: print or plot on the chosen printer, convert to PDF, PDF merge with cover page, ZIP, document list in Excel, DXF → DWG;
+<b>what to do</b>: print or plot on the chosen printer, convert to PDF, PDF merge with cover page, ZIP, document list in Excel, DXF → DWG, PDF → DXF/DWG;
 </li><li>
 <b>when</b>: by hand, at a time on given days, every N minutes or when the files change (only while the program is open).
  Results go to <i>Downloads\Project Viewer</i>.
 </li></ul>
 <h3 id="en-dxf-dwg">⇄ DXF ↔ DWG</h3>
 <p>On DXF files the <b>⇄ Save as DWG…</b> button creates the DWG (version 2000–2018) with <b>ODA File Converter</b> (free, https://www.opendesign.com/guestfiles/oda_file_converter), AutoCAD, nanoCAD or another CAD you indicate. It works on a copy; the DWG goes to <i>Downloads\Project Viewer\DWG</i>. If ODA is installed, DWG files can also be read with ODA (more faithful); <b>⇄ Read with LibreDWG / ODA</b> switches reader.</p>
+<h3 id="en-pdf-dxf-dwg">⇄ PDF → DXF / DWG</h3>
+<p>On PDF files the <b>⇄ PDF → DXF/DWG…</b> button turns a <b>vector</b> PDF drawing (exported from a CAD or calculation program) into DXF and, if ticked, also DWG:</p>
+<ul><li>
+lines, polylines, curves (approximated by segments), rectangles and texts are read; each PDF colour becomes a <code>PDF_RRGGBB</code> layer with the nearest AutoCAD colour, texts go on the <code>PDF_TESTI</code> layer (Arial style, height and width as in the PDF), the sheet border on <code>PDF_FOGLIO</code>;
+</li><li>
+<b>units</b>: millimetres on paper (1 mm of the sheet = 1 unit) or real metres at the drawing scale 1:N; the chosen pages (e.g. <code>1, 3-5</code>) are placed side by side in one DXF or one file per page; solid fills become outlines (they can be excluded);
+</li><li>
+the DXF (R12, read by every CAD) goes to <i>Downloads\Project Viewer\DXF</i>; the DWG is made with the program and version chosen in <b>⇄ Save as DWG</b> (ODA File Converter, AutoCAD, nanoCAD…) and goes to <i>Downloads\Project Viewer\DWG</i>. The PDF does not change;
+</li><li>
+limits: a <b>scan</b> (PDF made of images) has no vectors and cannot be converted; dimensions become lines and texts, not associative dimensions; hatches lose their pattern; texts turned into curves by the program that made the PDF stay as lines.
+ The same conversion is available as an <b>Automation</b> action ("Convert vector PDFs to DXF").
+</li></ul>
 <h2 id="en-8-pvm-as-a-design-control-tool">8. PVM as a design control tool</h2>
 <p>PVM is not only for looking at files: it works as a <b>control module of the design chain</b>. In parametric design (FEE, <i>Front End Engineering</i>: design data → calculation routines → documents and IFC model) every calculation chain ends by writing reports, drawings, cost estimate and IFC into the project folder; PVM reads that folder <b>without changing it</b> and checks that the results are consistent with each other. It is therefore the tool for the <b>designer's self-check</b>, before the external design verification.</p>
 <h3 id="en-what-it-checks-and-with-which-function">What it checks and with which function</h3>
@@ -819,7 +851,7 @@ automatic reload.
 </li></ul>
 <p><b>Save and apply</b> reloads the window. <b>Restore defaults</b> goes back to the initial settings; language and API key are kept.</p>
 <h2 id="en-10-keyboard-shortcuts">10. Keyboard shortcuts</h2>
-<table><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody><tr><td>F1</td><td>this manual</td></tr><tr><td>F5</td><td>reload the file list</td></tr><tr><td>Ctrl+P</td><td>print preview</td></tr><tr><td>Ctrl+Shift+P</td><td>print with Windows or Mac</td></tr><tr><td>T (IFC)</td><td>show or hide the ground</td></tr><tr><td>W A S D, Q E, Shift, Esc (IFC)</td><td>Walk and Fly</td></tr><tr><td>C (IFC, Walk)</td><td>collisions on/off</td></tr><tr><td>Z / Shift+Z (IFC)</td><td>Fit / Zoom all</td></tr><tr><td>F (IFC)</td><td>frame the selected element</td></tr><tr><td>Shift + left, right, middle</td><td>move the view (pan)</td></tr><tr><td>X (IFC)</td><td>opens/closes Section</td></tr><tr><td>Ctrl+Shift+S / M / F</td><td>detach the view / maximise / full screen</td></tr></tbody></table>
+<table><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody><tr><td>F1</td><td>this manual</td></tr><tr><td>F5</td><td>reload the file list</td></tr><tr><td>Shift+F5</td><td>reload the open file from disk</td></tr><tr><td>Ctrl+F5</td><td>close all and reload from disk</td></tr><tr><td>Ctrl+P</td><td>print preview</td></tr><tr><td>Ctrl+Shift+P</td><td>print with Windows or Mac</td></tr><tr><td>T (IFC)</td><td>show or hide the ground</td></tr><tr><td>W A S D, Q E, Shift, Esc (IFC)</td><td>Walk and Fly</td></tr><tr><td>C (IFC, Walk)</td><td>collisions on/off</td></tr><tr><td>Z / Shift+Z (IFC)</td><td>Fit / Zoom all</td></tr><tr><td>F (IFC)</td><td>frame the selected element</td></tr><tr><td>Shift + left, right, middle</td><td>move the view (pan)</td></tr><tr><td>X (IFC)</td><td>opens/closes Section</td></tr><tr><td>Ctrl+Shift+S / M / F</td><td>detach the view / maximise / full screen</td></tr></tbody></table>
 <h2 id="en-11-privacy-and-security">11. Privacy and security</h2>
 <ul><li>
 The program <b>reads</b> files and never changes them (🔒 read-only). Conversions (DOC, PPT…) run on temporary copies; "Open with program…" opens a read-only copy by default.

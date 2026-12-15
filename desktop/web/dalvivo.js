@@ -1,4 +1,5 @@
 // Project Viewer – vista dal vivo: i file aperti si aggiornano da soli quando un calcolo li rigenera
+// dalvivo.js 1.2 – 15/12/2026 (1.2: ricarica forzata dal pulsante «⟳ Ricarica»)
 // dalvivo.js 1.1 – 15/12/2026 (1.1: etichetta «Aggiorna da solo» e fumetto esplicativo)
 // Ogni 3 s chiede al server data e dimensione dei file aperti (API mtimes, solo lettura).
 // PDF, immagini, testi, fogli, Word, XPWE, CSV: si ricaricano da soli. Modelli IFC/3D e file oltre 40 MB:
@@ -14,7 +15,7 @@
   scrivi();
   $('barra-file').insertBefore(b, $('b-stacca') || $('b-stampa'));
 
-  function ricarica(s, nuovo) {
+  function ricarica(s, nuovo, forza = false) {
     const f = s.f;
     f.mtime = nuovo[0]; f.size = nuovo[1];
     const g = FILES.find((x) => x.rel === f.rel); if (g && g !== f) { g.mtime = nuovo[0]; g.size = nuovo[1]; }
@@ -24,7 +25,7 @@
     s.vista.innerHTML = ''; s.vista.style.overflow = '';
     s.avviso?.remove(); s.avviso = null;
     const v = viewerPer(f.est);
-    const src = urlFile(f.rel) + '?v=' + nuovo[0] + '_' + nuovo[1];
+    const src = urlFile(f.rel) + '?v=' + nuovo[0] + '_' + nuovo[1] + (forza ? '_' + Date.now() : '');
     VISTE[v](s, f, src).then(() => { s.vista.scrollTop = sc; }).catch((e) => errore(s, e));
     if (attiva === s) attiva_(s);
     const ora = new Date().toLocaleTimeString('it-IT');
@@ -60,4 +61,5 @@
   }
   setInterval(giro, 3000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) giro(); });
+  window.PV_ricaricaVista = ricarica;          // 1.9.8: usato da «⟳ Ricarica» e «Chiudi tutto e ricarica»
 })();

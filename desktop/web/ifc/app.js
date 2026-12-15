@@ -261,6 +261,7 @@ async function caricaIFC(dati, nomeFile) {
     const id = api.OpenModel(new Uint8Array(dati), { COORDINATE_TO_ORIGIN: false });
     const gruppo = new THREE.Group(); gruppo.name = nomeFile;
     const mod = { id, nome: nomeFile, gruppo, elementi: new Map() };
+    try { mod.schema = api.GetModelSchema(id); } catch (e) { mod.schema = ''; }   // IFC2X3, IFC4, IFC4X3… (1.9.6)
     const info = (eid) => {
       if (!mod.elementi.has(eid)) {
         const l = api.GetLine(id, eid);
@@ -314,7 +315,7 @@ async function caricaIFC(dati, nomeFile) {
     try { leggiPiani(mod); } catch (e) { console.warn('Piani non letti', e); }
     aggiornaPiani();
     aggiornaPannelli(); applicaStili(); adattaTerreno(); adattaOmbre(); if (modelli.length === 1) adatta(); aggiornaViste(); aggiornaSezione(); mostraBordi();
-    hud(`${nomeFile}: ${mod.elementi.size} elementi caricati.`);
+    hud(`${nomeFile}${mod.schema ? ' (' + mod.schema + ')' : ''}: ${mod.elementi.size} elementi caricati.`);
   } catch (e) {
     console.error(e); hud(`Errore nel caricamento di ${nomeFile}: ${e.message || e}`);
   } finally { $('attesa').style.display = 'none'; }
@@ -409,7 +410,7 @@ function aggiornaListaModelli() {
   const t = document.createElement('div'); t.className = 'nota'; t.textContent = modelli.length > 1 ? `Aperti insieme (federati): ${modelli.length}` : 'Aperto:'; box.append(t);
   for (const m of modelli) {
     const r = document.createElement('div'); r.className = 'm';
-    const s = document.createElement('span'); s.textContent = m.nome; s.style.opacity = m.gruppo.visible ? 1 : 0.45;
+    const s = document.createElement('span'); s.textContent = m.nome + (m.schema ? '  · ' + m.schema.replace('X3_ADD2', '.3').replace('IFC2X3', 'IFC2x3') : ''); s.title = 'Schema del file: ' + (m.schema || '?'); s.style.opacity = m.gruppo.visible ? 1 : 0.45;
     const b = document.createElement('button'); b.textContent = m.gruppo.visible ? 'Nascondi' : 'Mostra';
     b.title = 'Nasconde o mostra questo file nel modello federato';
     b.onclick = () => { m.gruppo.visible = !m.gruppo.visible; aggiornaListaModelli(); adattaTerreno(); };

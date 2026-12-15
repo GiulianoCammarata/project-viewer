@@ -35,6 +35,8 @@ immagini e testo, tutto in un'unica finestra, senza modificare nessun file.
 - **Novità della 2.2 (versione PC)**: computi **XPWE** di PriMus come documento A4 o tabella, con esportazione in Excel; archivi **ZIP/RAR/7Z/TAR**
   sfogliabili, cartelle compresse in ZIP/7Z; immagini con zoom, rotazione, EXIF, **TIFF e HEIC**; **modelli 3D** (STL, OBJ, glTF, PLY, STEP, IGES) e
   **nuvole di punti** (LAS, LAZ, XYZ, E57); mappe **GIS** (shapefile, GeoJSON, KML/KMZ, GPX, GeoTIFF).
+- **Novità della 2.3 (PVM)**: **PDF → DXF/DWG** per le tavole vettoriali; **⟳ Ricarica** e **⟲ Chiudi tutto e ricarica** (file letti sempre dal disco);
+  scelta dello **schema IFC** (IFC2x3, IFC4, IFC4.3) degli IFC creati; capitolo del manuale su PVM come **strumento di controllo del progetto**.
 - **Organizer** (versione PC): finestre staccabili per il secondo monitor; **unione PDF** con copertine o intestazioni compilate dai nomi dei file ed
   editor delle copertine; **aggiornamento automatico** dei file riscritti dai calcoli; **automazione** di stampa/plottaggio, conversione in PDF,
   unione, ZIP ed elenchi documenti (a mano, a orario o quando i file cambiano); **DXF ↔ DWG** con ODA File Converter, AutoCAD, nanoCAD o altro CAD.
