@@ -1,6 +1,8 @@
 # Project Viewer & Organizer: user manual
 
-Manual version: **2.2.0**, 15/12/2026. Open it with the **?** button at the top right or with **F1**.
+Manual version: **2.3.0**, 15/12/2026. Open it with the **?** button at the top right or with **F1**.
+
+**PVM** is the short name of **Project Viewer & Organizer**: it appears in the logo, in the window title ("PVM · project name") and in the footer with the version. This manual uses "PVM" and "Project Viewer" interchangeably.
 
 Project Viewer shows the contents of a project folder (drawings, IFC models, reports, spreadsheets, images) **without changing anything**. It works offline. There are two versions:
 
@@ -20,7 +22,7 @@ Closing the window ends the program.
 
 - **Search**: type part of a name or path. Wildcards `*` (any text) and `?` (one character) work.
 - **Chapter**: shows one folder only (with its subfolders). You can also press **◎** next to a folder. **↑ Up** and **Whole project** go back.
-- **Type filters**: written in full (CAD drawings, IFC models, Word, Excel and sheets, Images, Bills of quantities, GIS maps, 3D models, Texts, Archives, Other) with the extensions found below them; hover to see the full list. If 12 files or fewer match, they are listed at the top.
+- **Type filters**: written in full (CAD drawings, IFC models, Word, Excel and sheets, Images, Bills of quantities, GIS maps, 3D models, Texts, Archives, Other) with the extensions found below them; hover to see the full list. Each file appears **only once**: if 12 files or fewer match and they are in two or more folders, they are listed directly at the top (with the folder name) and the tree is not repeated; if they are all in one folder, only the tree is shown, opened on that folder.
 - **Tooltips**: rest the mouse on a button to see what it does.
 - **Latest versions only**: hides superseded revisions.
   - If the name contains `revNN`, `VersNN`, `_vN` or a revision letter, the highest revision wins.
@@ -36,7 +38,7 @@ Click a file and it opens in a tab. Main formats:
 |---|---|
 | PDF | browser viewer (zoom, search, print) |
 | DWG, DXF | vector drawing with layers, zoom and measuring |
-| 3D DXF | orange **DXF 3D** badge (name containing «3D»): opens in axonometry with 3D orbit (left rotates, right/middle/Shift pans), views *File view* (the one saved in the DXF), *Plan*, *Iso SW/SE/NE/NW*, *Front*, *Side*, axonometric or perspective, layers, texts. Every DXF also has the **🧊 3D view** button, which says «3D drawing» when it finds Z values; *2D view* goes back to the plan. **⤢ Zoom all** (or double click) and **⬚ Zoom window** frame only the layers that are on. **⇩ Create IFC** writes a new IFC4 file, `<name>_da_DXF.ifc`, to Downloads; the DXF is not touched. It has one element per entity or block, grouped by layer, with the class guessed from the layer name. Faces become triangulated surfaces; 3D lines become 3 cm graphic pipes, which is not the real diameter. Only the geometry is exported, not BIM data. |
+| 3D DXF | orange **DXF 3D** badge (name containing «3D»): opens in axonometry with 3D orbit (left rotates, right/middle/Shift pans), views *File view* (the one saved in the DXF), *Plan*, *Iso SW/SE/NE/NW*, *Front*, *Side*, axonometric or perspective, layers, texts. Every DXF also has the **🧊 3D view** button, which says «3D drawing» when it finds Z values; *2D view* goes back to the plan. **⤢ Zoom all** (or double click) and **⬚ Zoom window** frame only the layers that are on. **⇩ Create IFC** writes a new IFC file, in the schema chosen in ⚙ Settings → IFC models (IFC2x3, IFC4 or IFC4.3; IFC4 by default), `<name>_da_DXF.ifc`, to Downloads; the DXF is not touched. It has one element per entity or block, grouped by layer, with the class guessed from the layer name. Faces become triangulated surfaces; 3D lines become 3 cm graphic pipes, which is not the real diameter. Only the geometry is exported, not BIM data. 3D surfaces are read when they are 3DFACE or POLYFACE (polyface meshes); MESH entities are not drawn ("No drawable geometry"): scripts that write 3D DXF should use POLYFACE. |
 | IFC | 3D model (see chapter 4) |
 | DOCX | paged preview; DOC, RTF, PPT need Office installed (converted to PDF on a temporary copy) |
 | XLSX, XLS, CSV | sheets with formulas recalculated |
@@ -89,6 +91,7 @@ In ⚙ Settings → *Open with program* you can assign a program to each extensi
   - **fixed**: closed with ☰;
   - **auto-hide**: only a thin edge stays visible, and the panel opens when the mouse passes over it (☰ pins it open);
   - **floating**: windows you move with the green bar and resize from the corner.
+- **IFC schema**: PVM reads IFC2x3, IFC4 and IFC4.3 by itself. In the *IFC models* list the schema is shown next to the name of each open file (e.g. "· IFC4"; hover for the full name), and also in the opening message. It shows at once whether a model comes from a program exporting a schema other than the one agreed in the BIM specification.
 - **On-the-fly federated model**: in the *Project IFC models* list tick the files to overlay (e.g. architecture + HVAC) and press **⧉ Federate selected**; clicking a name adds it to the models already open. Below the list each open file can be **Hidden** or **Shown**. The files are not changed.
 - **⚠ Check clashes**: first compares the extents of the visible elements, then really checks their triangles. Only elements that penetrate each other or sit inside each other are reported, with the chosen minimum overlap (2-25 cm). The *also within the same discipline* tick also checks, for example, H2 pipes against H2 pipes.
   - **Rules…**: pairs of elements that touch by construction (column×slab, wall×slab, beam×column, door×wall…). They can be switched off, added or restored. Clashes of these pairs **do not disappear**: they stay in the list **in grey** as *false positives*. The **Show false positives** tick shows or hides them.
@@ -178,19 +181,61 @@ AI answers may contain mistakes: always check them against the documents.
 
 ### 🔎 Document review
 
-**🔎 Review** (at the top) opens a tab with six checks on the project or on the chapter chosen with ◎. The search runs on the device, free; **🤖 Comment with AI** prepares the text for Claude (claude.ai, API key or local model). For each document only the latest revision is used, and the PDF when there is also a Word file.
+**🔎 Review** (at the top) opens a tab with six checks on the project or on the chapter chosen with ◎ (the tab title says which, e.g. *Review · 02_PROGETTO_ESECUTIVO*). Like the other views, the tab can be **⧉ Detached** to another monitor, **☐ Maximized** and kept up to date with **● Auto refresh**.
 
-1. **Consistency between documents**: reads the documents and reports:
-   - citations of superseded revisions (e.g. "R-STR-01 rev01" when the folder holds rev07), except revision-history lines;
-   - parameters with different values (importance class, seismic zone, ground category, ag, design life, energy class…; concrete, steel, REI and SIL are informative only);
-   - the same data with different values (same label and unit: amounts, powers, flow rates, areas…). It is an automatic search: the same label may mean different things.
-2. **Title blocks, register and dimensions**: for PDF and DXF files with a code or revision in the name it checks that code (or document number), revision and scale appear in the text; it compares the document register (an Excel file with "registro", "MDR" or "elenco elaborati" in the name) with the folder; it reports DXF drawings without dimensions.
-3. **Reviewer of a single document**: also with **🔎 Review** on the open file. Full text with pages; the AI reports typos, inconsistent numbers, superseded standards, missing contents for that kind of document.
-4. **Checklist**: choose a checklist from the folder or from the computer (one item per line). For each item Project Viewer shows the most similar pages (file, page, similarity %); **🤖 Judge with AI** asks: satisfied, partial or not found.
-5. **Reports and cost estimate vs the IFC model**: in the IFC viewer, **Σ Quantities** counts the visible elements and adds up the lengths of ducts, pipes, cables and cable trays by discipline and class; **🤖 Compare with reports and cost estimate** finds the passages that mention them.
-6. **Ask**: finds the pages most relevant to the question and sends them with file and page, so the answer quotes them.
+Common rules:
 
-Every check can be downloaded as Excel. Always verify the results on the documents.
+- the search runs on the device, free, without sending anything; **🤖 Comment with AI** prepares a text for Claude (claude.ai, API key or local model) only when you ask;
+- for each document **only the latest revision** is used (also across folders), and the **PDF** when there is also a Word file;
+- every result links to the **file and page** (or Excel sheet) where it was found: one click opens the document;
+- every check can be downloaded with **⇩ Excel**;
+- these are automatic searches: they show where to look, the decision stays with the designer.
+
+#### 1. Consistency between documents
+
+**▶ Check consistency** reads the latest documents in scope (PDF, Word, Excel, PowerPoint, text; the line at the top says how many) and shows four counters:
+
+| Counter | What it counts |
+|---|---|
+| citations of superseded revisions | a document cites another one with an old revision (e.g. "R-STR-01 rev01" when the folder holds rev07). Revision-history lines are excluded |
+| parameters with different values | classes and parameters that must be unique in the project: importance class, seismic zone, ground category, ag, design life, energy class… |
+| data with different values | same label and same unit with different numbers (amounts, powers, flow rates, areas, distances…) |
+| data read | how many labelled numeric values were found: it measures how much was checked |
+
+Below the counters:
+
+- the **informative** tables (SIL level, concrete, steel, REI, ATEX zones) list the values found with documents and pages. Different values are normal here, because they refer to different items: they show at a glance, for instance, which functions are SIL 1, 2 or 3 and where this is written;
+- the **Same data with different values** table gives, for each data item, the values, file, page and the sentence they come from.
+
+*How to read the results* (real example from a detailed design): "jet fire flame | m" is 13.3 m in a HAZOP sheet and 2 m in the HAZOP report. Reading the quoted sentences shows two different scenarios (full-bore rupture Ø 9 mm and small leak): **not an error**. "PSV vent outlet | m" is 7.5 m on one ATEX drawing and 5 m on another: two different valves (VS-01 and VS-04), also correct. A real error is recognised because the sentence speaks about the **same object** (same room, same machine, same cost item) with two different numbers: then the less up-to-date document must be corrected.
+
+**🤖 Comment with AI** sends only the findings with their context sentences and asks which are real inconsistencies, which are false alarms and which document to correct.
+
+#### 2. Title blocks, document register and dimensions
+
+**▶ Check title blocks and register**:
+
+- for PDF and DXF files with a code or revision in the name it checks that the **code** (or document number), **revision** and **scale** appear in the title block text;
+- it compares the **document register** (an Excel file with "registro", "MDR" or "elenco elaborati" in the name) with the folder: documents only in the register, files not registered, different revisions;
+- it reports **DXF drawings without dimensions** (no DIMENSION entities and nothing on "quote"/"dim" layers).
+
+#### 3. Reviewer of a single document
+
+Choose a document from the menu (or press **🔎 Review** on the open file); **Review** prepares the full text with page numbers. The AI reports typos, numbers inconsistent within the document, units, superseded standards and chapters missing for that kind of document (calculation report, specification, contract specification…), always with the page.
+
+#### 4. Checklist
+
+Choose a checklist (tender annex, green public procurement criteria, DNSH, fire brigade requirements, client requirements…) in Excel, Word, PDF or text, **from the folder** or **From computer…**: one item per line. **▶ Find the items in the documents** shows, for each item, the pages that probably satisfy it (file, page, similarity %); **🤖 Judge with AI** asks, item by item: satisfied, partial or not found, quoting the page. The Excel result is the basis for a **compliance matrix** to deliver.
+
+#### 5. Reports and cost estimate against the IFC model
+
+Start it from the IFC viewer: with the model (or the federated model) open, press **Σ Quantities** in the "Model quantities" section. PVM counts the visible elements and adds up the lengths of ducts, pipes, cables and cable trays by discipline and class; **🤖 Compare with reports and cost estimate** finds the passages and cost items that mention them and asks the AI where the quantities do not match.
+
+#### 6. Questions to the project with file and page
+
+**🤖 Ask the project** (also from the **🤖 Ask** button at the top) finds the pages most relevant to the question and sends them to the AI with file and page number, so the answer quotes them and can be checked at once.
+
+Always verify the results on the documents.
 
 ### Getting a Claude API key
 
@@ -232,7 +277,34 @@ Results go to *Downloads\Project Viewer*.
 ### ⇄ DXF ↔ DWG
 On DXF files the **⇄ Save as DWG…** button creates the DWG (version 2000–2018) with **ODA File Converter** (free, https://www.opendesign.com/guestfiles/oda_file_converter), AutoCAD, nanoCAD or another CAD you indicate. It works on a copy; the DWG goes to *Downloads\Project Viewer\DWG*. If ODA is installed, DWG files can also be read with ODA (more faithful); **⇄ Read with LibreDWG / ODA** switches reader.
 
-## 8. ⚙ Settings
+## 8. PVM as a design control tool
+
+PVM is not only for looking at files: it works as a **control module of the design chain**. In parametric design (FEE, *Front End Engineering*: design data → calculation routines → documents and IFC model) every calculation chain ends by writing reports, drawings, cost estimate and IFC into the project folder; PVM reads that folder **without changing it** and checks that the results are consistent with each other. It is therefore the tool for the **designer's self-check**, before the external design verification.
+
+### What it checks and with which function
+
+| Control level | Question | PVM function |
+|---|---|---|
+| Completeness | Are all promised documents there, in their latest revision? | List with *Latest versions only*, **Σ Summary**, document register (Review 2), **checklists** (Review 4) |
+| Form | Are code, revision, scale and dimensions present and right? | Title blocks, register and dimensions (Review 2) |
+| Content of a single document | Typos, inconsistent numbers, superseded standards, missing chapters? | Reviewer (Review 3), **🤖 Analyse** |
+| Consistency between documents | Does the same data have the same value in reports, drawings, sheets and cost estimate? Are superseded revisions cited? | Consistency (Review 1), **≠ Compare** between revisions |
+| IFC model | Is the model complete and clash-free? Does it respect maintenance clearances and escape routes? Is the schema the agreed one? | **⚠ Check clashes** with BCF, **✔ Check model**, IFC schema in the Models list, on-the-fly federation |
+| Model vs documents | Do model quantities match the cost estimate and reports? | **Σ Quantities** + comparison with reports and cost estimate (Review 5) |
+| Updates | After a recalculation, am I looking at the regenerated files? | **● Auto refresh**, folder comparison (previous vs current revision) |
+| Specific questions | Where does it say…? With which value? | **🤖 Ask** with file and page (Review 6) |
+
+### How it fits in the work cycle
+
+1. A calculation chain (or a change) produces or reissues documents and IFC (discipline and federated models).
+2. In PVM open the relevant chapter with ◎ and run **🔎 Review**; on the IFC run **⚠ Clashes**, **✔ Check model** and **Σ Quantities**.
+3. Download the findings as Excel/BCF/PDF: they become the phase's **control register** (issue, document and page, outcome, action).
+4. Correct **the data or the routines**, not the single file by hand, and run the chain again; repeat the check until the open findings are only justified false alarms.
+5. At the end of the phase the control register and the Excel/BCF files document the self-check, to be attached to the methodology report and made available to the verifier.
+
+PVM does not sign or approve: automatic checks and AI comments show **where to look**; assessment and responsibility stay with the designer. The project's numerical values come only from the calculation routines, never from the AI.
+
+## 9. ⚙ Settings
 
 All options in one place. They are saved only on this device.
 
@@ -243,12 +315,16 @@ All options in one place. They are saved only on this device.
   - date rule for files without a revision;
   - automatic reload.
 - **Layout**: list visible at start-up; open files shown one at a time, side by side or as windows.
-- **IFC models**: fixed, auto-hide or floating panels; realistic rendering at opening.
+- **IFC models**: fixed, auto-hide or floating panels; realistic rendering at opening; **IFC schema of created files** (for the IFC files PVM writes, e.g. with *⇩ Create IFC* from 3D DXF):
+  - **IFC2x3**: for older programs or specifications that require it (surfaces as IfcFaceBasedSurfaceModel, ducts and pipes as IfcFlowSegment);
+  - **IFC4** (default, recommended);
+  - **IFC4.3 ADD2**: infrastructure and recent programs.
+  Reading recognises all three schemas, whatever the choice.
 - **Artificial intelligence**: API key and model. Opus 5.5 is recommended; Sonnet 5.5 and Haiku 5.5 are cheaper.
 
 **Save and apply** reloads the window. **Restore defaults** goes back to the initial settings; language and API key are kept.
 
-## 9. Keyboard shortcuts
+## 10. Keyboard shortcuts
 
 | Key | Action |
 |---|---|
@@ -265,7 +341,7 @@ All options in one place. They are saved only on this device.
 | X (IFC) | opens/closes Section |
 | Ctrl+Shift+S / M / F | detach the view / maximise / full screen |
 
-## 10. Privacy and security
+## 11. Privacy and security
 
 - The program **reads** files and never changes them (🔒 read-only). Conversions (DOC, PPT…) run on temporary copies; "Open with program…" opens a read-only copy by default.
 - On PC the built-in server answers only to this computer (127.0.0.1).
@@ -273,7 +349,7 @@ All options in one place. They are saved only on this device.
   - with **Copy and open the chosen AI**, you paste the text yourself;
   - with an API key, the prepared text is sent to Anthropic.
 
-## 11. Updating this manual
+## 12. Updating this manual
 
 The manual is written in `manual/MANUALE.it.md` and `manual/MANUAL.en.md`. With every new version of the program:
 

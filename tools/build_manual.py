@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the bilingual user manual page aiuto.html (Project Viewer 2.1.0, 14/12/2026).
+"""Builds the bilingual user manual page aiuto.html (PVM - Project Viewer & Organizer 2.3.0, 15/12/2026).
 Source: manual/MANUALE.it.md and manual/MANUAL.en.md. Update them with every new version, then run
     python tools/build_manual.py
 Output: desktop/web/aiuto.html and docs/aiuto.html (opened by the ? button and by F1).
@@ -78,7 +78,7 @@ def md(testo, lingua):
 
 PAGINA = """<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Project Viewer · Manuale / Manual</title>
+<title>PVM · Project Viewer &amp; Organizer · Manuale / Manual</title>
 <!-- Generato da tools/build_manual.py: NON modificare questo file, modificare manual/*.md -->
 <style>
 body{margin:0;font:15px/1.6 system-ui,"Segoe UI",Inter,sans-serif;color:#1d2a30;background:#f4f7f6}
@@ -86,7 +86,7 @@ body{margin:0;font:15px/1.6 system-ui,"Segoe UI",Inter,sans-serif;color:#1d2a30;
 .barra b{flex:1}.barra button{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:7px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
 .barra button[aria-pressed=true]{background:#fff;color:#1f7a4d}
 main{max-width:920px;margin:0 auto;padding:10px 26px 60px;background:#fff;min-height:100vh;box-shadow:0 0 18px rgba(0,0,0,.05)}
-h1{color:#1f5c3f;font-size:26px}h2{color:#1f5c3f;border-bottom:2px solid #d6e5dc;padding-bottom:3px;margin-top:34px}h3{color:#30533f}
+h1{color:#1f5c3f;font-size:26px}h2{color:#1f5c3f;border-bottom:2px solid #d6e5dc;padding-bottom:3px;margin-top:34px}h3{color:#30533f}h4{color:#30533f;margin:18px 0 4px}
 nav{background:#f3f7f5;border:1px solid #d6e5dc;border-radius:10px;padding:6px 14px;margin:14px 0}nav ol{margin:6px 0;columns:2}
 table{border-collapse:collapse;margin:10px 0;width:100%}th,td{border:1px solid #d9e1e4;padding:5px 9px;text-align:left;vertical-align:top}th{background:#eef3f1}
 code{background:#eef2f3;border-radius:4px;padding:1px 5px;font-size:13px}
@@ -95,7 +95,7 @@ a{color:#1f6fb2}
 @media (max-width:700px){nav ol{columns:1}main{padding:6px 14px 40px}}
 </style></head>
 <body>
-<div class="barra"><b>Project Viewer · <span data-l="it">Manuale d'uso</span><span data-l="en">User manual</span></b>
+<div class="barra"><b>PVM · Project Viewer &amp; Organizer · <span data-l="it">Manuale d'uso</span><span data-l="en">User manual</span></b>
 <button data-sel="it">Italiano</button><button data-sel="en">English</button><button onclick="print()" title="Stampa / Print">🖨</button></div>
 <main>
 <section data-l="it">

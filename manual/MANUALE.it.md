@@ -1,6 +1,8 @@
 # Project Viewer & Organizer: manuale d'uso
 
-Versione del manuale: **2.2.0**, 15/12/2026. Si apre con il tasto **?** in alto a destra o con **F1**.
+Versione del manuale: **2.3.0**, 15/12/2026. Si apre con il tasto **?** in alto a destra o con **F1**.
+
+**PVM** è la sigla di **Project Viewer & Organizer**: compare nel logo, nel titolo della finestra («PVM · nome del progetto») e nel piè di pagina insieme alla versione. Nel manuale si usano indifferentemente «PVM» e «Project Viewer».
 
 Project Viewer mostra il contenuto di una cartella di progetto (disegni, modelli IFC, relazioni, fogli di calcolo, immagini) **senza modificare nulla**. Funziona senza internet. È disponibile in due versioni:
 
@@ -20,7 +22,7 @@ Chiudendo la finestra il programma termina.
 
 - **Ricerca**: scrivi una parte del nome o del percorso. Accetta i caratteri jolly `*` (qualsiasi testo) e `?` (un carattere).
 - **Capitolo**: mostra solo una cartella (e le sue sottocartelle). In alternativa premi **◎** accanto a una cartella. **↑ Su** e **Tutto il progetto** tornano indietro.
-- **Filtri per tipo**: scritti per esteso (Disegni CAD, Modelli IFC, Word, Excel e fogli, Immagini, Computi, Mappe GIS, Modelli 3D, Testi, Archivi, Altro) con sotto le estensioni presenti; passando il mouse si vede l'elenco completo. Se i file filtrati sono 12 o meno, compaiono subito in cima all'elenco.
+- **Filtri per tipo**: scritti per esteso (Disegni CAD, Modelli IFC, Word, Excel e fogli, Immagini, Computi, Mappe GIS, Modelli 3D, Testi, Archivi, Altro) con sotto le estensioni presenti; passando il mouse si vede l'elenco completo. Ogni file compare **una sola volta**: se i file filtrati sono 12 o meno e stanno in due o più cartelle, compaiono in un elenco diretto in cima (con il nome della cartella) e l'albero non viene ripetuto; se stanno in una cartella sola, si vede solo l'albero aperto su quella cartella.
 - **Fumetti**: fermando il mouse su un pulsante compare una spiegazione.
 - **Solo ultime versioni**: nasconde le revisioni superate.
   - Se il nome contiene `revNN`, `VersNN`, `_vN` o una lettera di revisione, vale la revisione più alta.
@@ -36,7 +38,7 @@ Fai clic su un file: si apre in una scheda. Formati principali:
 |---|---|
 | PDF | visualizzatore del browser (zoom, ricerca, stampa) |
 | DWG, DXF | disegno vettoriale con layer, zoom e misura |
-| DXF 3D | badge arancione **DXF 3D** (nome con «3D»): si apre in assonometria con orbita 3D (sinistro ruota, destro/centrale/Maiusc sposta), viste *Vista del file* (quella salvata nel DXF), *Pianta*, *Iso SO/SE/NE/NO*, *Fronte*, *Lato*, assonometria o prospettiva, layer, testi. Ogni DXF ha anche il pulsante **🧊 Vista 3D**, che dice «Disegno 3D» quando trova quote Z; *Vista 2D* torna alla pianta. **⤢ Zoom tutto** (o doppio clic) e **⬚ Zoom finestra** inquadrano solo i layer accesi: spegnendo un layer molto esteso (es. una linea MT esterna) l'edificio torna a pieno schermo. **⇩ Crea IFC** scrive un IFC4 nuovo, `<nome>_da_DXF.ifc`, nella cartella Download; il DXF non viene toccato. Contiene un elemento per ogni entità o blocco, raggruppati per layer. La classe è dedotta dal nome del layer («canali» = canale, «tubi» = tubo, «passerelle» = passerella, altrimenti elemento generico) e la sigla di disciplina dal layer (XX_HVAC → HVAC). Le facce diventano superfici triangolate; le linee 3D diventano tubi grafici da 3 cm di diametro, che non è il diametro reale, più il loro asse. Il Pset *PV_DXF* riporta layer, entità e blocco. Si esporta solo la geometria, non i dati BIM: materiali, diametri, sistemi e piani vanno completati nel programma di modellazione. |
+| DXF 3D | badge arancione **DXF 3D** (nome con «3D»): si apre in assonometria con orbita 3D (sinistro ruota, destro/centrale/Maiusc sposta), viste *Vista del file* (quella salvata nel DXF), *Pianta*, *Iso SO/SE/NE/NO*, *Fronte*, *Lato*, assonometria o prospettiva, layer, testi. Ogni DXF ha anche il pulsante **🧊 Vista 3D**, che dice «Disegno 3D» quando trova quote Z; *Vista 2D* torna alla pianta. **⤢ Zoom tutto** (o doppio clic) e **⬚ Zoom finestra** inquadrano solo i layer accesi: spegnendo un layer molto esteso (es. una linea MT esterna) l'edificio torna a pieno schermo. **⇩ Crea IFC** scrive un IFC nuovo, nello schema scelto in ⚙ Configurazione → Modelli IFC (IFC2x3, IFC4 o IFC4.3; predefinito IFC4), `<nome>_da_DXF.ifc`, nella cartella Download; il DXF non viene toccato. Contiene un elemento per ogni entità o blocco, raggruppati per layer. La classe è dedotta dal nome del layer («canali» = canale, «tubi» = tubo, «passerelle» = passerella, altrimenti elemento generico) e la sigla di disciplina dal layer (XX_HVAC → HVAC). Le facce diventano superfici triangolate; le linee 3D diventano tubi grafici da 3 cm di diametro, che non è il diametro reale, più il loro asse. Il Pset *PV_DXF* riporta layer, entità e blocco. Si esporta solo la geometria, non i dati BIM: materiali, diametri, sistemi e piani vanno completati nel programma di modellazione. Le superfici 3D si leggono se sono 3DFACE o POLYFACE (polilinee a facce); le entità MESH non vengono disegnate («Nessuna geometria disegnabile»): chi produce DXF 3D da script deve usare POLYFACE. |
 | IFC | modello 3D (vedi capitolo 4) |
 | DOCX | anteprima impaginata; DOC, RTF, PPT con Office installato (convertiti in PDF su una copia temporanea) |
 | XLSX, XLS, CSV | fogli con le formule ricalcolate |
@@ -89,6 +91,7 @@ In ⚙ Configurazione → *Apri con programma* si associa un programma a ogni es
   - **fissi**: si chiudono con ☰;
   - **a scomparsa**: resta un bordo sottile e il pannello si apre passandoci sopra col mouse (☰ lo blocca aperto);
   - **flottanti**: finestre da spostare con la barra verde e ridimensionare dall'angolo.
+- **Schema IFC**: PVM legge da solo IFC2x3, IFC4 e IFC4.3. Nell'elenco *Modelli IFC* accanto al nome di ogni file aperto compare lo schema (es. «· IFC4»; passando il mouse si legge il nome completo), e lo stesso dato compare nel messaggio di apertura. Serve a capire subito se un modello viene da un programma che esporta in uno schema diverso da quello concordato nel capitolato BIM.
 - **Modello federato al volo**: nell'elenco *Modelli IFC del progetto* si spuntano i file da sovrapporre (es. architettonico + HVAC) e si preme **⧉ Federa selezionati**; con un clic su un nome lo si aggiunge a quelli già aperti. Sotto l'elenco ogni file aperto si può **Nascondere** o **Mostrare**. I file non vengono modificati.
 - **⚠ Controlla interferenze**: prima confronta gli ingombri degli elementi visibili, poi controlla davvero i triangoli. Segnala solo gli elementi che si compenetrano o che stanno uno dentro l'altro, con la compenetrazione minima scelta (2-25 cm). La spunta *anche nella stessa disciplina* controlla anche, per esempio, tubi H2 contro tubi H2.
   - **Regole…**: coppie di elementi che si toccano per costruzione (pilastro×solaio, parete×solaio, trave×pilastro, porta×parete…). Si possono spegnere, aggiungere o ripristinare. Le interferenze di queste coppie **non spariscono**: restano in elenco **in grigio** come *falsi positivi*. La spunta **Mostra falsi positivi** le mostra o le nasconde.
@@ -183,19 +186,61 @@ Le risposte dell'IA possono contenere errori: vanno sempre controllate sui docum
 
 ### 🔎 Esame degli elaborati
 
-**🔎 Esame** (in alto) apre una scheda con sei controlli sul progetto o sul capitolo scelto con ◎. La parte di ricerca si fa sul dispositivo, gratis; **🤖 Commenta con IA** prepara il testo per Claude (claude.ai, chiave API o modello locale). Per ogni documento si usa solo l'ultima revisione, e il PDF se c'è anche il Word.
+**🔎 Esame** (in alto) apre una scheda con sei controlli sul progetto o sul capitolo scelto con ◎ (il titolo della scheda dice quale, es. *Esame · 02_PROGETTO_ESECUTIVO*). Come le altre viste, la scheda si può **⧉ Staccare** su un altro monitor, **☐ Massimizzare** e tenere aggiornata con **● Aggiorna da solo**.
 
-1. **Congruenza fra elaborati**: legge i documenti e segnala:
-   - citazioni di revisioni superate (es. «R-STR-01 rev01» quando in cartella c'è la rev07), escluse le righe dello storico delle revisioni;
-   - parametri con valori diversi (classe d'uso, zona sismica, categoria di sottosuolo, ag, vita nominale, classe energetica…; calcestruzzi, acciai, REI e SIL sono solo informativi);
-   - stesso dato con valori diversi (stessa etichetta e unità: importi, potenze, portate, superfici…). È una ricerca automatica: la stessa etichetta può indicare cose diverse.
-2. **Cartigli, registro e quote**: per PDF e DXF con sigla o revisione nel nome controlla che sigla (o codice del documento), revisione e scala compaiano nel testo; confronta il registro elaborati (Excel con «registro», «MDR» o «elenco elaborati» nel nome) con la cartella (solo nel registro, non nel registro, revisione diversa); segnala le tavole DXF senza quote (né entità DIMENSION né elementi su layer «quote»/«dim»).
-3. **Revisore del singolo elaborato**: anche con **🔎 Revisiona** sul file aperto. Testo completo con le pagine; l'IA segnala refusi, numeri incoerenti, norme superate, contenuti mancanti per quel tipo di elaborato.
-4. **Check-list**: si sceglie una check-list dalla cartella o dal computer (una voce per riga). Per ogni voce Project Viewer indica le pagine dei documenti più affini (file, pagina, affinità %); **🤖 Giudica con IA** chiede: soddisfatta, parziale o non trovata.
-5. **Relazioni e computo contro il modello IFC**: nel viewer IFC, **Σ Quantità** conta gli elementi visibili e somma le lunghezze di canali, tubi, cavi e passerelle per disciplina e classe; **🤖 Confronta con relazioni e computo** cerca i brani che ne parlano.
-6. **Chiedi**: cerca nei documenti le pagine più pertinenti alla domanda e le manda con file e pagina, così la risposta le cita.
+Regole comuni:
 
-Ogni controllo si scarica in Excel. I risultati vanno sempre verificati sui documenti.
+- la ricerca si fa sul dispositivo, gratis e senza inviare nulla; **🤖 Commenta con IA** prepara un testo per Claude (claude.ai, chiave API o modello locale) solo se lo chiedi;
+- per ogni documento si usa **solo l'ultima revisione** (anche fra cartelle diverse) e il **PDF** se c'è anche il Word;
+- ogni risultato ha il **collegamento al file e alla pagina** (o al foglio Excel) in cui si trova: un clic apre il documento;
+- ogni controllo si scarica con **⇩ Excel**;
+- sono ricerche automatiche: segnalano dove guardare, la decisione resta del progettista.
+
+#### 1. Congruenza fra elaborati
+
+**▶ Controlla congruenza** legge i documenti più recenti dell'ambito (PDF, Word, Excel, PowerPoint, testo; la riga in alto dice quanti) e mostra quattro contatori:
+
+| Contatore | Cosa conta |
+|---|---|
+| citazioni di revisioni superate | un documento cita un altro elaborato con una revisione vecchia (es. «R-STR-01 rev01» quando in cartella c'è la rev07). Le righe dello storico delle revisioni sono escluse |
+| parametri con valori diversi | classi e parametri che devono essere unici nel progetto: classe d'uso, zona sismica, categoria di sottosuolo, ag, vita nominale, classe energetica… |
+| dati con valori diversi | stessa etichetta e stessa unità con numeri diversi (importi, potenze, portate, superfici, distanze…) |
+| dati letti | quanti dati numerici con etichetta sono stati trovati: dà la misura di quanto è stato controllato |
+
+Sotto i contatori:
+
+- le tabelle **informative** (livello SIL, calcestruzzi, acciai, REI, zone ATEX) elencano i valori trovati con i documenti e le pagine. Valori diversi qui sono normali, perché riguardano elementi diversi: servono a vedere in un colpo d'occhio, per esempio, quali funzioni sono SIL 1, 2 o 3 e dove sono scritte;
+- la tabella **Stesso dato con valori diversi** riporta per ogni dato i valori, il file, la pagina e la frase da cui vengono.
+
+*Come leggere i risultati* (esempio reale di un progetto esecutivo): «fiamma jet fire | m» vale 13,3 m in un foglio HAZOP e 2 m nella relazione HAZOP. Leggendo le frasi riportate si vede che sono due scenari diversi (rottura a piena sezione Ø 9 mm e perdita piccola): **non è un errore**. «VS PSV sbocco | m» vale 7,5 m in una tavola ATEX e 5 m in un'altra: sono due valvole diverse (VS-01 e VS-04), anche questo corretto. Un errore vero si riconosce perché la frase parla dello **stesso oggetto** (stesso locale, stessa macchina, stessa voce di computo) con due numeri diversi: allora va corretto il documento meno aggiornato.
+
+**🤖 Commenta con IA** manda all'IA le sole segnalazioni con le frasi di contesto e chiede quali sono incongruenze vere, quali falsi allarmi e quale documento correggere.
+
+#### 2. Cartigli, registro elaborati e quote
+
+**▶ Controlla cartigli e registro**:
+
+- per i PDF e DXF che hanno sigla o revisione nel nome controlla che **sigla** (o codice del documento), **revisione** e **scala** compaiano nel testo del cartiglio;
+- confronta il **registro elaborati** (un Excel con «registro», «MDR» o «elenco elaborati» nel nome) con la cartella: documenti solo nel registro, file non registrati, revisioni diverse;
+- segnala le **tavole DXF senza quote** (né entità DIMENSION né elementi su layer «quote»/«dim»).
+
+#### 3. Revisore del singolo elaborato
+
+Si sceglie un documento dal menu (o si preme **🔎 Revisiona** sul file aperto) e **Revisiona** prepara il testo completo con i numeri di pagina. L'IA segnala refusi, numeri incoerenti nello stesso documento, unità di misura, norme citate superate e capitoli mancanti per quel tipo di elaborato (relazione di calcolo, specifica, capitolato…), sempre con la pagina.
+
+#### 4. Check-list
+
+Si sceglie una check-list (ALL.03 del bando, CAM, DNSH, prescrizioni VVF, requisiti del committente…) in Excel, Word, PDF o testo, **dalla cartella** o **Dal computer…**: una voce per riga. **▶ Cerca le voci nei documenti** trova per ogni voce le pagine che probabilmente la soddisfano (file, pagina, affinità %); **🤖 Giudica con IA** chiede per ogni voce: soddisfatta, parziale o non trovata, citando la pagina. Il risultato in Excel è la base per una **matrice di conformità** da consegnare.
+
+#### 5. Relazioni e computo contro il modello IFC
+
+Si avvia dal viewer IFC: aperto il modello (o il federato), nella sezione «Quantità del modello» si preme **Σ Quantità**. PVM conta gli elementi visibili e somma le lunghezze di canali, tubi, cavi e passerelle per disciplina e classe; **🤖 Confronta con relazioni e computo** cerca nei documenti i brani e le voci di computo che ne parlano e chiede all'IA dove le quantità non tornano.
+
+#### 6. Domande al progetto con file e pagina
+
+**🤖 Chiedi al progetto** (anche dal pulsante **🤖 Chiedi** in alto) cerca nei documenti le pagine più pertinenti alla domanda e le manda all'IA con file e numero di pagina, così la risposta li cita e si può controllare subito.
+
+I risultati vanno sempre verificati sui documenti.
 
 ### Come ottenere una chiave Claude API
 
@@ -237,7 +282,34 @@ I risultati vanno in *Download\Project Viewer*.
 ### ⇄ DXF ↔ DWG
 Sui DXF il pulsante **⇄ Salva come DWG…** crea il DWG (versione 2000–2018) con **ODA File Converter** (gratuito, https://www.opendesign.com/guestfiles/oda_file_converter), AutoCAD, nanoCAD o un altro CAD indicato. Si lavora su una copia; il DWG va in *Download\Project Viewer\DWG*. Se ODA è installato, i DWG si leggono anche con ODA (più fedele); **⇄ Leggi con LibreDWG / ODA** cambia lettore.
 
-## 8. ⚙ Configurazione
+## 8. PVM come strumento di controllo del progetto
+
+PVM non serve solo a guardare i file: si comporta come un **modulo di controllo della catena di progettazione**. Nella progettazione parametrica (FEE, *Front End Engineering*: dati di progetto → routine di calcolo → elaborati e modello IFC) ogni catena di calcolo termina scrivendo relazioni, tavole, computo e IFC nella cartella del progetto; PVM legge quella cartella **senza modificarla** e verifica che i risultati siano coerenti fra loro. È quindi lo strumento dell'**autocontrollo del progettista**, prima della verifica esterna della progettazione.
+
+### Cosa controlla e con quale funzione
+
+| Livello di controllo | Domanda | Funzione di PVM |
+|---|---|---|
+| Completezza | Ci sono tutti gli elaborati promessi, nell'ultima revisione? | Elenco con *Solo ultime versioni*, **Σ Riassunto**, registro elaborati (Esame 2), **check-list** ALL.03/CAM/DNSH (Esame 4) |
+| Forma | Codice, revisione, scala e quote sono presenti e giusti? | Cartigli, registro e quote (Esame 2) |
+| Contenuto del singolo elaborato | Refusi, numeri incoerenti, norme superate, capitoli mancanti? | Revisore (Esame 3), **🤖 Analizza** |
+| Congruenza fra elaborati | Lo stesso dato ha lo stesso valore in relazioni, tavole, fogli e computo? Si citano revisioni superate? | Congruenza (Esame 1), **≠ Confronta** fra revisioni |
+| Modello IFC | Il modello è completo e senza collisioni? Rispetta spazi di manutenzione e vie d'esodo? Lo schema è quello concordato? | **⚠ Controlla interferenze** con BCF, **✔ Controlla modello**, schema IFC nell'elenco Modelli, federato al volo |
+| Modello contro documenti | Quantità del modello e computo/relazioni coincidono? | **Σ Quantità** + confronto con relazioni e computo (Esame 5) |
+| Aggiornamento | Dopo un ricalcolo, i file rigenerati sono quelli che sto guardando? | **● Aggiorna da solo**, confronto di cartelle (revisione precedente contro attuale) |
+| Domande puntuali | Dove si dice che…? Con quale valore? | **🤖 Chiedi** con file e pagina (Esame 6) |
+
+### Come si inserisce nel ciclo di lavoro
+
+1. Una catena di calcolo (o una modifica) produce o riemette elaborati e IFC (disciplina e federato).
+2. In PVM si apre il capitolo interessato con ◎ e si lancia **🔎 Esame**; sull'IFC **⚠ Interferenze**, **✔ Controlla modello** e **Σ Quantità**.
+3. Le segnalazioni si scaricano in Excel/BCF/PDF e diventano il **registro dei controlli** della fase (anomalia, documento e pagina, esito, azione).
+4. Si correggono **i dati o le routine**, non il singolo file a mano, e si rilancia la catena; il controllo si ripete finché le segnalazioni aperte sono solo falsi allarmi motivati.
+5. A fine fase il registro dei controlli e i file Excel/BCF documentano l'autocontrollo, da allegare alla relazione metodologica e da mettere a disposizione del verificatore.
+
+PVM non firma né approva: i controlli automatici e i commenti dell'IA indicano **dove guardare**; la valutazione e la responsabilità restano del progettista. I valori numerici del progetto vengono solo dalle routine di calcolo, mai dall'IA.
+
+## 9. ⚙ Configurazione
 
 Raccoglie tutte le opzioni. Si salvano solo su questo dispositivo.
 
@@ -248,12 +320,16 @@ Raccoglie tutte le opzioni. Si salvano solo su questo dispositivo.
   - criterio della data per i file senza revisione;
   - rilettura automatica.
 - **Disposizione**: elenco visibile all'avvio; file aperti (uno, affiancati, finestre).
-- **Modelli IFC**: pannelli fissi, a scomparsa o flottanti; rendering realistico all'apertura.
+- **Modelli IFC**: pannelli fissi, a scomparsa o flottanti; rendering realistico all'apertura; **Schema IFC dei file creati** (vale per gli IFC che PVM scrive, per esempio con *⇩ Crea IFC* dai DXF 3D):
+  - **IFC2x3**: per programmi meno recenti o capitolati che lo richiedono (superfici come IfcFaceBasedSurfaceModel, canali e tubi come IfcFlowSegment);
+  - **IFC4** (predefinito, consigliato);
+  - **IFC4.3 ADD2**: infrastrutture e programmi recenti.
+  La lettura riconosce da sola tutti e tre gli schemi, qualunque sia la scelta.
 - **Intelligenza artificiale**: chiave API e modello (Opus 5.5 consigliato, Sonnet 5.5 o Haiku 5.5 più economici).
 
 **Salva e applica** ricarica la finestra. **Ripristina predefiniti** torna alle impostazioni iniziali; lingua e chiave API restano.
 
-## 9. Tasti rapidi
+## 10. Tasti rapidi
 
 | Tasto | Azione |
 |---|---|
@@ -270,7 +346,7 @@ Raccoglie tutte le opzioni. Si salvano solo su questo dispositivo.
 | X (IFC) | apre/chiude la Sezione |
 | Ctrl+Maiusc+S / M / F | stacca la vista / massimizza / schermo intero |
 
-## 10. Riservatezza e sicurezza
+## 11. Riservatezza e sicurezza
 
 - Il programma **legge** i file e non li modifica mai (🔒 sola lettura). Le conversioni (DOC, PPT…) avvengono su copie temporanee; «Apri con programma…» apre per default una copia in sola lettura.
 - Su PC il server interno risponde solo a questo computer (127.0.0.1).
@@ -278,7 +354,7 @@ Raccoglie tutte le opzioni. Si salvano solo su questo dispositivo.
   - con **Copia e apri l'AI scelta** il testo lo incolli tu;
   - con la chiave API il testo preparato va ad Anthropic.
 
-## 11. Aggiornare questo manuale
+## 12. Aggiornare questo manuale
 
 Il manuale è scritto in `manual/MANUALE.it.md` e `manual/MANUAL.en.md`. A ogni nuova versione del programma:
 
