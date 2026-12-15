@@ -1,4 +1,5 @@
-/* PROJECT VIEWER - lanciatore Windows "Project Viewer.exe" - versione 2.0.0 (14/12/2026) - GPL-3.0-or-later
+/* PROJECT VIEWER - lanciatore Windows "Project Viewer.exe" - versione 2.2.0 (15/12/2026) - GPL-3.0-or-later
+   2.2: segue il collegamento simbolico (installazione con winget: l'exe è chiamato da un link in WinGet\Links).
    Avvia python\pythonw.exe project_viewer.py dalla cartella in cui si trova l'exe (nessuna finestra nera).
    Si può trascinare una cartella sull'exe per aprirla subito. Sola lettura: non modifica nulla. */
 
@@ -19,6 +20,18 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR args, int n) {
     wchar_t dir[MAX_PATH * 2], py[MAX_PATH * 2], script[MAX_PATH * 2], cmd[MAX_PATH * 8];
     DWORD l = GetModuleFileNameW(NULL, dir, MAX_PATH * 2);
     if (!l) return 1;
+    /* se l'exe è stato avviato tramite un collegamento simbolico, si usa il percorso reale del file */
+    HANDLE fh = CreateFileW(dir, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    if (fh != INVALID_HANDLE_VALUE) {
+        wchar_t vero[MAX_PATH * 2];
+        DWORD k = GetFinalPathNameByHandleW(fh, vero, MAX_PATH * 2, FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
+        CloseHandle(fh);
+        if (k > 0 && k < MAX_PATH * 2) {
+            if (!wcsncmp(vero, L"\\\\?\\UNC\\", 8)) { dir[0] = L'\\'; dir[1] = L'\\'; wcscpy(dir + 2, vero + 8); }
+            else if (!wcsncmp(vero, L"\\\\?\\", 4)) wcscpy(dir, vero + 4);
+            else wcscpy(dir, vero);
+        }
+    }
     wchar_t *s = wcsrchr(dir, L'\\'); if (s) *s = 0;
     swprintf(script, MAX_PATH * 2, L"%ls\\project_viewer.py", dir);
     if (GetFileAttributesW(script) == INVALID_FILE_ATTRIBUTES) {
