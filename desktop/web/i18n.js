@@ -158,7 +158,7 @@
 "Box: x minimo": "Box: minimum x",
 "Box: y massimo": "Box: maximum y",
 "Box: y minimo": "Box: minimum y",
-"CHIUDI TUTTO E RICARICA (Ctrl+F5)\nChiude tutte le viste aperte, rilegge la cartella, svuota le memorie del viewer e riapre gli stessi file leggendoli di nuovo dal disco: si vedono sicuramente le versioni appena salvate.": "CLOSE ALL AND RELOAD (Ctrl+F5)\nCloses all open views, re-reads the folder, clears the viewer's memory and reopens the same files reading them again from disk: you are sure to see the versions just saved.",
+"CHIUDI TUTTO E RICARICA (Ctrl+F5)\nChiude tutte le viste aperte (anche le finestre staccate), svuota le memorie del viewer e rilegge l'elenco dei file. I file riaperti dall'elenco vengono letti di nuovo dal disco: si vedono sicuramente le versioni appena salvate.": "CLOSE ALL AND RELOAD (Ctrl+F5)\nCloses all open views (detached windows too), clears the viewer's memory and re-reads the file list. Files reopened from the list are read again from disk: you are sure to see the versions just saved.",
 "COMPUTO METRICO": "BILL OF QUANTITIES",
 "Cambia logo…": "Change logo…",
 "Cammina": "Walk",
@@ -1381,7 +1381,7 @@
 [new RegExp("^Fatto: (\\d+) DXF(.*) \\((\\d+) pagine, (.+) entità\\) in (.+)\\.$"), "Done: $1 DXF$2 ($3 pages, $4 entities) in $5."],
 [new RegExp("^DXF creato, ma il DWG no: (.+)$"), "DXF created, but not the DWG: $1"],
 [new RegExp("^Schema del file: (.+)$"), "File schema: $1"],
-[new RegExp("^Viste chiuse e riaperte dal disco: (\\d+) file(.*)\\.$"), "Views closed and reopened from disk: $1 files$2."],
+[new RegExp("^Chiuse (\\d+) viste: nessun file è più aperto dal viewer\\. Elenco riletto \\((.+) file\\): riapri i file dall'elenco, verranno letti di nuovo dal disco\\.$"), "Closed $1 views: no file is open in the viewer any more. List re-read ($2 files): reopen the files from the list, they will be read again from disk."],
 [new RegExp("^IFC \\((.+)\\) creato: (\\d+) elementi in (\\d+) layer \\((\\d+) triangoli, (\\d+) polilinee come tubi grafici\\) → (.+) nella cartella Download\\. Il DXF non è stato modificato\\.$"), "IFC ($1) created: $2 elements in $3 layers ($4 triangles, $5 polylines as graphic pipes) → $6 in the Downloads folder. The DXF was not changed."]
 ];
   const SALTA = '[translate="no"],[data-solo],script,style,textarea,pre,code,.testo,table.xl,.docx-sfondo,.docx-wrapper,.nm,.ris-perc,.p,#dett,#nome-prog,#perc-prog,.sf-perc,.sf-v,.recente,.no-i18n,#prop-corpo td,.prop-val,.ria-md,.ria-txt,table.diff-t,.diff-x td.ca,.diff-x td.cb,.diff-ab a,.diff-cand span,#dlg-diff select option';

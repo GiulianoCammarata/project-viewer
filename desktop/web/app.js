@@ -412,15 +412,17 @@ async function ricaricaVista(s = attiva) {
   if (window.PV_ricaricaVista) window.PV_ricaricaVista(s, n, true);
   else { const f = s.f; chiudi(s); apriFile(f); }
 }
-// 1.9.8: chiude tutte le viste, rilegge la cartella, svuota le memorie e riapre gli stessi file dal disco
+// 1.9.9: CHIUDE davvero tutte le viste (anche le finestre staccate), svuota le memorie e rilegge l'elenco dei file.
+// I file non si riaprono da soli: si riaprono dall'elenco e allora vengono letti di nuovo dal disco (senza cache).
 async function chiudiTuttoRicarica() {
-  const aperti = schede.filter((s) => !s.f.virtuale).map((s) => s.f.rel), att = attiva && attiva.f.rel;
+  const n = schede.length;
   chiudiTutte();
+  for (const w of window.PV_staccate || []) { try { w.close(); } catch (e) { /* già chiusa */ } }
+  window.PV_staccate = [];
   if (typeof _pagine !== 'undefined') _pagine.clear();
+  try { if (window.caches) for (const k of await caches.keys()) if (!/^pv-app/.test(k)) await caches.delete(k); } catch (e) { /* */ }
   ultimaLettura = 0; await caricaAlbero(true);
-  for (const r of aperti) { const f = FILES.find((x) => x.rel === r); if (f) apriFile(f); }
-  const sa = schede.find((s) => s.f.rel === att); if (sa) attiva_(sa);
-  avvisoStampa(`Viste chiuse e riaperte dal disco: ${aperti.length} file${aperti.length - schede.length > 0 ? ` (${aperti.length - schede.length} non più presenti)` : ''}.`, false, 4500);
+  avvisoStampa(`Chiuse ${n} viste: nessun file è più aperto dal viewer. Elenco riletto (${FILES.length.toLocaleString('it-IT')} file): riapri i file dall'elenco, verranno letti di nuovo dal disco.`, false, 6000);
 }
 function chiudi(s) {
   const i = schede.indexOf(s); if (i < 0) return;

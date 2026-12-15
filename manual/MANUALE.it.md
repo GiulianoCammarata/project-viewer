@@ -29,7 +29,7 @@ Chiudendo la finestra il programma termina.
   - Se il nome non ha la revisione, si confrontano i file con lo stesso nome a meno di date, copie e parole come *old*, *finale*, *bozza*, *(1)*, *- Copia*. Vale quello con la **data di modifica più recente**. Accanto al nome compare la data (★ = più recente).
 - **⟳ Rileggi file** (F5) aggiorna l'elenco; lo fa anche da solo ogni 30 s.
 - **⟳ Ricarica** (sopra la vista, `Maiusc+F5`) rilegge dal disco il file aperto, per esempio dopo che un calcolo lo ha riscritto.
-- **⟲ Chiudi tutto e ricarica** (in alto, `Ctrl+F5`) chiude tutte le viste, rilegge la cartella, svuota le memorie del programma e riapre gli stessi file dal disco: si vedono sicuramente le ultime versioni salvate. Con **● Aggiorna da solo** acceso (cap. 7) i file aperti si aggiornano senza premere nulla.
+- **⟲ Chiudi tutto e ricarica** (in alto, `Ctrl+F5`) chiude tutte le viste aperte (anche le finestre staccate), svuota le memorie del programma e rilegge l'elenco dei file. I file non si riaprono da soli: quelli riaperti dall'elenco vengono letti di nuovo dal disco, quindi si vedono sicuramente le ultime versioni salvate. Con **● Aggiorna da solo** acceso (cap. 7) i file aperti si aggiornano senza premere nulla.
 - **☰ Elenco** nasconde o mostra l'elenco, per allargare la vista.
 
 ## 3. Visualizzare i file
@@ -346,7 +346,7 @@ Raccoglie tutte le opzioni. Si salvano solo su questo dispositivo.
 | F1 | questo manuale |
 | F5 | rileggi l'elenco dei file |
 | Maiusc+F5 | ricarica dal disco il file aperto |
-| Ctrl+F5 | chiudi tutto e ricarica dal disco |
+| Ctrl+F5 | chiudi tutte le viste e rileggi l'elenco |
 | Ctrl+P | anteprima di stampa |
 | Ctrl+Maiusc+P | stampa con Windows o Mac |
 | T (IFC) | mostra o nasconde il terreno |

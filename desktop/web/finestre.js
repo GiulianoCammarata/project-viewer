@@ -58,6 +58,7 @@
     const dati = { f: s.f, cache: s.cache || null, cacheNome: s.cacheNome || null, t: Date.now() };
     try { localStorage.setItem('pv-stacca|' + id, JSON.stringify(dati)); } catch (e) { /* */ }
     const w = window.open(location.pathname + '?stacca=' + id, 'pv_' + id, caratteristiche());
+    if (w) (window.PV_staccate ??= []).push(w);          // 1.9.9: chiuse da «Chiudi tutto e ricarica»
     if (!w) { avvisoStampa('La finestra separata è stata bloccata: consenti i popup per Project Viewer.', true, 8000); return; }
     // la vista lascia la finestra principale: più spazio agli altri file
     setTimeout(() => chiudi(s), 300);

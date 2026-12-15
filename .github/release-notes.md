@@ -1,4 +1,5 @@
 ### What's new in 2.3 · Novità della 2.3
+- 2.3.1: «⟲ Close all and reload» really closes every view (detached windows too) and re-reads the list; files are reopened by the user. · «Chiudi tutto e ricarica» chiude davvero tutte le viste.
 Short name: **PVM** (Project Viewer & Organizer) · Sigla: **PVM**
 - **PDF → DXF / DWG**: vector PDF drawings become DXF (lines, curves, texts, one layer per colour; mm on paper or real metres at scale 1:N) and, optionally, DWG through ODA File Converter, AutoCAD or nanoCAD; also as an Automation action. · Le tavole PDF vettoriali diventano DXF e, a scelta, DWG.
 - **⟳ Reload** (Shift+F5) and **⟲ Close all and reload** (Ctrl+F5); files are always read from disk, never from the browser cache. · Pulsanti **Ricarica** e **Chiudi tutto e ricarica**.

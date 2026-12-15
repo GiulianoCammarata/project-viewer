@@ -1086,7 +1086,7 @@ EN.update({
     "⟳ Ricarica": "⟳ Reload",
     "Ricarica questo file dal disco (Maiusc+F5): serve quando è stato riscritto da un calcolo o da un altro programma": "Reload this file from disk (Shift+F5): useful when a calculation or another program has rewritten it",
     "⟲ Chiudi tutto e ricarica": "⟲ Close all and reload",
-    "CHIUDI TUTTO E RICARICA (Ctrl+F5)\nChiude tutte le viste aperte, rilegge la cartella, svuota le memorie del viewer e riapre gli stessi file leggendoli di nuovo dal disco: si vedono sicuramente le versioni appena salvate.": "CLOSE ALL AND RELOAD (Ctrl+F5)\nCloses all open views, re-reads the folder, clears the viewer's memory and reopens the same files reading them again from disk: you are sure to see the versions just saved.",
+    "CHIUDI TUTTO E RICARICA (Ctrl+F5)\nChiude tutte le viste aperte (anche le finestre staccate), svuota le memorie del viewer e rilegge l'elenco dei file. I file riaperti dall'elenco vengono letti di nuovo dal disco: si vedono sicuramente le versioni appena salvate.": "CLOSE ALL AND RELOAD (Ctrl+F5)\nCloses all open views (detached windows too), clears the viewer's memory and re-reads the file list. Files reopened from the list are read again from disk: you are sure to see the versions just saved.",
     "Schema IFC dei file creati (DXF 3D → IFC)": "IFC schema of created files (3D DXF → IFC)",
     "La lettura riconosce da sola IFC2x3, IFC4 e IFC4.3. Questa scelta vale per gli IFC che il viewer scrive.": "Reading recognises IFC2x3, IFC4 and IFC4.3 by itself. This choice applies to the IFC files the viewer writes.",
     "IFC2x3 (programmi meno recenti)": "IFC2x3 (older programs)",
@@ -1122,6 +1122,6 @@ RX += [
 (r"^Fatto: (\d+) DXF(.*) \((\d+) pagine, (.+) entità\) in (.+)\.$", "Done: $1 DXF$2 ($3 pages, $4 entities) in $5."),
 (r"^DXF creato, ma il DWG no: (.+)$", "DXF created, but not the DWG: $1"),
 (r"^Schema del file: (.+)$", "File schema: $1"),
-(r"^Viste chiuse e riaperte dal disco: (\d+) file(.*)\.$", "Views closed and reopened from disk: $1 files$2."),
+(r"^Chiuse (\d+) viste: nessun file è più aperto dal viewer\. Elenco riletto \((.+) file\): riapri i file dall'elenco, verranno letti di nuovo dal disco\.$", "Closed $1 views: no file is open in the viewer any more. List re-read ($2 files): reopen the files from the list, they will be read again from disk."),
 (r"^IFC \((.+)\) creato: (\d+) elementi in (\d+) layer \((\d+) triangoli, (\d+) polilinee come tubi grafici\) → (.+) nella cartella Download\. Il DXF non è stato modificato\.$", "IFC ($1) created: $2 elements in $3 layers ($4 triangles, $5 polylines as graphic pipes) → $6 in the Downloads folder. The DXF was not changed."),
 ]

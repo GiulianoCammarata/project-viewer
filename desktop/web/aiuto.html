@@ -62,7 +62,7 @@ Se il nome non ha la revisione, si confrontano i file con lo stesso nome a meno 
 </li><li>
 <b>⟳ Ricarica</b> (sopra la vista, <code>Maiusc+F5</code>) rilegge dal disco il file aperto, per esempio dopo che un calcolo lo ha riscritto.
 </li><li>
-<b>⟲ Chiudi tutto e ricarica</b> (in alto, <code>Ctrl+F5</code>) chiude tutte le viste, rilegge la cartella, svuota le memorie del programma e riapre gli stessi file dal disco: si vedono sicuramente le ultime versioni salvate. Con <b>● Aggiorna da solo</b> acceso (cap. 7) i file aperti si aggiornano senza premere nulla.
+<b>⟲ Chiudi tutto e ricarica</b> (in alto, <code>Ctrl+F5</code>) chiude tutte le viste aperte (anche le finestre staccate), svuota le memorie del programma e rilegge l'elenco dei file. I file non si riaprono da soli: quelli riaperti dall'elenco vengono letti di nuovo dal disco, quindi si vedono sicuramente le ultime versioni salvate. Con <b>● Aggiorna da solo</b> acceso (cap. 7) i file aperti si aggiornano senza premere nulla.
 </li><li>
 <b>☰ Elenco</b> nasconde o mostra l'elenco, per allargare la vista.
 </li></ul>
@@ -430,7 +430,7 @@ rilettura automatica.
 </li></ul>
 <p><b>Salva e applica</b> ricarica la finestra. <b>Ripristina predefiniti</b> torna alle impostazioni iniziali; lingua e chiave API restano.</p>
 <h2 id="it-10-tasti-rapidi">10. Tasti rapidi</h2>
-<table><thead><tr><th>Tasto</th><th>Azione</th></tr></thead><tbody><tr><td>F1</td><td>questo manuale</td></tr><tr><td>F5</td><td>rileggi l'elenco dei file</td></tr><tr><td>Maiusc+F5</td><td>ricarica dal disco il file aperto</td></tr><tr><td>Ctrl+F5</td><td>chiudi tutto e ricarica dal disco</td></tr><tr><td>Ctrl+P</td><td>anteprima di stampa</td></tr><tr><td>Ctrl+Maiusc+P</td><td>stampa con Windows o Mac</td></tr><tr><td>T (IFC)</td><td>mostra o nasconde il terreno</td></tr><tr><td>W A S D, Q E, Maiusc, Esc (IFC)</td><td>Cammina e Vola</td></tr><tr><td>C (IFC, Cammina)</td><td>collisioni sì/no</td></tr><tr><td>Z / Maiusc+Z (IFC)</td><td>Inquadra / Zoom totale</td></tr><tr><td>F (IFC)</td><td>inquadra l'elemento selezionato</td></tr><tr><td>Maiusc + sinistro, destro, centrale</td><td>sposta la vista (pan)</td></tr><tr><td>X (IFC)</td><td>apre/chiude la Sezione</td></tr><tr><td>Ctrl+Maiusc+S / M / F</td><td>stacca la vista / massimizza / schermo intero</td></tr></tbody></table>
+<table><thead><tr><th>Tasto</th><th>Azione</th></tr></thead><tbody><tr><td>F1</td><td>questo manuale</td></tr><tr><td>F5</td><td>rileggi l'elenco dei file</td></tr><tr><td>Maiusc+F5</td><td>ricarica dal disco il file aperto</td></tr><tr><td>Ctrl+F5</td><td>chiudi tutte le viste e rileggi l'elenco</td></tr><tr><td>Ctrl+P</td><td>anteprima di stampa</td></tr><tr><td>Ctrl+Maiusc+P</td><td>stampa con Windows o Mac</td></tr><tr><td>T (IFC)</td><td>mostra o nasconde il terreno</td></tr><tr><td>W A S D, Q E, Maiusc, Esc (IFC)</td><td>Cammina e Vola</td></tr><tr><td>C (IFC, Cammina)</td><td>collisioni sì/no</td></tr><tr><td>Z / Maiusc+Z (IFC)</td><td>Inquadra / Zoom totale</td></tr><tr><td>F (IFC)</td><td>inquadra l'elemento selezionato</td></tr><tr><td>Maiusc + sinistro, destro, centrale</td><td>sposta la vista (pan)</td></tr><tr><td>X (IFC)</td><td>apre/chiude la Sezione</td></tr><tr><td>Ctrl+Maiusc+S / M / F</td><td>stacca la vista / massimizza / schermo intero</td></tr></tbody></table>
 <h2 id="it-11-riservatezza-e-sicurezza">11. Riservatezza e sicurezza</h2>
 <ul><li>
 Il programma <b>legge</b> i file e non li modifica mai (🔒 sola lettura). Le conversioni (DOC, PPT…) avvengono su copie temporanee; «Apri con programma…» apre per default una copia in sola lettura.
@@ -494,7 +494,7 @@ If the name has no revision, files with the same name are compared, ignoring dat
 </li><li>
 <b>⟳ Reload</b> (above the view, <code>Shift+F5</code>) reads the open file again from disk, e.g. after a calculation has rewritten it.
 </li><li>
-<b>⟲ Close all and reload</b> (at the top, <code>Ctrl+F5</code>) closes all views, re-reads the folder, clears the program's memory and reopens the same files from disk: you are sure to see the latest saved versions. With <b>● Auto refresh</b> on (chapter 7) open files update without pressing anything.
+<b>⟲ Close all and reload</b> (at the top, <code>Ctrl+F5</code>) closes all open views (detached windows too), clears the program's memory and re-reads the file list. Files are not reopened automatically: those reopened from the list are read again from disk, so you are sure to see the latest saved versions. With <b>● Auto refresh</b> on (chapter 7) open files update without pressing anything.
 </li><li>
 <b>☰ List</b> hides or shows the list, to widen the view.
 </li></ul>
@@ -851,7 +851,7 @@ automatic reload.
 </li></ul>
 <p><b>Save and apply</b> reloads the window. <b>Restore defaults</b> goes back to the initial settings; language and API key are kept.</p>
 <h2 id="en-10-keyboard-shortcuts">10. Keyboard shortcuts</h2>
-<table><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody><tr><td>F1</td><td>this manual</td></tr><tr><td>F5</td><td>reload the file list</td></tr><tr><td>Shift+F5</td><td>reload the open file from disk</td></tr><tr><td>Ctrl+F5</td><td>close all and reload from disk</td></tr><tr><td>Ctrl+P</td><td>print preview</td></tr><tr><td>Ctrl+Shift+P</td><td>print with Windows or Mac</td></tr><tr><td>T (IFC)</td><td>show or hide the ground</td></tr><tr><td>W A S D, Q E, Shift, Esc (IFC)</td><td>Walk and Fly</td></tr><tr><td>C (IFC, Walk)</td><td>collisions on/off</td></tr><tr><td>Z / Shift+Z (IFC)</td><td>Fit / Zoom all</td></tr><tr><td>F (IFC)</td><td>frame the selected element</td></tr><tr><td>Shift + left, right, middle</td><td>move the view (pan)</td></tr><tr><td>X (IFC)</td><td>opens/closes Section</td></tr><tr><td>Ctrl+Shift+S / M / F</td><td>detach the view / maximise / full screen</td></tr></tbody></table>
+<table><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody><tr><td>F1</td><td>this manual</td></tr><tr><td>F5</td><td>reload the file list</td></tr><tr><td>Shift+F5</td><td>reload the open file from disk</td></tr><tr><td>Ctrl+F5</td><td>close all views and re-read the list</td></tr><tr><td>Ctrl+P</td><td>print preview</td></tr><tr><td>Ctrl+Shift+P</td><td>print with Windows or Mac</td></tr><tr><td>T (IFC)</td><td>show or hide the ground</td></tr><tr><td>W A S D, Q E, Shift, Esc (IFC)</td><td>Walk and Fly</td></tr><tr><td>C (IFC, Walk)</td><td>collisions on/off</td></tr><tr><td>Z / Shift+Z (IFC)</td><td>Fit / Zoom all</td></tr><tr><td>F (IFC)</td><td>frame the selected element</td></tr><tr><td>Shift + left, right, middle</td><td>move the view (pan)</td></tr><tr><td>X (IFC)</td><td>opens/closes Section</td></tr><tr><td>Ctrl+Shift+S / M / F</td><td>detach the view / maximise / full screen</td></tr></tbody></table>
 <h2 id="en-11-privacy-and-security">11. Privacy and security</h2>
 <ul><li>
 The program <b>reads</b> files and never changes them (🔒 read-only). Conversions (DOC, PPT…) run on temporary copies; "Open with program…" opens a read-only copy by default.

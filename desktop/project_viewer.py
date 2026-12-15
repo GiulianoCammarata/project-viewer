@@ -20,7 +20,7 @@ import re
 import glob, hashlib, http.server, json, mimetypes, os, shutil, socket, subprocess, sys, tempfile, threading
 import time, urllib.error, urllib.parse, urllib.request, webbrowser
 
-VERSIONE = "2.3.0"
+VERSIONE = "2.3.1"
 DATA_VERSIONE = "15/12/2026"
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")

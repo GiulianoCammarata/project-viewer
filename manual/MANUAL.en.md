@@ -29,7 +29,7 @@ Closing the window ends the program.
   - If the name has no revision, files with the same name are compared, ignoring dates, copies and words such as *old*, *final*, *draft*, *(1)*, *- Copy*. The one with the **most recent modification date** wins. The date is shown next to the name (★ = most recent).
 - **⟳ Reload files** (F5) refreshes the list. It also refreshes by itself every 30 s.
 - **⟳ Reload** (above the view, `Shift+F5`) reads the open file again from disk, e.g. after a calculation has rewritten it.
-- **⟲ Close all and reload** (at the top, `Ctrl+F5`) closes all views, re-reads the folder, clears the program's memory and reopens the same files from disk: you are sure to see the latest saved versions. With **● Auto refresh** on (chapter 7) open files update without pressing anything.
+- **⟲ Close all and reload** (at the top, `Ctrl+F5`) closes all open views (detached windows too), clears the program's memory and re-reads the file list. Files are not reopened automatically: those reopened from the list are read again from disk, so you are sure to see the latest saved versions. With **● Auto refresh** on (chapter 7) open files update without pressing anything.
 - **☰ List** hides or shows the list, to widen the view.
 
 ## 3. Viewing files
@@ -341,7 +341,7 @@ All options in one place. They are saved only on this device.
 | F1 | this manual |
 | F5 | reload the file list |
 | Shift+F5 | reload the open file from disk |
-| Ctrl+F5 | close all and reload from disk |
+| Ctrl+F5 | close all views and re-read the list |
 | Ctrl+P | print preview |
 | Ctrl+Shift+P | print with Windows or Mac |
 | T (IFC) | show or hide the ground |
