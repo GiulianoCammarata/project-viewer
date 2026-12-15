@@ -65,7 +65,7 @@ Nella cartella `python` c'è un Python portatile; la finestra è disegnata da Mi
 `python3 desktop/project_viewer.py [cartella]`: si apre in Chrome/Chromium/Edge se presenti, altrimenti nel browser predefinito.
 
 ### iPad, iPhone, Android (app web)
-Aprire **https://giulianocammarata.github.io/project-viewer/** e aggiungerla alla schermata Home
+Aprire **https://project-viewer-organizer.github.io/project-viewer/** e aggiungerla alla schermata Home
 (Safari: Condividi → Aggiungi alla schermata Home; Chrome: ⋮ → Installa app). Dopo la prima apertura funziona anche offline.
 Si apre lo **ZIP della cartella del progetto** (oppure una cartella o file singoli) dall'app File, Download, Drive o Dropbox:
 i file sono letti sul dispositivo e non vengono mai caricati in rete.

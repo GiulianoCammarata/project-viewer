@@ -65,7 +65,7 @@ A portable Python is included in the `python` folder; Microsoft Edge or Google C
 `python3 desktop/project_viewer.py [folder]` — then it opens in Chrome/Chromium/Edge if present, otherwise in the default browser.
 
 ### iPad, iPhone, Android (web app)
-Open **https://giulianocammarata.github.io/project-viewer/** and add it to the Home screen
+Open **https://project-viewer-organizer.github.io/project-viewer/** and add it to the Home screen
 (Safari: Share → Add to Home Screen; Chrome: ⋮ → Install app). After the first visit it also works offline.
 Open a **ZIP of the project folder** (or a folder, or single files) from the Files app, Downloads, Drive or Dropbox:
 files are read on the device and never uploaded.
