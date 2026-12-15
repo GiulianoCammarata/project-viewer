@@ -1,6 +1,6 @@
-# Project Viewer: user manual
+# Project Viewer & Organizer: user manual
 
-Manual version: **2.1.0**, 14/12/2026. Open it with the **?** button at the top right or with **F1**.
+Manual version: **2.2.0**, 15/12/2026. Open it with the **?** button at the top right or with **F1**.
 
 Project Viewer shows the contents of a project folder (drawings, IFC models, reports, spreadsheets, images) **without changing anything**. It works offline. There are two versions:
 
@@ -20,7 +20,8 @@ Closing the window ends the program.
 
 - **Search**: type part of a name or path. Wildcards `*` (any text) and `?` (one character) work.
 - **Chapter**: shows one folder only (with its subfolders). You can also press **◎** next to a folder. **↑ Up** and **Whole project** go back.
-- **Type filters**: PDF, CAD, IFC, DOC, XLS, IMG, TXT…
+- **Type filters**: written in full (CAD drawings, IFC models, Word, Excel and sheets, Images, Bills of quantities, GIS maps, 3D models, Texts, Archives, Other) with the extensions found below them; hover to see the full list. If 12 files or fewer match, they are listed at the top.
+- **Tooltips**: rest the mouse on a button to see what it does.
 - **Latest versions only**: hides superseded revisions.
   - If the name contains `revNN`, `VersNN`, `_vN` or a revision letter, the highest revision wins.
   - If the name has no revision, files with the same name are compared, ignoring dates, copies and words such as *old*, *final*, *draft*, *(1)*, *- Copy*. The one with the **most recent modification date** wins. The date is shown next to the name (★ = most recent).
@@ -41,6 +42,12 @@ Click a file and it opens in a tab. Main formats:
 | XLSX, XLS, CSV | sheets with formulas recalculated |
 | Images, text, video | browser viewers |
 | P7M | extracts and shows the signed document |
+| XPWE bills of quantities (PriMus) | **📄 Document** view like the A4 printout (carried-forward totals, summary, prices in words) or **▦ Table**; Summary, Bill, Price list, Analyses, General data tabs; search; **⇩ Excel** |
+| ZIP, RAR, 7Z, TAR archives | browse the content without extracting; open any file inside. **🗜** below the list compresses one or more folders to ZIP or 7Z (RAR if WinRAR is installed) into the Downloads folder |
+| Images (also TIFF, HEIC) | mouse-wheel zoom, rotation, EXIF data and GPS position, ← → for the other images of the folder; a georeferenced TIFF also opens as a map |
+| 3D models and point clouds | STL, OBJ, glTF/GLB, PLY, 3MF, STEP, IGES; LAS, LAZ, XYZ, E57: orbit, views, section, measurements |
+| GIS maps | shapefile (with DBF and PRJ), GeoJSON, KML/KMZ, GPX, GeoTIFF; **＋ Add layer** with the other GIS files of the folder |
+| Text and calculation results | also .idf, .err, .out, .dat, .inp…: EnergyPlus objects in bold, Warnings in yellow, Severe/Fatal in red |
 
 Above the view you find **Print preview**, **Print with Windows…** (printer or plotter, paper size, copies), **Show in folder** and **Open with program…**.
 
@@ -198,7 +205,34 @@ Good to know:
 - The key is separate from the claude.ai subscription.
 - It stays only on your device: it is never in the program or on GitHub. Anyone who downloads Project Viewer uses their own key.
 
-## 7. ⚙ Settings
+## 7. Organizer: windows, PDF merge, automation
+
+These features and the new 2.2 formats (XPWE, archives, 3D models, GIS, TIFF/HEIC) are in the PC version; the web app for iPad and Android will get them later.
+
+### Windows
+- **⧉ Detach** moves the view into a separate window (also on a second monitor); **⇦ Reattach** puts it back. **☐ Maximise** hides bars and list, **⛶ Full screen** uses the whole screen.
+- Layouts of the open files: **▣ One**, **▥ Side by side**, **◧ Main** (one large, the others as thumbnails), free windows. **⤢** or a double click on a pane's bar enlarges it and back.
+
+### 📑 PDF merge and cover pages
+- **📑 PDF merge** joins PDFs and documents (Word, Excel with Office) from the open tabs or from a folder, in the chosen order, with an initial **table of contents**.
+- The **header** fills itself in from each file name (code, title, revision `revNN`, date) and from project data written once (project, client, designer, phase…): **cover page**, **header on every page** or both.
+- **🖼 Templates…** opens the **cover page** editor: A4 or A3 portrait/landscape, colour, logo, fields to show and their order, preview. Templates are saved.
+- The merged PDF goes to *Downloads\Project Viewer*; it can also be printed.
+
+### ● Auto refresh
+When on, an open file that is rewritten (for example by calculation results) reloads by itself and its tab flashes. For heavy models (IFC, 3D, GIS, CAD) a yellow bar **⟳ Refresh the view** appears instead.
+
+### ⚙▶ Automation
+Repeated jobs without dialogs:
+- **which files**: a folder (with subfolders, types, name with wildcards, latest versions only, changed files only) or a list **⏺ Recorded** by opening the files in the chosen order;
+- **what to do**: print or plot on the chosen printer, convert to PDF, PDF merge with cover page, ZIP, document list in Excel, DXF → DWG;
+- **when**: by hand, at a time on given days, every N minutes or when the files change (only while the program is open).
+Results go to *Downloads\Project Viewer*.
+
+### ⇄ DXF ↔ DWG
+On DXF files the **⇄ Save as DWG…** button creates the DWG (version 2000–2018) with **ODA File Converter** (free, https://www.opendesign.com/guestfiles/oda_file_converter), AutoCAD, nanoCAD or another CAD you indicate. It works on a copy; the DWG goes to *Downloads\Project Viewer\DWG*. If ODA is installed, DWG files can also be read with ODA (more faithful); **⇄ Read with LibreDWG / ODA** switches reader.
+
+## 8. ⚙ Settings
 
 All options in one place. They are saved only on this device.
 
@@ -214,7 +248,7 @@ All options in one place. They are saved only on this device.
 
 **Save and apply** reloads the window. **Restore defaults** goes back to the initial settings; language and API key are kept.
 
-## 8. Keyboard shortcuts
+## 9. Keyboard shortcuts
 
 | Key | Action |
 |---|---|
@@ -229,16 +263,17 @@ All options in one place. They are saved only on this device.
 | F (IFC) | frame the selected element |
 | Shift + left, right, middle | move the view (pan) |
 | X (IFC) | opens/closes Section |
+| Ctrl+Shift+S / M / F | detach the view / maximise / full screen |
 
-## 9. Privacy and security
+## 10. Privacy and security
 
 - The program **reads** files and never changes them (🔒 read-only). Conversions (DOC, PPT…) run on temporary copies; "Open with program…" opens a read-only copy by default.
 - On PC the built-in server answers only to this computer (127.0.0.1).
 - No data leaves the device unless you ask for it:
-  - with **Copy and open claude.ai**, you paste the text yourself;
+  - with **Copy and open the chosen AI**, you paste the text yourself;
   - with an API key, the prepared text is sent to Anthropic.
 
-## 10. Updating this manual
+## 11. Updating this manual
 
 The manual is written in `manual/MANUALE.it.md` and `manual/MANUAL.en.md`. With every new version of the program:
 

@@ -1,4 +1,4 @@
-# Project Viewer
+# Project Viewer & Organizer
 
 **Free, offline viewer for project folders** — PDF, IFC (BIM 3D), DWG/DXF, Word, Excel, PowerPoint, images and text,
 all in one window, without changing a single file.
@@ -32,6 +32,12 @@ all in one window, without changing a single file.
   document register, checklists (e.g. CAM, DNSH) matched to the pages that satisfy them, questions to the project answered with file and page.
 - **AI analysis on request** (🤖 Analyse, 🤖 Ask): summary, grammatical, semantic and exegetical analysis on a topic, technical review.
   Free by copy and paste into claude.ai, or with your own Claude API key (pay per use, cost estimate first), or a local model (Ollama).
+- **New in 2.2 (PC version)**: PriMus **XPWE** bills of quantities as a printed A4 document or table, with Excel export; **ZIP/RAR/7Z/TAR** archives
+  browsable, folders compressed to ZIP/7Z; images with zoom, rotation, EXIF, **TIFF and HEIC**; **3D models** (STL, OBJ, glTF, PLY, STEP, IGES) and
+  **point clouds** (LAS, LAZ, XYZ, E57); **GIS** maps (shapefile, GeoJSON, KML/KMZ, GPX, GeoTIFF).
+- **Organizer** (PC version): detachable windows for a second monitor; **PDF merge** with cover pages or headers filled in from the file names and a
+  cover page editor; **auto refresh** of files rewritten by calculations; **automation** of printing/plotting, PDF conversion, merging, ZIP and
+  document lists (by hand, on a schedule or when files change); **DXF ↔ DWG** with ODA File Converter, AutoCAD, nanoCAD or another CAD.
 - **Read only**: Project Viewer never writes into the project folder. Nothing is sent over the Internet unless you press an AI send button.
 - Interface in **English and Italian** (automatic, with a selector at the top) and a bilingual **user manual** (? button or F1).
 
@@ -76,6 +82,8 @@ files are read on the device and never uploaded.
 | DOC, RTF, XLS, PPT, PPTX (as PDF) | Microsoft Office (Windows/Mac), or LibreOffice |
 | DGN V7 (MicroStation) | GDAL `ogr2ogr` (e.g. installed with QGIS) |
 | DGN V8 | not supported (proprietary format): ask for a DWG/DXF/PDF export |
+| Compress to 7Z / RAR, open RAR | 7-Zip / WinRAR (ZIP and TAR need nothing) |
+| DXF → DWG, DWG read through ODA | ODA File Converter (free), or AutoCAD / nanoCAD |
 
 ## Settings (environment variables)
 

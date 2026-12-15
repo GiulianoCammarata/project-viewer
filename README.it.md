@@ -1,4 +1,4 @@
-# Project Viewer
+# Project Viewer & Organizer
 
 **Visualizzatore gratuito e offline di cartelle di progetto**: PDF, IFC (BIM 3D), DWG/DXF, Word, Excel, PowerPoint,
 immagini e testo, tutto in un'unica finestra, senza modificare nessun file.
@@ -32,6 +32,12 @@ immagini e testo, tutto in un'unica finestra, senza modificare nessun file.
   check-list (es. CAM, DNSH) abbinate alle pagine che le soddisfano, domande al progetto con risposta per file e pagina.
 - **Analisi con l'IA a richiesta** (🤖 Analizza, 🤖 Chiedi): riassunto, analisi logico-grammaticale, semantica, esegetica su un argomento, revisione tecnica.
   Gratis copiando e incollando in claude.ai, oppure con la tua chiave Claude API (a consumo, con stima del costo) o con un modello locale (Ollama).
+- **Novità della 2.2 (versione PC)**: computi **XPWE** di PriMus come documento A4 o tabella, con esportazione in Excel; archivi **ZIP/RAR/7Z/TAR**
+  sfogliabili, cartelle compresse in ZIP/7Z; immagini con zoom, rotazione, EXIF, **TIFF e HEIC**; **modelli 3D** (STL, OBJ, glTF, PLY, STEP, IGES) e
+  **nuvole di punti** (LAS, LAZ, XYZ, E57); mappe **GIS** (shapefile, GeoJSON, KML/KMZ, GPX, GeoTIFF).
+- **Organizer** (versione PC): finestre staccabili per il secondo monitor; **unione PDF** con copertine o intestazioni compilate dai nomi dei file ed
+  editor delle copertine; **aggiornamento automatico** dei file riscritti dai calcoli; **automazione** di stampa/plottaggio, conversione in PDF,
+  unione, ZIP ed elenchi documenti (a mano, a orario o quando i file cambiano); **DXF ↔ DWG** con ODA File Converter, AutoCAD, nanoCAD o altro CAD.
 - **Sola lettura**: Project Viewer non scrive mai nella cartella del progetto. Niente viene inviato in rete, salvo quando premi un pulsante di invio all'IA.
 - Interfaccia in **italiano e inglese** (automatica, con selettore in alto) e **manuale d'uso** bilingue (pulsante ? o F1).
 
@@ -76,6 +82,8 @@ i file sono letti sul dispositivo e non vengono mai caricati in rete.
 | DOC, RTF, XLS, PPT, PPTX (come PDF) | Microsoft Office (Windows/Mac) oppure LibreOffice |
 | DGN V7 (MicroStation) | GDAL `ogr2ogr` (es. installato con QGIS) |
 | DGN V8 | non supportato (formato proprietario): chiedere un export DWG/DXF/PDF |
+| Comprimere in 7Z / RAR, aprire RAR | 7-Zip / WinRAR (ZIP e TAR non richiedono nulla) |
+| DXF → DWG, lettura DWG con ODA | ODA File Converter (gratuito), oppure AutoCAD / nanoCAD |
 
 ## Impostazioni (variabili d'ambiente)
 

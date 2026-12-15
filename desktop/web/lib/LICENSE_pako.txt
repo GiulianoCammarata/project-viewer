@@ -1,0 +1,4 @@
+pako 2.2.0 (pako_inflate.min.js) - (MIT AND Zlib)
+Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn. MIT License: https://github.com/nodeca/pako/blob/master/LICENSE
+Parts derived from zlib, (C) 1995-2013 Jean-loup Gailly and Mark Adler, zlib License.
+Source: https://github.com/nodeca/pako

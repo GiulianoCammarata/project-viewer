@@ -1,0 +1,3 @@
+laz-perf 0.0.7 (https://github.com/hobuinc/laz-perf) – LAZ decompression compiled to WebAssembly.
+Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+Copyright Hobu, Inc. and contributors.

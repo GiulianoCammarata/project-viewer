@@ -5,7 +5,7 @@
 'use strict';
 const CFG_CHIAVI = ['pv-config', 'pv-ultime', 'pv-senza-lato', 'pv-disposizione', 'pv-ifc-pannelli', 'pv-ifc-reale', 'pv-ifc-chiusi', 'pv-ifc-qualita'];
 const CFG_TIPI = { PDF: 'PDF', CAD: 'Disegni CAD (DWG, DXF, DGN)', IFC: 'Modelli IFC', DOC: 'Word e testi (DOC, DOCX, RTF, ODT)', XLS: 'Fogli (XLS, XLSX, CSV, ODS)',
-  PPT: 'Presentazioni (PPT, PPTX)', IMG: 'Immagini', TXT: 'Testo e codice (TXT, JSON, XML…)', VID: 'Video e audio', P7M: 'Firmati digitalmente (P7M)', ZIP: 'Archivi (ZIP, RAR, 7Z)', ALTRO: 'Altri file' };
+  CME: 'Computi PriMus (XPWE)', GIS: 'Mappe GIS (shapefile, GeoJSON, KML, GPX)', M3D: 'Modelli 3D e nuvole di punti (STL, OBJ, glTF, STEP, IGES, LAS…)', PPT: 'Presentazioni (PPT, PPTX)', IMG: 'Immagini', TXT: 'Testo e codice (TXT, JSON, XML…)', VID: 'Video e audio', P7M: 'Firmati digitalmente (P7M)', ZIP: 'Archivi (ZIP, RAR, 7Z)', ALTRO: 'Altri file' };
 
 function applicaScala() {          // dimensione dei caratteri di elenco, menu e barre (non tocca i visualizzatori)
   const z = CFG.scala && CFG.scala !== 100 ? String(CFG.scala / 100) : '';
@@ -51,7 +51,7 @@ function apriConfigurazione() {
             try { const prog = window.scegliProgrammaInstallato ? await window.scegliProgrammaInstallato(est, `Programma per i file .${est}`) : (await api('scegli_programma')).prog; if (prog) { programmi[est] = prog; $('cfg-prog-est').value = ''; disegnaProgrammi(); } }
             catch (e) { alert('Scelta non riuscita: ' + e.message); } } }))),
       sez('Riassunto con l\'intelligenza artificiale',
-        el('div', { class: 'nota', text: 'Il riassunto gratuito («Copia e apri claude.ai») non richiede nulla. La chiave Claude API è facoltativa e si paga a consumo.' }),
+        el('div', { class: 'nota', text: 'Il riassunto gratuito («Copia e apri l\'AI scelta»: Claude, ChatGPT, Gemini, Copilot…) non richiede nulla. La chiave Claude API è facoltativa e si paga a consumo.' }),
         riga(iaInfo, el('button', { class: 'b', text: 'Chiave API e modello…', onclick: () => dialogoChiave(aggiornaIA) }))),
       el('div', { class: 'azioni' },
         el('button', { class: 'b primario', text: 'Salva e applica', onclick: salva }),

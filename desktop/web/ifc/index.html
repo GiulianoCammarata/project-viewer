@@ -266,5 +266,6 @@ addEventListener('keydown', (e) => { if (e.key === 'F1') { e.preventDefault(); t
 (() => { const h = document.querySelector('header'), a = document.getElementById('app');
   const f = () => { if (innerWidth > 700) a.style.setProperty('top', h.offsetHeight + 'px', 'important'); else a.style.removeProperty('top'); };
   new ResizeObserver(f).observe(h); addEventListener('resize', f); f(); })();</script>
+<script src="../fumetti.js"></script>
 </body>
 </html>

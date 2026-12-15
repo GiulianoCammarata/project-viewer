@@ -1,6 +1,6 @@
 // PROJECT VIEWER - service worker - versione 2.0.0 (14/12/2026)
 // Mette in cache tutta l'app alla prima apertura: dopo funziona anche senza rete. I file dei progetti NON passano di qui.
-const VERSIONE = 'pv-bac82cfdc0';
+const VERSIONE = 'pv-1ea63a779e';
 const FILE = [
 "aiuto.html",
 "app.css",

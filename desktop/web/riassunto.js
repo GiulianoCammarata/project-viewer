@@ -7,6 +7,16 @@
       c) modello locale gratuito Ollama, se installato (solo versione PC).
    Usa le variabili di app.js (FILES, capitolo, el, $, kB, data, nuovaScheda, attiva_, apriFile, avvisoStampa). */
 'use strict';
+// 2.4 (15/12/2026): «Copia e apri l'AI scelta»: claude.ai, ChatGPT, Gemini, Copilot, Le Chat, Perplexity (scelta ricordata in pv-ai-web)
+const AI_WEB = { claude: ['Claude (claude.ai)', 'https://claude.ai/new'], chatgpt: ['ChatGPT', 'https://chatgpt.com/'], gemini: ['Gemini', 'https://gemini.google.com/app'],
+  copilot: ['Microsoft Copilot', 'https://copilot.microsoft.com/'], mistral: ['Le Chat (Mistral)', 'https://chat.mistral.ai/chat'], perplexity: ['Perplexity', 'https://www.perplexity.ai/'] };
+const aiScelta = () => { const k = localStorage.getItem('pv-ai-web'); return AI_WEB[k] ? k : 'claude'; };
+function apriAI() { apriUrl(AI_WEB[aiScelta()][1]); }
+function selettoreAI() {
+  const s = el('select', { class: 'sel-ai', title: 'Assistente da aprire con «Copia e apri l\'AI scelta» (si usa il tuo account, gratis o in abbonamento)' }, ...Object.entries(AI_WEB).map(([k, [n]]) => el('option', { value: k, text: n })));
+  s.value = aiScelta(); s.onchange = () => { localStorage.setItem('pv-ai-web', s.value); document.querySelectorAll('.sel-ai').forEach((x) => { x.value = s.value; }); };
+  return s;
+}
 const WEBAPP = typeof blobDi === 'function';                  // app web (iPad/Android) o versione PC
 const IA_PREZZI = { 'claude-opus-5-5': [4, 20], 'claude-sonnet-5-5': [2, 10], 'claude-haiku-5-5': [0.1, 0.5] };
 const IA_NOMI = { 'claude-opus-5-5': 'Claude Opus 5.5 (consigliato)', 'claude-sonnet-5-5': 'Claude Sonnet 5.5 (economico)', 'claude-haiku-5-5': 'Claude Haiku 5.5 (molto economico)' };
@@ -69,7 +79,7 @@ function apriRiassunto() {
   const stato = el('div', { class: 'nota' });
   const testo = el('textarea', { class: 'ria-txt', readonly: 'readonly', spellcheck: 'false', 'data-gramm': 'false', 'aria-label': 'Testo per Claude' });
   const esito = el('div', { class: 'ria-esito' });
-  const bCopia = el('button', { class: 'b primario', text: '📋 Copia e apri claude.ai', disabled: 'disabled', title: 'Copia il testo negli appunti e apre claude.ai: lì incolla (Ctrl+V) e invia. Usa il tuo abbonamento Claude, nessun costo in più.', onclick: copiaEApri });
+  const bCopia = el('button', { class: 'b primario', text: '📋 Copia e apri l\'AI scelta', disabled: 'disabled', title: 'Copia il testo negli appunti e apre l\'assistente scelto nel menu accanto (Claude, ChatGPT, Gemini, Copilot…): lì incolla (Ctrl+V) e invia. Usa il tuo account, nessun costo in più.', onclick: copiaEApri });
   const bSalva = el('button', { class: 'b', text: '💾 Salva .txt', disabled: 'disabled', title: 'Salva il testo in un file da caricare in claude.ai o in un altro assistente', onclick: salvaTxt });
   const bApi = el('button', { class: 'b', text: '⚡ Invia con la mia chiave API', disabled: 'disabled', onclick: inviaApi });
   const bOllama = el('button', { class: 'b', text: '🖥 Modello locale (Ollama)', style: 'display:none', onclick: inviaOllama });
@@ -78,7 +88,7 @@ function apriRiassunto() {
   let pacchetto = '', IA = { chiave: false, modello: 'claude-opus-5-5', ollama: null };
   const ia = el('div', { class: 'ria-ia' },
     el('p', { html: '<b>Gratis</b>: Project Viewer prepara un testo con l\'indice della cartella e brevi estratti di relazioni, documenti, fogli e PDF. Lo incolli in <b>claude.ai</b> e usi il tuo abbonamento. In alternativa, se ce l\'hai, puoi usare una <b>chiave Claude API</b> (a consumo, con la stima del costo prima dell\'invio) oppure un modello locale gratuito (Ollama).' }),
-    el('div', { class: 'conf-barra' }, bPrepara, bCopia, bSalva, el('span', { class: 'sep' }), bApi, bOllama, bChiave),
+    el('div', { class: 'conf-barra' }, bPrepara, bCopia, selettoreAI(), bSalva, el('span', { class: 'sep' }), bApi, bOllama, bChiave),
     stato, testo, esito);
   s.vista.innerHTML = '';
   s.vista.append(el('div', { class: 'conf-wrap ria' },
@@ -109,8 +119,8 @@ function apriRiassunto() {
   }
   async function copiaEApri() {
     try { await navigator.clipboard.writeText(pacchetto); } catch (e) { testo.select(); document.execCommand('copy'); }
-    avvisoStampa('Testo copiato. In claude.ai fai clic nella casella del messaggio, incolla (Ctrl+V; su iPad: tieni premuto → Incolla) e invia.', false, 12000);
-    apriUrl('https://claude.ai/new');
+    avvisoStampa(`Testo copiato. In ${AI_WEB[aiScelta()][0]} fai clic nella casella del messaggio, incolla (Ctrl+V; su iPad: tieni premuto → Incolla) e invia.`, false, 12000);
+    apriAI();
   }
   function salvaTxt() {
     const nome = 'Riassunto_' + (capitolo || nomeProgetto()).replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60) + '_per_Claude.txt';
@@ -272,13 +282,13 @@ function dialogoChiave(dopo) {
   const d = el('div', { id: 'dlg-chiave', class: 'dlg-sfondo', onclick: (e) => { if (e.target === d) chiudiD(); } },
     el('div', { class: 'carta dlg' },
       el('h3', { text: 'Chiave Claude API (facoltativa)' }),
-      el('div', { 'data-solo': 'it', html: `<p>Il riassunto <b>gratuito</b> non ha bisogno di nessuna chiave: «Copia e apri claude.ai» usa il tuo abbonamento Claude.</p>
+      el('div', { 'data-solo': 'it', html: `<p>Il riassunto <b>gratuito</b> non ha bisogno di nessuna chiave: «Copia e apri l'AI scelta» usa il tuo account (Claude, ChatGPT, Gemini, Copilot…).</p>
         <p>La chiave API serve solo per far fare il riassunto direttamente al programma. Si paga <b>a consumo</b>, separatamente dall'abbonamento claude.ai: tipicamente pochi centesimi per cartella. Prima di ogni invio vedi la stima del costo.</p>
         <ol><li>Apri la <a href="#" data-url="https://console.anthropic.com/">Console Anthropic</a> e accedi (o crea un account).</li>
         <li>In <i>Billing</i> acquista crediti prepagati (per esempio 5 $); puoi attivare la ricarica automatica.</li>
         <li>In <i>API Keys</i> crea una chiave, copiala e incollala qui sotto.</li></ol>
         <p>La stessa chiave vale anche in altri programmi: tutti consumano gli stessi crediti. ${WEBAPP ? 'La chiave resta solo in questo browser, su questo dispositivo.' : 'La chiave resta solo su questo PC, nella cartella dati di Project Viewer: non è mai nel programma né su GitHub.'} Non condividerla.</p>` }),
-      el('div', { 'data-solo': 'en', html: `<p>The <b>free</b> summary needs no key: «Copy and open claude.ai» uses your Claude subscription.</p>
+      el('div', { 'data-solo': 'en', html: `<p>The <b>free</b> summary needs no key: «Copy and open the chosen AI» uses your own account (Claude, ChatGPT, Gemini, Copilot…).</p>
         <p>An API key is only needed to let the program write the summary itself. It is <b>pay-as-you-go</b>, billed separately from the claude.ai subscription: typically a few cents per folder. You see the estimated cost before each request.</p>
         <ol><li>Open the <a href="#" data-url="https://console.anthropic.com/">Anthropic Console</a> and sign in (or create an account).</li>
         <li>Under <i>Billing</i> buy prepaid credits (for example $5); you can turn on auto-reload.</li>
@@ -342,7 +352,7 @@ function apriIA(o) {
   }
   if (selTipo) selTipo.onchange = cambiaTipo;
   arg.addEventListener('keydown', (e) => { if (e.key === 'Enter') prepara(); });
-  const bCopia = el('button', { class: 'b primario', text: '📋 Copia e apri claude.ai', disabled: 'disabled', title: 'Copia il testo e apre claude.ai: incolla (Ctrl+V) e invia. Gratis con il tuo abbonamento.', onclick: async () => { try { await navigator.clipboard.writeText(testo.value); } catch (e) { testo.select(); document.execCommand('copy'); } avvisoStampa('Testo copiato. In claude.ai incolla (Ctrl+V) e invia.', false, 10000); apriUrl('https://claude.ai/new'); } });
+  const bCopia = el('button', { class: 'b primario', text: '📋 Copia e apri l\'AI scelta', disabled: 'disabled', title: 'Copia il testo e apre l\'assistente scelto nel menu accanto: incolla (Ctrl+V) e invia. Gratis con il tuo account.', onclick: async () => { try { await navigator.clipboard.writeText(testo.value); } catch (e) { testo.select(); document.execCommand('copy'); } avvisoStampa(`Testo copiato. In ${AI_WEB[aiScelta()][0]} incolla (Ctrl+V) e invia.`, false, 10000); apriAI(); } });
   const bSalva = el('button', { class: 'b', text: '💾 Salva .txt', disabled: 'disabled', onclick: () => { const a = el('a', { href: URL.createObjectURL(new Blob([testo.value], { type: 'text/plain;charset=utf-8' })), download: (o.nomeTxt || 'Testo_per_Claude').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 80) + '.txt' }); document.body.append(a); a.click(); a.remove(); } });
   const bApi = el('button', { class: 'b', text: '⚡ Invia con la mia chiave API', disabled: 'disabled', onclick: inviaApi });
   const bOll = el('button', { class: 'b', text: '🖥 Modello locale (Ollama)', style: 'display:none', onclick: () => esegui(() => chiamaOllama(testo.value, IA.ollama[0]), 'modello locale ' + IA.ollama[0]) });
@@ -354,7 +364,7 @@ function apriIA(o) {
     el('section', { class: 'ria-b' }, el('div', { class: 'ria-ia' },
       el('p', { class: 'nota', html: 'Il testo qui sotto è quello che verrà inviato: puoi leggerlo e modificarlo. <b>Gratis</b> con claude.ai (copia e incolla), oppure con la tua <b>chiave API</b> (a consumo, stima del costo prima dell\'invio) o con un modello locale (Ollama). Nulla esce dal PC finché non premi un pulsante di invio.' }),
       selTipo ? el('div', { class: 'ia-riga-tipo' }, el('b', { text: 'Tipo di analisi:' }), selTipo, spiegaTipo) : '', rigaArg,
-      dom || '', el('div', { class: 'conf-barra' }, bPrep, bCopia, bSalva, el('span', { class: 'sep' }), bApi, bOll, bChiave), stato, rigaParti, testo, esito))));
+      dom || '', el('div', { class: 'conf-barra' }, bPrep, bCopia, selettoreAI(), bSalva, el('span', { class: 'sep' }), bApi, bOll, bChiave), stato, rigaParti, testo, esito))));
   if (selTipo) cambiaTipo(); else { agg(); if (!o.domanda) prepara(); }
   async function agg() {
     IA = await statoIA(); const pronto = testo.value.length > 20;

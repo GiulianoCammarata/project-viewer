@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 const par = new URLSearchParams(location.search);
 const rel = par.get('f') || '';
 const nome = rel.split('/').pop();
-const est = (nome.split('.').pop() || '').toLowerCase();
+const est = (par.get('e') || nome.split('.').pop() || '').toLowerCase();   // 1.9.4: e=dxf quando il DWG è già convertito da ODA
 const FONTS = ['../fonts/DejaVuSans.ttf'];
 let viewer = null, sfondoNero = localStorage.getItem('pv-cad-sfondo') === 'nero', misura = null, unitaTxt = '';
 

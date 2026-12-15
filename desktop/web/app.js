@@ -1,3 +1,4 @@
+// 2.2 (15/12/2026): computi XPWE, archivi ZIP/RAR/7Z, immagini, modelli 3D e nuvole di punti, GIS, finestre staccabili, Unione PDF con copertine, aggiornamento automatico, automazione, DXF↔DWG.
 // 2.1 (14/12/2026): ultime versioni per data, apertura multipla e confronto (cartelle e contenuto PDF/Word/Excel), Σ Riassunto, ⚙ Configurazione, manuale (? e F1).
 // PROJECT VIEWER - interfaccia principale - versione 1.6.3 (13/12/2026)
 // 1.6.3: "Scegli la cartella del progetto…" apre un esploratore di cartelle nella finestra (Dropbox, Desktop, dischi).
@@ -38,11 +39,14 @@ const CAT = {
   DOC: { col: '#2b579a', est: 'doc docx docm dot dotx rtf odt' },
   XLS: { col: '#1d6f42', est: 'xls xlsx xlsm xlsb ods csv tsv' },
   PPT: { col: '#c43e1c', est: 'ppt pptx pptm pps ppsx odp' },
-  IMG: { col: '#e37400', est: 'png jpg jpeg gif bmp webp svg tif tiff ico' },
-  TXT: { col: '#5f6368', est: 'txt log md json xml bat cmd ps1 py ini cfg js css htm html xpwe yaml yml sql lsp scr pcp' },
+  IMG: { col: '#e37400', est: 'png jpg jpeg jfif gif bmp webp svg tif tiff ico avif heic heif' },
+  CME: { col: '#b8860b', est: 'xpwe' },
+  GIS: { col: '#2e7d32', est: 'shp geojson kml kmz gpx dbf prj shx cpg sbn sbx qmd qix' },
+  M3D: { col: '#5e35b1', est: 'stl obj gltf glb ply 3mf fbx dae step stp iges igs brep brp las laz xyz pts e57' },
+  TXT: { col: '#5f6368', est: 'txt log md json xml bat cmd ps1 py ini cfg js css htm html yaml yml sql lsp scr pcp idf epw err out eso mtr eio rdd mdd audit end bnd dat inp rpt lst tex bib rst toml conf properties m f90 for bas vbs' },
   VID: { col: '#455a64', est: 'mp4 webm ogg mov mp3 wav m4a' },
   P7M: { col: '#00796b', est: 'p7m' },
-  ZIP: { col: '#795548', est: 'zip rar 7z' },
+  ZIP: { col: '#795548', est: 'zip rar 7z tar tgz gz tbz2 bz2 txz xz' },
 };
 const EST2CAT = {};
 for (const [c, v] of Object.entries(CAT)) for (const e of v.est.split(' ')) EST2CAT[e] = c;
@@ -53,9 +57,11 @@ const catDi = (n) => EST2CAT[estDi(n)] || 'ALTRO';
 let STATO = null;            // risposta /api/stato
 let A = null;                // albero corrente
 let FILES = [];              // {rel, dir, nome, est, cat, size, mtime, chiave, ver, verOrd, ultima}
+Object.defineProperty(window, 'PV_FILES', { get: () => FILES });   // 1.8.5: elenco file per i visualizzatori in iframe (GIS)
 let DIRS = new Map();        // dir -> {sub:[dir], files:[f]}
 const aperte = new Set(['']);
 let capitolo = '';           // 1.4: capitolo (cartella) selezionato, '' = tutto il progetto
+const chiuseAuto = new Set();          // 1.8.5: cartelle richiuse a mano mentre un filtro di tipo le apre tutte
 let filtroCat = 'TUTTI', soloUltime = localStorage.getItem('pv-ultime') === '1';
 // 2.1: impostazioni della finestra ⚙ Configurazione (config.js), salvate solo su questo dispositivo
 const CFG = (() => { try { return JSON.parse(localStorage.getItem('pv-config') || '{}') || {}; } catch (e) { return {}; } })();
@@ -110,7 +116,7 @@ function chiaveData(f, base) {   // nome "ripulito": senza date, ore, (1), - Cop
 // ------------------------------------------------------------------ avvio
 async function avvio() {
   STATO = await api('stato');
-  $('pie-ver').textContent = `Project Viewer ${STATO.versione} · ${STATO.data}`;
+  $('pie-ver').textContent = `Project Viewer & Organizer ${STATO.versione} · ${STATO.data}`;
   const s = STATO.strumenti || {};
   const v = (ok, t) => `${t} ${ok ? '✓' : '✗'}`;
   $('pie-strumenti').textContent = ['DWG/DXF interno ✓', v(s.word, 'Word'), v(s.excel, 'Excel'), v(s.powerpoint, 'PowerPoint'),
@@ -125,6 +131,7 @@ async function avvio() {
   $('pie-strumenti').title = 'Strumenti di conversione trovati sul PC. ✗ = formato visualizzabile solo con il programma esterno.';
   $('solo-ultime').checked = soloUltime;
   const lato = localStorage.getItem('pv-lato'); if (lato) document.documentElement.style.setProperty('--lato', lato);
+  if (window.PV_SOLO) return window.PV_avviaSolo?.();   // 1.8.4: finestra staccata
   if (STATO.radice) await caricaAlbero(); else benvenuto();
 }
 
@@ -213,7 +220,7 @@ async function caricaAlbero(mantieni = false, gia = null) {
     if (!mantieni) $('albero').innerHTML = '<div class="attesa" style="height:auto;padding:30px"><div class="rotella"></div>Lettura della cartella…</div>';
   }
   A = gia || await api('albero'); ultimaLettura = Date.now();
-  document.title = A.nome + ' · Project Viewer';
+  document.title = A.nome + ' · Project Viewer & Organizer';
   $('nome-prog').textContent = A.nome; $('perc-prog').textContent = A.radice; $('perc-prog').title = A.radice;
   FILES = A.files.map(([dir, nome, size, mtime]) => {
     const est = estDi(nome);
@@ -245,14 +252,21 @@ function visibile(f) {
   if (soloUltime && !f.ultima) return false;
   return true;
 }
+// 1.8.8: etichette dei filtri scritte per esteso (richiesta utente: niente sigle)
+const NOMI_CHIP = { PDF: 'PDF', CAD: 'Disegni CAD', IFC: 'Modelli IFC', DOC: 'Word', XLS: 'Excel e fogli', PPT: 'Presentazioni', IMG: 'Immagini', CME: 'Computi',
+  GIS: 'Mappe GIS', M3D: 'Modelli 3D', TXT: 'Testi', VID: 'Video e audio', P7M: 'Firmati P7M', ZIP: 'Archivi' };
 function chips() {
   const n = { TUTTI: 0 };
   for (const f of FILES) { if (soloUltime && !f.ultima) continue; if (capitolo && !inCap(f.dir)) continue; n.TUTTI++; n[f.cat] = (n[f.cat] || 0) + 1; }
   const box = $('chips'); box.innerHTML = '';
   for (const c of ['TUTTI', ...Object.keys(CAT), 'ALTRO']) {
     if (c !== 'TUTTI' && !n[c]) continue;
-    const b = el('button', { class: 'chip', 'aria-pressed': String(filtroCat === c), onclick: () => { filtroCat = c; chips(); disegnaAlbero(); } },
-      c === 'TUTTI' ? 'Tutti' : c === 'ALTRO' ? 'Altro' : c, el('b', { text: (n[c] || 0).toLocaleString('it-IT') }));
+    const estC = [...FILES.reduce((m, f) => { if (f.cat === c && (!capitolo || inCap(f.dir)) && (!soloUltime || f.ultima)) m.set(f.est || '(senza estensione)', (m.get(f.est || '(senza estensione)') || 0) + 1); return m; }, new Map())].sort((a, b) => b[1] - a[1]);
+    const desc = c === 'TUTTI' ? 'Tutti i file' : (c === 'ALTRO' ? 'Altri file: formati senza visualizzatore, si aprono con «Apri con programma…»' : (typeof CFG_TIPI !== 'undefined' && CFG_TIPI[c]) || c);
+    const b = el('button', { class: 'chip', title: desc + (c === 'TUTTI' ? '' : '\n' + estC.slice(0, 15).map(([e, k]) => `.${e}: ${k}`).join(' · ')), 'aria-pressed': String(filtroCat === c), onclick: () => { filtroCat = c; chiuseAuto.clear(); chips(); disegnaAlbero(); } },
+      c === 'TUTTI' ? 'Tutti' : c === 'ALTRO' ? 'Altro' : (NOMI_CHIP[c] || c),
+      c === 'TUTTI' ? '' : el('span', { class: 'chip-est', text: estC.slice(0, c === 'ALTRO' ? 5 : 3).map(([e]) => e.startsWith('(') ? 'senza est.' : '.' + e).join(' ') + (estC.length > (c === 'ALTRO' ? 5 : 3) ? ' …' : '') }),
+      el('b', { text: (n[c] || 0).toLocaleString('it-IT') }));
     if (CAT[c] && filtroCat === c) b.style.background = b.style.borderColor = CAT[c].col;
     box.append(b);
   }
@@ -342,9 +356,15 @@ function disegnaAlbero() {
   const auto = filtroCat !== 'TUTTI' && tot <= 300;          // con un filtro di tipo e pochi file: tutto aperto
   const frag = document.createDocumentFragment();
   if (filtro) {                                              // 1.1.1: avviso ben visibile quando un filtro nasconde file e cartelle
-    const cosa = [filtroCat !== 'TUTTI' ? 'solo file ' + filtroCat : '', soloUltime ? 'solo ultime versioni' : ''].filter(Boolean).join(', ');
+    const estF = filtroCat === 'TUTTI' ? [] : [...FILES.reduce((m, f) => { if (visibile(f)) m.set(f.est || '(senza est.)', (m.get(f.est || '(senza est.)') || 0) + 1); return m; }, new Map())].sort((a, b) => b[1] - a[1]);
+    const cosa = [filtroCat !== 'TUTTI' ? 'solo file ' + (filtroCat === 'ALTRO' ? 'di altri formati' : (NOMI_CHIP[filtroCat] || filtroCat)) + (estF.length ? ' (' + estF.slice(0, 8).map(([e, k]) => `${e.startsWith('(') ? e : '.' + e} ${k}`).join(', ') + (estF.length > 8 ? '…' : '') + ')' : '') : '', soloUltime ? 'solo ultime versioni' : ''].filter(Boolean).join(', ');
     frag.append(el('div', { class: 'avviso-filtro' }, el('span', { text: `Filtro attivo: ${cosa}. Le cartelle senza questi file sono nascoste.` }),
       el('button', { class: 'b', text: 'Mostra tutto', onclick: () => { filtroCat = 'TUTTI'; soloUltime = false; $('solo-ultime').checked = false; localStorage.setItem('pv-ultime', '0'); chips(); disegnaAlbero(); } })));
+  }
+  if (filtroCat !== 'TUTTI' && tot && tot <= 12) {          // 1.8.8: pochi file filtrati: elencati subito qui, con la cartella
+    frag.append(el('div', { class: 'vuoto', style: 'padding:4px 12px;font-weight:600', text: `${tot} file ${filtroCat === 'ALTRO' ? 'di altri formati' : NOMI_CHIP[filtroCat] || filtroCat}:` }));
+    for (const f of FILES.filter(visibile)) frag.append(rigaFile(f, 0, true));
+    frag.append(el('div', { class: 'vuoto', style: 'padding:6px 12px 2px', text: 'Nelle cartelle:' }));
   }
   if (capitolo) {                                            // 1.4: capitolo selezionato
     const su = capitolo.includes('/') ? capitolo.slice(0, capitolo.lastIndexOf('/')) : '';
@@ -357,13 +377,13 @@ function disegnaAlbero() {
     const v = DIRS.get(d);
     for (const s of v.sub) {
       const n = conteggi.get(s); if (filtro && !n) continue;
-      const aperta = auto || aperte.has(s);
+      const aperta = auto ? !chiuseAuto.has(s) : aperte.has(s);
       const nome = s.slice(s.lastIndexOf('/') + 1);
       const r = el('div', { class: 'nodo cartella' + (aperta ? ' aperta' : ''), role: 'treeitem', 'aria-expanded': String(aperta), style: `--l:${liv}`, title: s },
         el('span', { class: 'fr', text: '▶' }), el('span', { class: 'cart' }), el('span', { class: 'nm', text: nome }), el('span', { class: 'ct', text: n.toLocaleString('it-IT') }),
         el('button', { class: 'solo-cap', title: 'Mostra solo questo capitolo', 'aria-label': 'Mostra solo ' + nome, text: '◎', onclick: (e) => { e.stopPropagation(); impostaCapitolo(s); } }),
         el('button', { class: 'solo-cap conf-cap' + (confrontoA === s ? ' scelta' : ''), title: confrontoA === s ? 'Cartella A del confronto (clic per annullare)' : confrontoA ? 'Confronta con la cartella A' : 'Confronta questa cartella con un\'altra', 'aria-label': 'Confronta ' + nome, text: '⇄', onclick: (e) => { e.stopPropagation(); confrontaCartella(s); } }));
-      r.onclick = () => { if (aperte.has(s)) aperte.delete(s); else aperte.add(s); salvaAperte(); disegnaAlbero(); };
+      r.onclick = () => { if (auto) { if (chiuseAuto.has(s)) chiuseAuto.delete(s); else chiuseAuto.add(s); } else { if (aperte.has(s)) aperte.delete(s); else aperte.add(s); salvaAperte(); } disegnaAlbero(); };
       frag.append(r);
       if (aperta) giu(s, liv + 1);
     }
@@ -390,7 +410,7 @@ function attiva_(s) {
   attiva = s; selezionato = s.f.rel; marcaSel();
   const f = s.f;
   $('barra-file').style.display = 'flex';
-  for (const id of ['b-stampa-win', 'b-esplora', 'b-apri']) { const b = $(id); if (b) b.classList.toggle('nascosto-virt', !!f.virtuale); }
+  for (const id of ['b-stampa-win', 'b-esplora', 'b-apri']) { const b = $(id); if (b) b.classList.toggle('nascosto-virt', !!f.virtuale && !(id === 'b-stampa-win' && s.cache)); }
   if (f.virtuale) { $('dett').innerHTML = `<b>${esc(f.nome)}</b>`; $('dett').title = f.rel; const az = $('azioni-vista'); az.innerHTML = ''; for (const b of s.azioni) az.append(b); return; }
   $('dett').innerHTML = `<b>${esc(f.nome)}</b> &nbsp; ${esc(f.dir || '(radice)')} · ${kB(f.size)} · ${data(f.mtime)}` +
     (f.chiave && !f.ultima ? ` · <span style="color:#8a6d00">superata da ${esc(f.supDa.nome)}</span>` : f.superati ? ` · <span style="color:#1f5c3f">ultima versione</span>` : '');
@@ -405,7 +425,9 @@ function nuovaScheda(f) {
   s.vista = el('div', { class: 'vista' });
   // 2.1: ogni vista sta in un riquadro con barra del titolo (visibile solo nei modi Affiancati e Finestre libere)
   s.box = el('div', { class: 'vbox', onpointerdown: () => { if (attiva !== s) attiva_(s); } },
-    el('div', { class: 'vtit', title: f.rel, onpointerdown: (e) => trascina(e, s) }, iconaFile(f), el('span', { class: 'nm', text: f.nome }, f.dir ? el('small', { text: '  ' + f.dir }) : null),
+    el('div', { class: 'vtit', title: f.rel, onpointerdown: (e) => trascina(e, s), ondblclick: () => ingrandisci(s) }, iconaFile(f), el('span', { class: 'nm', text: f.nome }, f.dir ? el('small', { text: '  ' + f.dir }) : null),
+      el('button', { class: 'x', title: 'Ingrandisci questo riquadro / torna alla disposizione (doppio clic sulla barra)', text: '⤢', onpointerdown: (e) => e.stopPropagation(), onclick: (e) => { e.stopPropagation(); ingrandisci(s); } }),
+      el('button', { class: 'x', title: 'Stacca in una finestra separata (anche sul secondo monitor)', text: '⧉', onpointerdown: (e) => e.stopPropagation(), onclick: (e) => { e.stopPropagation(); window.PV_stacca?.(s); } }),
       el('button', { class: 'x', title: 'Chiudi', text: '×', onpointerdown: (e) => e.stopPropagation(), onclick: (e) => { e.stopPropagation(); chiudi(s); } })),
     s.vista);
   $('schede').append(s.el); $('viste').append(s.box); schede.push(s); disponi();
@@ -414,9 +436,17 @@ function nuovaScheda(f) {
 // ------------------------------------------------------------------ 2.1 confronto: più file insieme
 // Modi: 'una' = un file alla volta (schede), 'aff' = tutti i file aperti affiancati, 'lib' = finestre libere.
 let modoViste = localStorage.getItem('pv-disposizione') || 'una', zTop = 10, nLib = 0;
+let modoPrima = null;                 // 1.8.4: disposizione da ripristinare dopo «ingrandisci»
+function ingrandisci(s) {
+  if (modoPrima) { const m = modoPrima; modoPrima = null; modoViste = m; }
+  else if (modoViste !== 'una') { modoPrima = modoViste; modoViste = 'una'; }
+  attiva_(s); disponi();
+}
 function disponi() {
   const v = $('viste'), n = schede.length, m = n ? modoViste : 'una';
-  v.classList.toggle('aff', m === 'aff'); v.classList.toggle('lib', m === 'lib');
+  v.classList.toggle('aff', m === 'aff'); v.classList.toggle('lib', m === 'lib'); v.classList.toggle('pri', m === 'pri');
+  v.classList.toggle('ingr', !!modoPrima);
+  v.style.setProperty('--n', Math.max(1, n - 1));
   v.style.setProperty('--col', n <= 3 ? Math.max(1, n) : n === 4 ? 2 : n <= 9 ? 3 : 4);
   for (const s of schede) {
     if (m === 'lib') {
@@ -425,7 +455,7 @@ function disponi() {
       Object.assign(s.box.style, { left: s.pos.x + 'px', top: s.pos.y + 'px', width: s.pos.w + 'px', height: s.pos.h + 'px' });
     } else s.box.style.cssText = '';
   }
-  document.querySelectorAll('#disp button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === modoViste)));
+  document.querySelectorAll('#disp button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === (modoPrima || modoViste))));
 }
 function posIniziale() {
   const r = $('viste').getBoundingClientRect(), k = nLib++ % 8;
@@ -442,7 +472,7 @@ function trascina(e, s) {             // sposta una finestra libera trascinando 
   t.onpointerup = () => { t.onpointermove = t.onpointerup = null; };
 }
 function impostaDisposizione(m) {
-  modoViste = m; localStorage.setItem('pv-disposizione', m); disponi();
+  modoPrima = null; modoViste = m; localStorage.setItem('pv-disposizione', m); disponi();
   if (m !== 'una' && schede.length < 2) avvisoStampa('Confronto: apri altri file dall\'elenco (o con ⇄ confronta due cartelle). Ogni file aperto si aggiunge accanto agli altri.', false, 6000);
 }
 document.querySelectorAll('#disp button').forEach((b) => { b.onclick = () => impostaDisposizione(b.dataset.m); });
@@ -535,6 +565,7 @@ function apriFile(f) {
   if (pdf) s.azioni.push(bottone('PDF gemello', () => apriFile(pdf), 'Apre il PDF con lo stesso nome nella stessa cartella'));
   if (typeof LEGGIBILE_IA === 'function' && LEGGIBILE_IA(f)) s.azioni.push(bottone('🤖 Analizza', () => riassumiFile(f), 'Analisi del documento con l\'IA: riassunto, logico-grammaticale, semantica, esegetica su un argomento, revisione tecnica (gratis con claude.ai, oppure chiave API o modello locale)'));
   if (typeof revisionaFile === 'function' && typeof ESA_LEGGIBILE === 'function' && ESA_LEGGIBILE(f) && f.est !== 'csv') s.azioni.push(bottone('🔎 Revisiona', () => revisionaFile(f), 'Revisione del documento con l\'IA: refusi, numeri incoerenti, norme superate, contenuti mancanti (con le pagine)'));
+  if (f.est === 'dxf') s.azioni.push(bottone('⇄ Salva come DWG…', () => window.PV_DWG?.finestra([f]), 'Crea il DWG da questo DXF con un CAD del PC (ODA File Converter, AutoCAD, nanoCAD o altro), nella versione scelta. Il DXF non cambia: il DWG va in Download.'));
   if (typeof famigliaDiff === 'function' && famigliaDiff(f)) s.azioni.push(bottone('≠ Confronta…', () => sceltaDiff(f), 'Confronta il contenuto con un\'altra versione e segnala le differenze'));
   attiva_(s);
   VISTE[viewerPer(f.est)](s, f, urlFile(f.rel)).catch((e) => errore(s, e));
@@ -549,10 +580,16 @@ function viewerPer(est) {
   if (['docx', 'docm', 'dotx'].includes(est)) return 'docx';
   if (['doc', 'dot', 'rtf', 'odt', 'ppt', 'pptx', 'pptm', 'pps', 'ppsx', 'odp'].includes(est)) return 'office';
   if (['xls', 'xlsx', 'xlsm', 'xlsb', 'ods', 'csv', 'tsv'].includes(est)) return 'foglio';
-  if (['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'svg', 'ico'].includes(est)) return 'img';
+  if ((window.EST_IMMAGINI || ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'svg', 'ico']).includes(est)) return 'img';
   if (['htm', 'html'].includes(est)) return 'html';
   if (['mp4', 'webm', 'ogg', 'mov', 'mp3', 'wav', 'm4a'].includes(est)) return 'media';
   if (est === 'p7m') return 'p7m';
+  if (est === 'xpwe' && VISTE.xpwe) return 'xpwe';
+  if (CAT.M3D.est.split(' ').includes(est)) return 'modello';
+  if (est === 'dbf') return 'foglio';                       // tabella attributi dello shapefile
+  if (['prj', 'cpg', 'qmd'].includes(est)) return 'testo';
+  if (['shp', 'geojson', 'kml', 'kmz', 'gpx'].includes(est)) return 'mappa';
+  if (VISTE.archivio && (window.EST_ARCHIVI || []).includes(est)) return 'archivio';
   if (CAT.TXT.est.split(' ').includes(est)) return 'testo';
   return 'altro';
 }
@@ -723,7 +760,20 @@ const VISTE = {
     s.immagine = () => fr.contentWindow.immagineStampa?.(3);
   },
   async cad(s, f, src) {
-    const fr = el('iframe', { src: (f.est === 'dxf' && is3D(f) ? 'cad/3d.html' : 'cad/index.html') + '?f=' + encodeURIComponent(f.rel) + (src.startsWith('/cache/') ? '&u=' + encodeURIComponent(src) : ''), title: f.nome });
+    // 1.9.4: DWG letto con ODA File Converter (se installato; più fedele), altrimenti LibreDWG nel browser
+    let e = '';
+    if (f.est === 'dwg' && STATO.strumenti?.oda && !src.startsWith('/cache/')) {
+      const conOda = localStorage.getItem('pv-dwg-lettura') !== 'libredwg';
+      if (conOda) {
+        attesa(s, 'Conversione DWG → DXF con ODA File Converter…');
+        try { const r = await api('converti', { p: f.rel, a: 'dxf' }); if (r.url) { src = r.url; e = 'dxf'; } } catch (err) { /* si usa LibreDWG */ }
+      }
+      const usa = e ? 'ODA File Converter' : conOda ? 'LibreDWG (ODA non riuscito)' : 'LibreDWG';
+      s.azioni.push(bottone(e ? '⇄ Leggi con LibreDWG' : '⇄ Leggi con ODA', () => { localStorage.setItem('pv-dwg-lettura', e ? 'libredwg' : 'oda'); s.azioni = s.azioni.filter((b) => !/^⇄ Leggi con/.test(b.textContent)); VISTE.cad(s, f, urlFile(f.rel)); },
+        `DWG letto ora con ${usa}. Clic per usare l'altro lettore (la scelta resta memorizzata).`));
+      if (attiva === s) attiva_(s);
+    }
+    const fr = el('iframe', { src: (f.est === 'dxf' && is3D(f) ? 'cad/3d.html' : 'cad/index.html') + '?f=' + encodeURIComponent(f.rel) + (src.startsWith('/cache/') ? '&u=' + encodeURIComponent(src) : '') + (e ? '&e=' + e : ''), title: f.nome });
     s.vista.innerHTML = ''; s.vista.style.overflow = 'hidden'; s.vista.append(fr);
     s.stampa = () => fr.contentWindow.stampa?.();
     s.immagine = () => fr.contentWindow.immagineStampa?.(3);
@@ -827,6 +877,17 @@ const VISTE = {
     const v = /^(mp3|wav|m4a)$/.test(f.est) ? el('audio', { src, controls: '' }) : el('video', { src, controls: '', style: 'max-width:100%;max-height:100%' });
     s.vista.innerHTML = ''; s.vista.append(el('div', { class: 'attesa' }, v));
   },
+  async mappa(s, f, src) {   // 1.8.5 GIS: shapefile, GeoJSON, KML/KMZ, GPX, GeoTIFF
+    const fr = el('iframe', { src: 'gis/index.html?f=' + encodeURIComponent(f.rel) + '&n=' + encodeURIComponent(f.nome) + '&e=' + encodeURIComponent(f.est) + (src.startsWith('/cache/') ? '&u=' + encodeURIComponent(src) : ''), title: f.nome });
+    s.vista.innerHTML = ''; s.vista.style.overflow = 'hidden'; s.vista.append(fr);
+    s.stampa = () => fr.contentWindow.stampa?.(); s.immagine = () => fr.contentWindow.immagineStampa?.(3);
+  },
+  async modello(s, f, src) {   // 1.8.4: modelli 3D (STL, OBJ, glTF, STEP, IGES…) e nuvole di punti (LAS, LAZ, XYZ)
+    const fr = el('iframe', { src: 'modelli/index.html?f=' + encodeURIComponent(f.rel) + '&n=' + encodeURIComponent(f.nome) + '&e=' + encodeURIComponent(f.est) + (src.startsWith('/cache/') ? '&u=' + encodeURIComponent(src) : ''), title: f.nome });
+    s.vista.innerHTML = ''; s.vista.style.overflow = 'hidden'; s.vista.append(fr);
+    s.stampa = () => fr.contentWindow.stampa?.();
+    s.immagine = () => fr.contentWindow.immagineStampa?.(3);
+  },
   async testo(s, f, src) {
     attesa(s, 'Lettura…');
     const MAX = 4 << 20;
@@ -835,7 +896,15 @@ const VISTE = {
     const pre = el('pre', { class: 'testo' });
     const righe = t.replace(/\r*\n|\r/g, '\n').split('\n');
     const frag = document.createDocumentFragment();
-    for (const r of righe) frag.append(el('span', { text: r || ' ' }));
+    // 1.9.3: evidenziazione per i file di EnergyPlus: .idf (oggetti in grassetto, commenti «!» in grigio), .err/.out (Warning giallo, Severe/Fatal rosso)
+    const idf = f.est === 'idf', err = ['err', 'out', 'audit', 'end'].includes(f.est);
+    for (const r of righe) {
+      if (idf && r.includes('!')) { const i = r.indexOf('!'), sp = el('span', {}); const a = r.slice(0, i); sp.append(/^\S[^,;]*,\s*$/.test(a) ? el('b', { text: a }) : a, el('i', { class: 'idf-com', text: r.slice(i) })); frag.append(sp); continue; }
+      if (idf && /^\S[^,;!]*,\s*$/.test(r)) { frag.append(el('span', {}, el('b', { class: 'idf-obj', text: r }))); continue; }
+      if (err && /\*\*\s*(Severe|Fatal)/i.test(r)) { frag.append(el('span', { class: 'err-sev', text: r })); continue; }
+      if (err && /\*\*\s*Warning/i.test(r)) { frag.append(el('span', { class: 'err-war', text: r })); continue; }
+      frag.append(el('span', { text: r || ' ' }));
+    }
     pre.append(frag);
     s.vista.innerHTML = '';
     if (f.size > MAX) s.vista.append(el('div', { class: 'avviso', text: `File grande (${kB(f.size)}): mostrati i primi 4 MB.` }));
@@ -853,7 +922,14 @@ const VISTE = {
     if (attiva === s) attiva_(s);
     return VISTE[viewerPer(interno.est)](s, interno, r.url);
   },
-  async altro(s, f) {
+  async altro(s, f, src) {
+    // 1.9.3: formato sconosciuto ma di testo (es. .idf, .err, .out dei programmi di calcolo): si mostra come testo
+    try {
+      const r = await fetch(src || urlFile(f.rel), { headers: { Range: 'bytes=0-8191' } });
+      const b = new Uint8Array(await r.arrayBuffer());
+      let strani = 0; for (const x of b) { if (x === 0) { strani = b.length; break; } if (x < 9 || (x > 13 && x < 32)) strani++; }
+      if (b.length && strani / b.length < 0.02) return VISTE.testo(s, f, src || urlFile(f.rel));
+    } catch (e) { /* si mostra la scheda */ }
     const sp = { zip: 'Archivio compresso: aprirlo con il programma del PC (es. WinRAR).', rar: 'Archivio compresso: aprirlo con WinRAR.', xpwe: '' }[f.est] || '';
     carta(s, 'Formato senza anteprima', `<b>${esc(f.nome)}</b><br>Tipo .${esc(f.est || '?')} · ${kB(f.size)} · ${data(f.mtime)}<br>${sp || 'Questo formato non ha un visualizzatore interno.'}` +
       (f.est === 'tif' || f.est === 'tiff' ? '<div class="avviso">Le immagini TIFF non sono supportate dai browser: usare “Apri con il programma predefinito”.</div>' : ''));

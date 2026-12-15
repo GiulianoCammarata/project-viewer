@@ -21,9 +21,9 @@ a{color:#1f6fb2}
 <button data-sel="it">Italiano</button><button data-sel="en">English</button><button onclick="print()" title="Stampa / Print">🖨</button></div>
 <main>
 <section data-l="it">
-<h1 id="it-project-viewer-manuale-d-uso">Project Viewer: manuale d'uso</h1>
-<nav><ol><li><a href="#it-1-avvio-e-scelta-del-progetto">Avvio e scelta del progetto</a></li><li><a href="#it-2-elenco-dei-file">Elenco dei file</a></li><li><a href="#it-3-visualizzare-i-file">Visualizzare i file</a></li><li><a href="#it-4-modelli-ifc">Modelli IFC</a></li><li><a href="#it-5-confronto-di-file-e-cartelle">Confronto di file e cartelle</a></li><li><a href="#it-6-riassunto-del-progetto">Riassunto del progetto</a></li><li><a href="#it-7-configurazione">⚙ Configurazione</a></li><li><a href="#it-8-tasti-rapidi">Tasti rapidi</a></li><li><a href="#it-9-riservatezza-e-sicurezza">Riservatezza e sicurezza</a></li><li><a href="#it-10-aggiornare-questo-manuale">Aggiornare questo manuale</a></li></ol></nav>
-<p>Versione del manuale: <b>2.1.0</b>, 14/12/2026. Si apre con il tasto <b>?</b> in alto a destra o con <b>F1</b>.</p>
+<h1 id="it-project-viewer-organizer-manuale-d-uso">Project Viewer &amp; Organizer: manuale d'uso</h1>
+<nav><ol><li><a href="#it-1-avvio-e-scelta-del-progetto">Avvio e scelta del progetto</a></li><li><a href="#it-2-elenco-dei-file">Elenco dei file</a></li><li><a href="#it-3-visualizzare-i-file">Visualizzare i file</a></li><li><a href="#it-4-modelli-ifc">Modelli IFC</a></li><li><a href="#it-5-confronto-di-file-e-cartelle">Confronto di file e cartelle</a></li><li><a href="#it-6-riassunto-del-progetto">Riassunto del progetto</a></li><li><a href="#it-7-organizer-finestre-unione-pdf-automazione">Organizer: finestre, unione PDF, automazione</a></li><li><a href="#it-8-configurazione">⚙ Configurazione</a></li><li><a href="#it-9-tasti-rapidi">Tasti rapidi</a></li><li><a href="#it-10-riservatezza-e-sicurezza">Riservatezza e sicurezza</a></li><li><a href="#it-11-aggiornare-questo-manuale">Aggiornare questo manuale</a></li></ol></nav>
+<p>Versione del manuale: <b>2.2.0</b>, 15/12/2026. Si apre con il tasto <b>?</b> in alto a destra o con <b>F1</b>.</p>
 <p>Project Viewer mostra il contenuto di una cartella di progetto (disegni, modelli IFC, relazioni, fogli di calcolo, immagini) <b>senza modificare nulla</b>. Funziona senza internet. È disponibile in due versioni:</p>
 <ul><li>
 <b>PC (Windows e Mac)</b>: legge direttamente una cartella del computer.
@@ -46,7 +46,9 @@ Per cambiare progetto usa <b>📂 Apri un altro progetto…</b>.
 </li><li>
 <b>Capitolo</b>: mostra solo una cartella (e le sue sottocartelle). In alternativa premi <b>◎</b> accanto a una cartella. <b>↑ Su</b> e <b>Tutto il progetto</b> tornano indietro.
 </li><li>
-<b>Filtri per tipo</b>: PDF, CAD, IFC, DOC, XLS, IMG, TXT…
+<b>Filtri per tipo</b>: scritti per esteso (Disegni CAD, Modelli IFC, Word, Excel e fogli, Immagini, Computi, Mappe GIS, Modelli 3D, Testi, Archivi, Altro) con sotto le estensioni presenti; passando il mouse si vede l'elenco completo. Se i file filtrati sono 12 o meno, compaiono subito in cima all'elenco.
+</li><li>
+<b>Fumetti</b>: fermando il mouse su un pulsante compare una spiegazione.
 </li><li>
 <b>Solo ultime versioni</b>: nasconde le revisioni superate.
 <ul><li>
@@ -61,7 +63,7 @@ Se il nome non ha la revisione, si confrontano i file con lo stesso nome a meno 
 </li></ul>
 <h2 id="it-3-visualizzare-i-file">3. Visualizzare i file</h2>
 <p>Fai clic su un file: si apre in una scheda. Formati principali:</p>
-<table><thead><tr><th>Tipo</th><th>Come si vede</th></tr></thead><tbody><tr><td>PDF</td><td>visualizzatore del browser (zoom, ricerca, stampa)</td></tr><tr><td>DWG, DXF</td><td>disegno vettoriale con layer, zoom e misura</td></tr><tr><td>DXF 3D</td><td>badge arancione <b>DXF 3D</b> (nome con «3D»): si apre in assonometria con orbita 3D (sinistro ruota, destro/centrale/Maiusc sposta), viste <i>Vista del file</i> (quella salvata nel DXF), <i>Pianta</i>, <i>Iso SO/SE/NE/NO</i>, <i>Fronte</i>, <i>Lato</i>, assonometria o prospettiva, layer, testi. Ogni DXF ha anche il pulsante <b>🧊 Vista 3D</b>, che dice «Disegno 3D» quando trova quote Z; <i>Vista 2D</i> torna alla pianta. <b>⤢ Zoom tutto</b> (o doppio clic) e <b>⬚ Zoom finestra</b> inquadrano solo i layer accesi: spegnendo un layer molto esteso (es. una linea MT esterna) l'edificio torna a pieno schermo. <b>⇩ Crea IFC</b> scrive un IFC4 nuovo, <code>&lt;nome&gt;_da_DXF.ifc</code>, nella cartella Download; il DXF non viene toccato. Contiene un elemento per ogni entità o blocco, raggruppati per layer. La classe è dedotta dal nome del layer («canali» = canale, «tubi» = tubo, «passerelle» = passerella, altrimenti elemento generico) e la sigla di disciplina dal layer (XX_HVAC → HVAC). Le facce diventano superfici triangolate; le linee 3D diventano tubi grafici da 3 cm di diametro, che non è il diametro reale, più il loro asse. Il Pset <i>PV_DXF</i> riporta layer, entità e blocco. Si esporta solo la geometria, non i dati BIM: materiali, diametri, sistemi e piani vanno completati nel programma di modellazione.</td></tr><tr><td>IFC</td><td>modello 3D (vedi capitolo 4)</td></tr><tr><td>DOCX</td><td>anteprima impaginata; DOC, RTF, PPT con Office installato (convertiti in PDF su una copia temporanea)</td></tr><tr><td>XLSX, XLS, CSV</td><td>fogli con le formule ricalcolate</td></tr><tr><td>Immagini, testo, video</td><td>visualizzatori del browser</td></tr><tr><td>P7M</td><td>estrae e mostra il documento firmato</td></tr></tbody></table>
+<table><thead><tr><th>Tipo</th><th>Come si vede</th></tr></thead><tbody><tr><td>PDF</td><td>visualizzatore del browser (zoom, ricerca, stampa)</td></tr><tr><td>DWG, DXF</td><td>disegno vettoriale con layer, zoom e misura</td></tr><tr><td>DXF 3D</td><td>badge arancione <b>DXF 3D</b> (nome con «3D»): si apre in assonometria con orbita 3D (sinistro ruota, destro/centrale/Maiusc sposta), viste <i>Vista del file</i> (quella salvata nel DXF), <i>Pianta</i>, <i>Iso SO/SE/NE/NO</i>, <i>Fronte</i>, <i>Lato</i>, assonometria o prospettiva, layer, testi. Ogni DXF ha anche il pulsante <b>🧊 Vista 3D</b>, che dice «Disegno 3D» quando trova quote Z; <i>Vista 2D</i> torna alla pianta. <b>⤢ Zoom tutto</b> (o doppio clic) e <b>⬚ Zoom finestra</b> inquadrano solo i layer accesi: spegnendo un layer molto esteso (es. una linea MT esterna) l'edificio torna a pieno schermo. <b>⇩ Crea IFC</b> scrive un IFC4 nuovo, <code>&lt;nome&gt;_da_DXF.ifc</code>, nella cartella Download; il DXF non viene toccato. Contiene un elemento per ogni entità o blocco, raggruppati per layer. La classe è dedotta dal nome del layer («canali» = canale, «tubi» = tubo, «passerelle» = passerella, altrimenti elemento generico) e la sigla di disciplina dal layer (XX_HVAC → HVAC). Le facce diventano superfici triangolate; le linee 3D diventano tubi grafici da 3 cm di diametro, che non è il diametro reale, più il loro asse. Il Pset <i>PV_DXF</i> riporta layer, entità e blocco. Si esporta solo la geometria, non i dati BIM: materiali, diametri, sistemi e piani vanno completati nel programma di modellazione.</td></tr><tr><td>IFC</td><td>modello 3D (vedi capitolo 4)</td></tr><tr><td>DOCX</td><td>anteprima impaginata; DOC, RTF, PPT con Office installato (convertiti in PDF su una copia temporanea)</td></tr><tr><td>XLSX, XLS, CSV</td><td>fogli con le formule ricalcolate</td></tr><tr><td>Immagini, testo, video</td><td>visualizzatori del browser</td></tr><tr><td>P7M</td><td>estrae e mostra il documento firmato</td></tr><tr><td>Computi XPWE (PriMus)</td><td>vista <b>📄 Documento</b> come la stampa A4 (riporti, riepilogo, prezzi in lettere) o <b>▦ Tabella</b>; schede Riepilogo, Computo, Elenco prezzi, Analisi, Dati generali; ricerca; <b>⇩ Excel</b></td></tr><tr><td>Archivi ZIP, RAR, 7Z, TAR</td><td>contenuto sfogliabile senza estrarre; si apre ogni file dell'archivio. <b>🗜</b> sotto l'elenco comprime una o più cartelle in ZIP o 7Z (RAR se c'è WinRAR) nella cartella Download</td></tr><tr><td>Immagini (anche TIFF, HEIC)</td><td>zoom con la rotella, rotazione, dati EXIF e posizione GPS, ← → per le altre immagini della cartella; un TIFF georeferenziato si apre anche come mappa</td></tr><tr><td>Modelli 3D e nuvole di punti</td><td>STL, OBJ, glTF/GLB, PLY, 3MF, STEP, IGES; LAS, LAZ, XYZ, E57: orbita, viste, sezione, misure</td></tr><tr><td>Mappe GIS</td><td>shapefile (con DBF e PRJ), GeoJSON, KML/KMZ, GPX, GeoTIFF; <b>＋ Aggiungi strato</b> con gli altri file GIS della cartella</td></tr><tr><td>Testi e risultati di calcolo</td><td>anche .idf, .err, .out, .dat, .inp…: oggetti EnergyPlus in grassetto, Warning in giallo, Severe/Fatal in rosso</td></tr></tbody></table>
 <p>Sopra la vista: <b>Anteprima di stampa</b>, <b>Stampa con Windows…</b> (stampante o plotter, formato, copie), <b>Mostra in cartella</b>, <b>Apri con programma…</b>.</p>
 <h3 id="it-sola-lettura-e-apri-con-programma">🔒 Sola lettura e «Apri con programma…»</h3>
 <p>Project Viewer <b>visualizza e stampa, non modifica mai</b> i file del progetto (etichetta «🔒 Sola lettura» in alto). La modifica si fa solo per scelta esplicita, <b>fuori dal viewer</b>:</p>
@@ -308,7 +310,39 @@ La chiave è separata dall'abbonamento claude.ai.
 </li><li>
 Resta solo sul tuo dispositivo: non è nel programma né su GitHub. Chi scarica Project Viewer usa la propria chiave.
 </li></ul>
-<h2 id="it-7-configurazione">7. ⚙ Configurazione</h2>
+<h2 id="it-7-organizer-finestre-unione-pdf-automazione">7. Organizer: finestre, unione PDF, automazione</h2>
+<p>Queste funzioni e i formati nuovi della 2.2 (XPWE, archivi, modelli 3D, GIS, TIFF/HEIC) sono nella versione PC; l'app web per iPad e Android li riceverà in seguito.</p>
+<h3 id="it-finestre">Finestre</h3>
+<ul><li>
+<b>⧉ Stacca</b> porta la vista in una finestra separata (anche sul secondo monitor); <b>⇦ Riattacca</b> la rimette al suo posto. <b>☐ Massimizza</b> nasconde barre ed elenco, <b>⛶ Schermo intero</b> usa tutto lo schermo.
+</li><li>
+Disposizioni dei file aperti: <b>▣ Uno</b>, <b>▥ Affiancati</b>, <b>◧ Principale</b> (uno grande e gli altri in miniatura), finestre libere. <b>⤢</b> o doppio clic sulla barra di un riquadro lo ingrandisce e torna indietro.
+</li></ul>
+<h3 id="it-unione-pdf-e-copertine">📑 Unione PDF e copertine</h3>
+<ul><li>
+<b>📑 Unione PDF</b> unisce PDF e documenti (Word, Excel con Office) presi dalle schede aperte o da una cartella, nell'ordine voluto, con un <b>indice</b> iniziale.
+</li><li>
+La <b>testata</b> si compila da sola dal nome di ogni file (codice, titolo, revisione <code>revNN</code>, data) e dai dati di progetto scritti una volta (progetto, committente, progettista, fase…): <b>frontespizio</b>, <b>intestazione su ogni pagina</b> o entrambi.
+</li><li>
+<b>🖼 Modelli…</b> apre l'editor delle <b>copertine</b>: formato A4 o A3 verticale/orizzontale, colore, logo, campi da mostrare e loro ordine, anteprima. I modelli restano salvati.
+</li><li>
+Il PDF unito va in <i>Download\Project Viewer</i>; si può anche stampare.
+</li></ul>
+<h3 id="it-aggiorna-da-solo">● Aggiorna da solo</h3>
+<p>Quando è acceso, un file aperto che viene riscritto (per esempio dai risultati di un calcolo) si ricarica da solo e la sua scheda lampeggia. Per i modelli pesanti (IFC, 3D, GIS, CAD) compare invece una barra gialla <b>⟳ Aggiorna la vista</b>.</p>
+<h3 id="it-automazione">⚙▶ Automazione</h3>
+<p>Lavori ripetuti senza aprire finestre:</p>
+<ul><li>
+<b>quali file</b>: una cartella (con sottocartelle, tipi, nome con jolly, solo ultime versioni, solo i cambiati) oppure un elenco <b>⏺ Registrato</b> aprendo i file nell'ordine voluto;
+</li><li>
+<b>cosa fare</b>: stampa o plottaggio sulla stampante scelta, conversione in PDF, unione PDF con copertina, ZIP, elenco documenti in Excel, DXF → DWG;
+</li><li>
+<b>quando</b>: a mano, a un'ora in certi giorni, ogni N minuti o quando i file cambiano (solo con il programma aperto).
+ I risultati vanno in <i>Download\Project Viewer</i>.
+</li></ul>
+<h3 id="it-dxf-dwg">⇄ DXF ↔ DWG</h3>
+<p>Sui DXF il pulsante <b>⇄ Salva come DWG…</b> crea il DWG (versione 2000–2018) con <b>ODA File Converter</b> (gratuito, https://www.opendesign.com/guestfiles/oda_file_converter), AutoCAD, nanoCAD o un altro CAD indicato. Si lavora su una copia; il DWG va in <i>Download\Project Viewer\DWG</i>. Se ODA è installato, i DWG si leggono anche con ODA (più fedele); <b>⇄ Leggi con LibreDWG / ODA</b> cambia lettore.</p>
+<h2 id="it-8-configurazione">8. ⚙ Configurazione</h2>
 <p>Raccoglie tutte le opzioni. Si salvano solo su questo dispositivo.</p>
 <ul><li>
 <b>Aspetto</b>: lingua; dimensione dei caratteri di elenco e menu.
@@ -331,9 +365,9 @@ rilettura automatica.
 <b>Intelligenza artificiale</b>: chiave API e modello (Opus 5.5 consigliato, Sonnet 5.5 o Haiku 5.5 più economici).
 </li></ul>
 <p><b>Salva e applica</b> ricarica la finestra. <b>Ripristina predefiniti</b> torna alle impostazioni iniziali; lingua e chiave API restano.</p>
-<h2 id="it-8-tasti-rapidi">8. Tasti rapidi</h2>
-<table><thead><tr><th>Tasto</th><th>Azione</th></tr></thead><tbody><tr><td>F1</td><td>questo manuale</td></tr><tr><td>F5</td><td>rileggi l'elenco dei file</td></tr><tr><td>Ctrl+P</td><td>anteprima di stampa</td></tr><tr><td>Ctrl+Maiusc+P</td><td>stampa con Windows o Mac</td></tr><tr><td>T (IFC)</td><td>mostra o nasconde il terreno</td></tr><tr><td>W A S D, Q E, Maiusc, Esc (IFC)</td><td>Cammina e Vola</td></tr><tr><td>C (IFC, Cammina)</td><td>collisioni sì/no</td></tr><tr><td>Z / Maiusc+Z (IFC)</td><td>Inquadra / Zoom totale</td></tr><tr><td>F (IFC)</td><td>inquadra l'elemento selezionato</td></tr><tr><td>Maiusc + sinistro, destro, centrale</td><td>sposta la vista (pan)</td></tr><tr><td>X (IFC)</td><td>apre/chiude la Sezione</td></tr></tbody></table>
-<h2 id="it-9-riservatezza-e-sicurezza">9. Riservatezza e sicurezza</h2>
+<h2 id="it-9-tasti-rapidi">9. Tasti rapidi</h2>
+<table><thead><tr><th>Tasto</th><th>Azione</th></tr></thead><tbody><tr><td>F1</td><td>questo manuale</td></tr><tr><td>F5</td><td>rileggi l'elenco dei file</td></tr><tr><td>Ctrl+P</td><td>anteprima di stampa</td></tr><tr><td>Ctrl+Maiusc+P</td><td>stampa con Windows o Mac</td></tr><tr><td>T (IFC)</td><td>mostra o nasconde il terreno</td></tr><tr><td>W A S D, Q E, Maiusc, Esc (IFC)</td><td>Cammina e Vola</td></tr><tr><td>C (IFC, Cammina)</td><td>collisioni sì/no</td></tr><tr><td>Z / Maiusc+Z (IFC)</td><td>Inquadra / Zoom totale</td></tr><tr><td>F (IFC)</td><td>inquadra l'elemento selezionato</td></tr><tr><td>Maiusc + sinistro, destro, centrale</td><td>sposta la vista (pan)</td></tr><tr><td>X (IFC)</td><td>apre/chiude la Sezione</td></tr><tr><td>Ctrl+Maiusc+S / M / F</td><td>stacca la vista / massimizza / schermo intero</td></tr></tbody></table>
+<h2 id="it-10-riservatezza-e-sicurezza">10. Riservatezza e sicurezza</h2>
 <ul><li>
 Il programma <b>legge</b> i file e non li modifica mai (🔒 sola lettura). Le conversioni (DOC, PPT…) avvengono su copie temporanee; «Apri con programma…» apre per default una copia in sola lettura.
 </li><li>
@@ -341,12 +375,12 @@ Su PC il server interno risponde solo a questo computer (127.0.0.1).
 </li><li>
 Nessun dato esce dal dispositivo, salvo quando lo chiedi tu:
 <ul><li>
-con <b>Copia e apri claude.ai</b> il testo lo incolli tu;
+con <b>Copia e apri l'AI scelta</b> il testo lo incolli tu;
 </li><li>
 con la chiave API il testo preparato va ad Anthropic.
 </li></ul>
 </li></ul>
-<h2 id="it-10-aggiornare-questo-manuale">10. Aggiornare questo manuale</h2>
+<h2 id="it-11-aggiornare-questo-manuale">11. Aggiornare questo manuale</h2>
 <p>Il manuale è scritto in <code>manual/MANUALE.it.md</code> e <code>manual/MANUAL.en.md</code>. A ogni nuova versione del programma:</p>
 <ol><li>
 aggiorna il manuale;
@@ -355,9 +389,9 @@ esegui <code>python tools/build_manual.py</code>, che rigenera la pagina <code>a
 </li></ol>
 </section>
 <section data-l="en">
-<h1 id="en-project-viewer-user-manual">Project Viewer: user manual</h1>
-<nav><ol><li><a href="#en-1-starting-and-choosing-the-project">Starting and choosing the project</a></li><li><a href="#en-2-file-list">File list</a></li><li><a href="#en-3-viewing-files">Viewing files</a></li><li><a href="#en-4-ifc-models">IFC models</a></li><li><a href="#en-5-comparing-files-and-folders">Comparing files and folders</a></li><li><a href="#en-6-project-summary">Project summary</a></li><li><a href="#en-7-settings">⚙ Settings</a></li><li><a href="#en-8-keyboard-shortcuts">Keyboard shortcuts</a></li><li><a href="#en-9-privacy-and-security">Privacy and security</a></li><li><a href="#en-10-updating-this-manual">Updating this manual</a></li></ol></nav>
-<p>Manual version: <b>2.1.0</b>, 14/12/2026. Open it with the <b>?</b> button at the top right or with <b>F1</b>.</p>
+<h1 id="en-project-viewer-organizer-user-manual">Project Viewer &amp; Organizer: user manual</h1>
+<nav><ol><li><a href="#en-1-starting-and-choosing-the-project">Starting and choosing the project</a></li><li><a href="#en-2-file-list">File list</a></li><li><a href="#en-3-viewing-files">Viewing files</a></li><li><a href="#en-4-ifc-models">IFC models</a></li><li><a href="#en-5-comparing-files-and-folders">Comparing files and folders</a></li><li><a href="#en-6-project-summary">Project summary</a></li><li><a href="#en-7-organizer-windows-pdf-merge-automation">Organizer: windows, PDF merge, automation</a></li><li><a href="#en-8-settings">⚙ Settings</a></li><li><a href="#en-9-keyboard-shortcuts">Keyboard shortcuts</a></li><li><a href="#en-10-privacy-and-security">Privacy and security</a></li><li><a href="#en-11-updating-this-manual">Updating this manual</a></li></ol></nav>
+<p>Manual version: <b>2.2.0</b>, 15/12/2026. Open it with the <b>?</b> button at the top right or with <b>F1</b>.</p>
 <p>Project Viewer shows the contents of a project folder (drawings, IFC models, reports, spreadsheets, images) <b>without changing anything</b>. It works offline. There are two versions:</p>
 <ul><li>
 <b>PC (Windows and Mac)</b>: reads a folder on the computer directly.
@@ -380,7 +414,9 @@ To switch project use <b>📂 Open another project…</b>.
 </li><li>
 <b>Chapter</b>: shows one folder only (with its subfolders). You can also press <b>◎</b> next to a folder. <b>↑ Up</b> and <b>Whole project</b> go back.
 </li><li>
-<b>Type filters</b>: PDF, CAD, IFC, DOC, XLS, IMG, TXT…
+<b>Type filters</b>: written in full (CAD drawings, IFC models, Word, Excel and sheets, Images, Bills of quantities, GIS maps, 3D models, Texts, Archives, Other) with the extensions found below them; hover to see the full list. If 12 files or fewer match, they are listed at the top.
+</li><li>
+<b>Tooltips</b>: rest the mouse on a button to see what it does.
 </li><li>
 <b>Latest versions only</b>: hides superseded revisions.
 <ul><li>
@@ -395,7 +431,7 @@ If the name has no revision, files with the same name are compared, ignoring dat
 </li></ul>
 <h2 id="en-3-viewing-files">3. Viewing files</h2>
 <p>Click a file and it opens in a tab. Main formats:</p>
-<table><thead><tr><th>Type</th><th>How it is shown</th></tr></thead><tbody><tr><td>PDF</td><td>browser viewer (zoom, search, print)</td></tr><tr><td>DWG, DXF</td><td>vector drawing with layers, zoom and measuring</td></tr><tr><td>3D DXF</td><td>orange <b>DXF 3D</b> badge (name containing «3D»): opens in axonometry with 3D orbit (left rotates, right/middle/Shift pans), views <i>File view</i> (the one saved in the DXF), <i>Plan</i>, <i>Iso SW/SE/NE/NW</i>, <i>Front</i>, <i>Side</i>, axonometric or perspective, layers, texts. Every DXF also has the <b>🧊 3D view</b> button, which says «3D drawing» when it finds Z values; <i>2D view</i> goes back to the plan. <b>⤢ Zoom all</b> (or double click) and <b>⬚ Zoom window</b> frame only the layers that are on. <b>⇩ Create IFC</b> writes a new IFC4 file, <code>&lt;name&gt;_da_DXF.ifc</code>, to Downloads; the DXF is not touched. It has one element per entity or block, grouped by layer, with the class guessed from the layer name. Faces become triangulated surfaces; 3D lines become 3 cm graphic pipes, which is not the real diameter. Only the geometry is exported, not BIM data.</td></tr><tr><td>IFC</td><td>3D model (see chapter 4)</td></tr><tr><td>DOCX</td><td>paged preview; DOC, RTF, PPT need Office installed (converted to PDF on a temporary copy)</td></tr><tr><td>XLSX, XLS, CSV</td><td>sheets with formulas recalculated</td></tr><tr><td>Images, text, video</td><td>browser viewers</td></tr><tr><td>P7M</td><td>extracts and shows the signed document</td></tr></tbody></table>
+<table><thead><tr><th>Type</th><th>How it is shown</th></tr></thead><tbody><tr><td>PDF</td><td>browser viewer (zoom, search, print)</td></tr><tr><td>DWG, DXF</td><td>vector drawing with layers, zoom and measuring</td></tr><tr><td>3D DXF</td><td>orange <b>DXF 3D</b> badge (name containing «3D»): opens in axonometry with 3D orbit (left rotates, right/middle/Shift pans), views <i>File view</i> (the one saved in the DXF), <i>Plan</i>, <i>Iso SW/SE/NE/NW</i>, <i>Front</i>, <i>Side</i>, axonometric or perspective, layers, texts. Every DXF also has the <b>🧊 3D view</b> button, which says «3D drawing» when it finds Z values; <i>2D view</i> goes back to the plan. <b>⤢ Zoom all</b> (or double click) and <b>⬚ Zoom window</b> frame only the layers that are on. <b>⇩ Create IFC</b> writes a new IFC4 file, <code>&lt;name&gt;_da_DXF.ifc</code>, to Downloads; the DXF is not touched. It has one element per entity or block, grouped by layer, with the class guessed from the layer name. Faces become triangulated surfaces; 3D lines become 3 cm graphic pipes, which is not the real diameter. Only the geometry is exported, not BIM data.</td></tr><tr><td>IFC</td><td>3D model (see chapter 4)</td></tr><tr><td>DOCX</td><td>paged preview; DOC, RTF, PPT need Office installed (converted to PDF on a temporary copy)</td></tr><tr><td>XLSX, XLS, CSV</td><td>sheets with formulas recalculated</td></tr><tr><td>Images, text, video</td><td>browser viewers</td></tr><tr><td>P7M</td><td>extracts and shows the signed document</td></tr><tr><td>XPWE bills of quantities (PriMus)</td><td><b>📄 Document</b> view like the A4 printout (carried-forward totals, summary, prices in words) or <b>▦ Table</b>; Summary, Bill, Price list, Analyses, General data tabs; search; <b>⇩ Excel</b></td></tr><tr><td>ZIP, RAR, 7Z, TAR archives</td><td>browse the content without extracting; open any file inside. <b>🗜</b> below the list compresses one or more folders to ZIP or 7Z (RAR if WinRAR is installed) into the Downloads folder</td></tr><tr><td>Images (also TIFF, HEIC)</td><td>mouse-wheel zoom, rotation, EXIF data and GPS position, ← → for the other images of the folder; a georeferenced TIFF also opens as a map</td></tr><tr><td>3D models and point clouds</td><td>STL, OBJ, glTF/GLB, PLY, 3MF, STEP, IGES; LAS, LAZ, XYZ, E57: orbit, views, section, measurements</td></tr><tr><td>GIS maps</td><td>shapefile (with DBF and PRJ), GeoJSON, KML/KMZ, GPX, GeoTIFF; <b>＋ Add layer</b> with the other GIS files of the folder</td></tr><tr><td>Text and calculation results</td><td>also .idf, .err, .out, .dat, .inp…: EnergyPlus objects in bold, Warnings in yellow, Severe/Fatal in red</td></tr></tbody></table>
 <p>Above the view you find <b>Print preview</b>, <b>Print with Windows…</b> (printer or plotter, paper size, copies), <b>Show in folder</b> and <b>Open with program…</b>.</p>
 <h3 id="en-read-only-and-open-with-program">🔒 Read-only and "Open with program…"</h3>
 <p>Project Viewer <b>views and prints, it never changes</b> the project files (the "🔒 Read-only" label at the top). Editing is only done by explicit choice, <b>outside the viewer</b>:</p>
@@ -631,7 +667,39 @@ The key is separate from the claude.ai subscription.
 </li><li>
 It stays only on your device: it is never in the program or on GitHub. Anyone who downloads Project Viewer uses their own key.
 </li></ul>
-<h2 id="en-7-settings">7. ⚙ Settings</h2>
+<h2 id="en-7-organizer-windows-pdf-merge-automation">7. Organizer: windows, PDF merge, automation</h2>
+<p>These features and the new 2.2 formats (XPWE, archives, 3D models, GIS, TIFF/HEIC) are in the PC version; the web app for iPad and Android will get them later.</p>
+<h3 id="en-windows">Windows</h3>
+<ul><li>
+<b>⧉ Detach</b> moves the view into a separate window (also on a second monitor); <b>⇦ Reattach</b> puts it back. <b>☐ Maximise</b> hides bars and list, <b>⛶ Full screen</b> uses the whole screen.
+</li><li>
+Layouts of the open files: <b>▣ One</b>, <b>▥ Side by side</b>, <b>◧ Main</b> (one large, the others as thumbnails), free windows. <b>⤢</b> or a double click on a pane's bar enlarges it and back.
+</li></ul>
+<h3 id="en-pdf-merge-and-cover-pages">📑 PDF merge and cover pages</h3>
+<ul><li>
+<b>📑 PDF merge</b> joins PDFs and documents (Word, Excel with Office) from the open tabs or from a folder, in the chosen order, with an initial <b>table of contents</b>.
+</li><li>
+The <b>header</b> fills itself in from each file name (code, title, revision <code>revNN</code>, date) and from project data written once (project, client, designer, phase…): <b>cover page</b>, <b>header on every page</b> or both.
+</li><li>
+<b>🖼 Templates…</b> opens the <b>cover page</b> editor: A4 or A3 portrait/landscape, colour, logo, fields to show and their order, preview. Templates are saved.
+</li><li>
+The merged PDF goes to <i>Downloads\Project Viewer</i>; it can also be printed.
+</li></ul>
+<h3 id="en-auto-refresh">● Auto refresh</h3>
+<p>When on, an open file that is rewritten (for example by calculation results) reloads by itself and its tab flashes. For heavy models (IFC, 3D, GIS, CAD) a yellow bar <b>⟳ Refresh the view</b> appears instead.</p>
+<h3 id="en-automation">⚙▶ Automation</h3>
+<p>Repeated jobs without dialogs:</p>
+<ul><li>
+<b>which files</b>: a folder (with subfolders, types, name with wildcards, latest versions only, changed files only) or a list <b>⏺ Recorded</b> by opening the files in the chosen order;
+</li><li>
+<b>what to do</b>: print or plot on the chosen printer, convert to PDF, PDF merge with cover page, ZIP, document list in Excel, DXF → DWG;
+</li><li>
+<b>when</b>: by hand, at a time on given days, every N minutes or when the files change (only while the program is open).
+ Results go to <i>Downloads\Project Viewer</i>.
+</li></ul>
+<h3 id="en-dxf-dwg">⇄ DXF ↔ DWG</h3>
+<p>On DXF files the <b>⇄ Save as DWG…</b> button creates the DWG (version 2000–2018) with <b>ODA File Converter</b> (free, https://www.opendesign.com/guestfiles/oda_file_converter), AutoCAD, nanoCAD or another CAD you indicate. It works on a copy; the DWG goes to <i>Downloads\Project Viewer\DWG</i>. If ODA is installed, DWG files can also be read with ODA (more faithful); <b>⇄ Read with LibreDWG / ODA</b> switches reader.</p>
+<h2 id="en-8-settings">8. ⚙ Settings</h2>
 <p>All options in one place. They are saved only on this device.</p>
 <ul><li>
 <b>Appearance</b>: language, and font size of the list and menus.
@@ -654,9 +722,9 @@ automatic reload.
 <b>Artificial intelligence</b>: API key and model. Opus 5.5 is recommended; Sonnet 5.5 and Haiku 5.5 are cheaper.
 </li></ul>
 <p><b>Save and apply</b> reloads the window. <b>Restore defaults</b> goes back to the initial settings; language and API key are kept.</p>
-<h2 id="en-8-keyboard-shortcuts">8. Keyboard shortcuts</h2>
-<table><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody><tr><td>F1</td><td>this manual</td></tr><tr><td>F5</td><td>reload the file list</td></tr><tr><td>Ctrl+P</td><td>print preview</td></tr><tr><td>Ctrl+Shift+P</td><td>print with Windows or Mac</td></tr><tr><td>T (IFC)</td><td>show or hide the ground</td></tr><tr><td>W A S D, Q E, Shift, Esc (IFC)</td><td>Walk and Fly</td></tr><tr><td>C (IFC, Walk)</td><td>collisions on/off</td></tr><tr><td>Z / Shift+Z (IFC)</td><td>Fit / Zoom all</td></tr><tr><td>F (IFC)</td><td>frame the selected element</td></tr><tr><td>Shift + left, right, middle</td><td>move the view (pan)</td></tr><tr><td>X (IFC)</td><td>opens/closes Section</td></tr></tbody></table>
-<h2 id="en-9-privacy-and-security">9. Privacy and security</h2>
+<h2 id="en-9-keyboard-shortcuts">9. Keyboard shortcuts</h2>
+<table><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody><tr><td>F1</td><td>this manual</td></tr><tr><td>F5</td><td>reload the file list</td></tr><tr><td>Ctrl+P</td><td>print preview</td></tr><tr><td>Ctrl+Shift+P</td><td>print with Windows or Mac</td></tr><tr><td>T (IFC)</td><td>show or hide the ground</td></tr><tr><td>W A S D, Q E, Shift, Esc (IFC)</td><td>Walk and Fly</td></tr><tr><td>C (IFC, Walk)</td><td>collisions on/off</td></tr><tr><td>Z / Shift+Z (IFC)</td><td>Fit / Zoom all</td></tr><tr><td>F (IFC)</td><td>frame the selected element</td></tr><tr><td>Shift + left, right, middle</td><td>move the view (pan)</td></tr><tr><td>X (IFC)</td><td>opens/closes Section</td></tr><tr><td>Ctrl+Shift+S / M / F</td><td>detach the view / maximise / full screen</td></tr></tbody></table>
+<h2 id="en-10-privacy-and-security">10. Privacy and security</h2>
 <ul><li>
 The program <b>reads</b> files and never changes them (🔒 read-only). Conversions (DOC, PPT…) run on temporary copies; "Open with program…" opens a read-only copy by default.
 </li><li>
@@ -664,12 +732,12 @@ On PC the built-in server answers only to this computer (127.0.0.1).
 </li><li>
 No data leaves the device unless you ask for it:
 <ul><li>
-with <b>Copy and open claude.ai</b>, you paste the text yourself;
+with <b>Copy and open the chosen AI</b>, you paste the text yourself;
 </li><li>
 with an API key, the prepared text is sent to Anthropic.
 </li></ul>
 </li></ul>
-<h2 id="en-10-updating-this-manual">10. Updating this manual</h2>
+<h2 id="en-11-updating-this-manual">11. Updating this manual</h2>
 <p>The manual is written in <code>manual/MANUALE.it.md</code> and <code>manual/MANUAL.en.md</code>. With every new version of the program:</p>
 <ol><li>
 update the manual;

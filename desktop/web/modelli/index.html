@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script src="../i18n.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Modello 3D · Project Viewer</title>
+<!-- PROJECT VIEWER - visualizzatore modelli 3D e nuvole di punti - versione 1.0 (15/12/2026):
+     STL, OBJ (+MTL), glTF/GLB (Draco, Meshopt), PLY, 3MF, FBX, DAE; STEP/IGES/BREP (OpenCascade wasm); LAS/LAZ, XYZ/PTS. -->
+<link rel="stylesheet" href="../app.css">
+<script type="importmap">{"imports": {"three": "../ifc/lib/three.module.min.js"}}</script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:var(--fondo)}
+.barra{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 10px;background:#fff;border-bottom:1px solid var(--linea);box-sizing:border-box}
+.barra .tit{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:26%}
+.barra .info{color:var(--grigio);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:80px}
+.barra .gr{display:flex;gap:3px;align-items:center}.barra .gr .b{padding:0 7px}
+.barra select,.barra input[type=range]{font:12px "Segoe UI",sans-serif}
+.tag3d{background:#5e35b1;color:#fff;border-radius:5px;padding:1px 6px;font-size:11px;font-weight:700}
+#corpo{position:absolute;top:var(--alto,45px);bottom:0;left:0;right:0;display:grid;grid-template-columns:1fr 260px}
+body.senza-pannello #corpo{grid-template-columns:1fr 0}body.senza-pannello #pannello{display:none}
+#vista{position:relative;overflow:hidden;background:linear-gradient(#e9eef2,#c9d3db)}body.scuro #vista{background:#1b1f23}
+#vista canvas{display:block;width:100%;height:100%}
+#pannello{background:#fff;border-left:1px solid var(--linea);display:flex;flex-direction:column;min-height:0;font-size:12.5px}
+#pannello h2{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--verde-scuro);margin:10px 12px 6px}
+#dati{padding:0 12px;color:#3c4043}#dati td{padding:1px 6px 1px 0;vertical-align:top}#dati td:first-child{color:var(--grigio);white-space:nowrap}
+#oggetti{overflow:auto;flex:1;padding:0 8px 10px 12px}
+.riga{display:flex;align-items:center;gap:6px;padding:2px 0;cursor:pointer}.riga span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.riga:hover{background:#f1f5f8}.riga.sel{background:#fff3c4}
+.sw{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.25)}
+#hud{position:absolute;left:10px;bottom:10px;background:rgba(11,11,16,.75);color:#fff;padding:5px 10px;border-radius:6px;font-size:12px;pointer-events:none;max-width:75%}
+#misura{position:absolute;right:10px;bottom:10px;background:rgba(255,255,255,.95);border:1px solid #dadce0;border-radius:6px;padding:6px 10px;font-size:12px;display:none}
+#stato{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(27,31,35,.82);color:#fff;font-size:15px;font-weight:600;z-index:3;text-align:center;padding:30px;white-space:pre-line}
+#stato.errore{background:#fff;color:#8a1c1c;font-weight:500}
+.b[aria-pressed="true"]{background:var(--verde,#00a862);color:#fff}
+.barra .pc-only{display:none}body.nuvola .barra .pc-only{display:flex}body.nuvola .barra .mesh-only{display:none}
+</style>
+</head>
+<body>
+<div class="barra" id="barra">
+  <span class="tag3d" id="tag">3D</span><span class="tit" id="titolo">Modello 3D</span>
+  <span class="info" id="info"></span>
+  <span class="gr" title="Viste standard">
+    <button class="b" data-v="iso" title="Assonometria">Iso</button>
+    <button class="b" data-v="alto" title="Vista dall'alto">Alto</button>
+    <button class="b" data-v="fronte" title="Vista frontale">Fronte</button>
+    <button class="b" data-v="lato" title="Vista laterale">Lato</button>
+    <button class="b" id="b-zt" title="Inquadra tutto (doppio clic sulla vista, tasto F)">⤢ Tutto</button>
+  </span>
+  <button class="b" id="b-su" title="Asse verticale del modello: Z (CAD, STEP, STL, rilievi) o Y (glTF, OBJ, giochi e grafica)">Su: Z</button>
+  <span class="gr mesh-only">
+    <button class="b" id="b-spigoli" aria-pressed="false" title="Mostra gli spigoli">Spigoli</button>
+    <button class="b" id="b-filo" aria-pressed="false" title="Fil di ferro">Fil di ferro</button>
+  </span>
+  <span class="gr pc-only" title="Nuvola di punti">
+    <select id="colore-pc" title="Colore dei punti"><option value="rgb">Colori RGB</option><option value="quota">Quota (Z)</option><option value="intensita">Intensità</option><option value="classe">Classificazione</option></select>
+    <input type="range" id="dim-pc" min="1" max="8" step="0.5" value="2" title="Dimensione dei punti">
+  </span>
+  <span class="gr" title="Sezione">
+    <button class="b" id="b-sez" aria-pressed="false" title="Piano di sezione: scegli l'asse e trascina il cursore">✂ Sezione</button>
+    <select id="sez-asse" style="display:none"><option value="z">Orizz. (Z)</option><option value="x">Vert. X</option><option value="y">Vert. Y</option></select>
+    <input type="range" id="sez-pos" min="0" max="1000" value="500" style="display:none;width:110px">
+  </span>
+  <button class="b" id="b-mis" aria-pressed="false" title="Misura la distanza fra due punti del modello (clic, clic)">📏 Misura</button>
+  <button class="b" id="b-sfondo">Sfondo scuro</button>
+  <button class="b" id="b-pann" aria-pressed="true">Elenco</button>
+  <button class="b" id="b-png" title="Salva la vista come immagine PNG">PNG</button>
+  <button class="b" id="b-stampa" title="Stampa la vista su fondo bianco">Stampa</button>
+</div>
+<div id="corpo">
+  <div id="vista"><canvas id="c"></canvas><div id="hud">Sinistro ruota · destro, centrale o Maiusc+sinistro sposta · rotella zoom · doppio clic inquadra tutto</div><div id="misura"></div><div id="stato">Caricamento…</div></div>
+  <div id="pannello"><h2>Dati</h2><table id="dati"></table><h2>Parti (<span id="n-ogg">0</span>)</h2>
+    <div style="display:flex;gap:6px;margin:0 12px 6px"><button class="b" id="b-tutti">Tutte</button><button class="b" id="b-nessuno">Nessuna</button></div>
+    <div id="oggetti"></div></div>
+</div>
+<script type="module" src="./modelli.js"></script>
+<script src="../fumetti.js"></script>
+</body>
+</html>

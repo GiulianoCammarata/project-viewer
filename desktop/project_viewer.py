@@ -20,8 +20,8 @@ import re
 import glob, hashlib, http.server, json, mimetypes, os, shutil, socket, subprocess, sys, tempfile, threading
 import time, urllib.error, urllib.parse, urllib.request, webbrowser
 
-VERSIONE = "2.1.0"
-DATA_VERSIONE = "14/12/2026"
+VERSIONE = "2.2.0"
+DATA_VERSIONE = "15/12/2026"
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
 WIN = os.name == "nt"
@@ -432,6 +432,17 @@ def converti(p, verso):
                     tmp_out = alt
                 else:
                     raise RuntimeError("Né Microsoft Office né LibreOffice disponibili per la conversione in PDF")
+            elif verso == "dxf" and ext == ".dwg":          # 1.9.4: DWG -> DXF con ODA File Converter (più fedele di LibreDWG)
+                oda = motori_cad().get("oda")
+                if not oda:
+                    raise RuntimeError("ODA File Converter non trovato")
+                outd = os.path.join(d, "out"); os.makedirs(outd, exist_ok=True)
+                subprocess.run([oda, d, outd, "ACAD2018", "DXF", "0", "1", "*.DWG"], capture_output=True, text=True, timeout=600,
+                               creationflags=0x08000000 if WIN else 0)
+                trov = glob.glob(os.path.join(outd, "*.dxf")) + glob.glob(os.path.join(outd, "*.DXF"))
+                if not trov:
+                    raise RuntimeError("ODA File Converter non ha prodotto il DXF")
+                tmp_out = trov[0]
             elif verso == "dxf":
                 if not STRUMENTI.get("ogr2ogr"):
                     raise RuntimeError("GDAL/ogr2ogr non trovato sul PC: necessario per leggere i DGN V7 (es. installando QGIS)")
@@ -462,22 +473,30 @@ if ($modo -eq 'file') {
   $haPrintTo = @($psi.Verbs) -contains 'printto'
   if (-not $haPrintTo -and -not $env:PV_FOXIT) { Write-Output 'NOPRINTTO'; exit 0 }
 }
-$own=New-Object System.Windows.Forms.Form
-$own.TopMost=$true; $own.ShowInTaskbar=$false; $own.FormBorderStyle='None'; $own.StartPosition='CenterScreen'
-$own.Width=1; $own.Height=1; $own.Opacity=0
-$own.Show(); $own.Activate()
 $doc=New-Object System.Drawing.Printing.PrintDocument
 $doc.DocumentName=$env:PV_NOME
 $img=$null
 if ($modo -eq 'immagine') {
   $img=[System.Drawing.Image]::FromFile($file)
 }
+if ($env:PV_STAMPANTE) {
+  $ps=New-Object System.Drawing.Printing.PrinterSettings
+  $ps.PrinterName=$env:PV_STAMPANTE
+  if ($env:PV_COPIE) { $ps.Copies=[int16]$env:PV_COPIE }
+  if (-not $ps.IsValid) { if ($img) { $img.Dispose() }; Write-Output 'NOSTAMPANTE'; exit 0 }
+} else {
+$own=New-Object System.Windows.Forms.Form
+$own.TopMost=$true; $own.ShowInTaskbar=$false; $own.FormBorderStyle='None'; $own.StartPosition='CenterScreen'
+$own.Width=1; $own.Height=1; $own.Opacity=0
+$own.Show(); $own.Activate()
 $dlg=New-Object System.Windows.Forms.PrintDialog
 $dlg.UseEXDialog=$true; $dlg.AllowSomePages=$false; $dlg.Document=$doc
 $r=$dlg.ShowDialog($own)
 $own.Close()
 if ($r -ne [System.Windows.Forms.DialogResult]::OK) { if ($img) { $img.Dispose() }; Write-Output 'ANNULLATO'; exit 0 }
-$ps=$dlg.PrinterSettings; $printer=$ps.PrinterName
+$ps=$dlg.PrinterSettings
+}
+$printer=$ps.PrinterName
 if ($modo -eq 'immagine') {
   $doc.PrinterSettings=$ps
   $doc.DefaultPageSettings=$ps.DefaultPageSettings.Clone()
@@ -543,7 +562,7 @@ def stampa_mac(origine, nome, modo):
     return {"esito": "dialogo", "programma": "Anteprima"}
 
 
-def stampa_windows(origine, nome, modo):
+def stampa_windows(origine, nome, modo, stampante="", copie=1):
     if MAC:
         return stampa_mac(origine, nome, modo)
     """origine: file da stampare (viene copiato in cache\\stampa). Ritorna {esito, stampante} o solleva errore."""
@@ -555,7 +574,8 @@ def stampa_windows(origine, nome, modo):
     if not copia.lower().endswith(ext):
         copia += ext
     shutil.copy2(origine, copia)
-    env = dict(os.environ, PV_FILE=copia, PV_MODO=modo, PV_NOME=nome, PV_FOXIT=(STRUMENTI.get("foxit") or "") if ext == ".pdf" else "")
+    env = dict(os.environ, PV_FILE=copia, PV_MODO=modo, PV_NOME=nome, PV_FOXIT=(STRUMENTI.get("foxit") or "") if ext == ".pdf" else "",
+               PV_STAMPANTE=stampante or "", PV_COPIE=str(max(1, min(50, int(copie or 1)))) if stampante else "")
     with STAMPA_LOCK:                       # una finestra di stampa per volta
         r = subprocess.run(["powershell", "-STA", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", PS_STAMPA],
                            env=env, capture_output=True, text=True, timeout=900, creationflags=0x08000000)
@@ -565,6 +585,8 @@ def stampa_windows(origine, nome, modo):
         return {"esito": "ok", "stampante": esito[3:]}
     if esito == "ANNULLATO":
         return {"esito": "annullato"}
+    if esito == "NOSTAMPANTE":
+        raise RuntimeError(f"Stampante «{stampante}» non trovata su questo computer")
     if esito == "NOPRINTTO":
         raise RuntimeError(f"In Windows nessun programma è registrato per stampare i file {ext} su una stampante scelta. "
                            "Usare «Anteprima di stampa» oppure «Apri con programma» e stampare da lì.")
@@ -656,6 +678,385 @@ def converti_p7m(p):
     return {"url": "/cache/" + out_nome + "/" + urllib.parse.quote(interno), "nome": interno, "firmatari": ", ".join(firmatari[:3])}
 
 
+# ------------------------------------------------------------------ 1.8.3 archivi ZIP / 7Z / RAR / TAR: elenco, estrazione di una voce, compressione
+# Lettura: ZIP con la libreria standard; 7z, rar, tar con 7-Zip (7z.exe), WinRAR (UnRAR/Rar.exe) o tar.exe di Windows (libarchive).
+# Si estrae solo la voce aperta, in cache. L'archivio originale non viene mai modificato.
+# Compressione della cartella visionata: il file nuovo va in Download (mai nella cartella del progetto).
+EST_ARCHIVI = (".zip", ".7z", ".rar", ".tar", ".tgz", ".gz", ".tbz2", ".bz2", ".txz", ".xz")
+MAX_VOCI_ARCH = 50000
+_ARCH_ELENCHI = {}
+LAVORI = {}
+
+
+def _strumenti_archivi():
+    pf = [os.environ.get("ProgramFiles", r"C:\Program Files"), os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),
+          os.environ.get("ProgramW6432", r"C:\Program Files")]
+    s = {
+        "7z": shutil.which("7z") or shutil.which("7zz") or shutil.which("7za")
+              or _trova(*[os.path.join(d, "7-Zip", "7z.exe") for d in pf], "/opt/homebrew/bin/7zz", "/usr/local/bin/7zz",
+                        "/Applications/Keka.app/Contents/Resources/keka7z"),
+        "rar": _trova(*[os.path.join(d, "WinRAR", "Rar.exe") for d in pf]) or shutil.which("rar"),
+        "unrar": _trova(*[os.path.join(d, "WinRAR", "UnRAR.exe") for d in pf]) or shutil.which("unrar"),
+        "tar": (os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "tar.exe") if WIN else shutil.which("bsdtar") or shutil.which("tar")),
+    }
+    if s["tar"] and not os.path.isfile(s["tar"]):
+        s["tar"] = None
+    return s
+
+
+def _esegui(cmd, timeout=600, cwd=None, binario=False):
+    r = subprocess.run(cmd, capture_output=True, timeout=timeout, cwd=cwd, creationflags=0x08000000 if WIN else 0)
+    if r.returncode not in (0, 1):            # 7-Zip: 1 = avvisi non gravi
+        msg = (r.stderr or r.stdout or b"").decode("utf-8", "replace").strip().splitlines()
+        raise RuntimeError((msg[-1] if msg else "errore") + f" (codice {r.returncode})")
+    return r.stdout if binario else r.stdout.decode("utf-8", "replace")
+
+
+def _nome_zip(i):
+    n = i.filename
+    if not (i.flag_bits & 0x800):             # nomi non UTF-8: le cartelle compresse di Windows in italiano usano cp850
+        try:
+            n = n.encode("cp437").decode("cp850")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            pass
+    return n.replace("\\", "/")
+
+
+def _percorso_archivio(q):
+    if q.get("c"):
+        p = os.path.join(CACHE, os.path.basename(q["c"]))
+        if not os.path.isfile(p):
+            raise FileNotFoundError("Archivio non più in cache: riaprirlo")
+        return p
+    return percorso_sicuro(q.get("p", ""))
+
+
+def _e_tar(p):
+    import tarfile
+    try:
+        return tarfile.is_tarfile(p)
+    except Exception:
+        return False
+
+
+def elenco_archivio(p):
+    st = os.stat(p)
+    k = (os.path.normcase(p), st.st_size, int(st.st_mtime))
+    if k in _ARCH_ELENCHI:
+        return _ARCH_ELENCHI[k]
+    voci, via, nota = [], "", ""
+    import zipfile
+    if zipfile.is_zipfile(p):
+        via = "zip"
+        with zipfile.ZipFile(p) as z:
+            for i in z.infolist()[:MAX_VOCI_ARCH]:
+                n = _nome_zip(i)
+                try:
+                    t = int(time.mktime(i.date_time + (0, 0, -1)))
+                except (OverflowError, ValueError):
+                    t = 0
+                voci.append({"n": n.rstrip("/"), "d": i.is_dir(), "s": i.file_size, "c": i.compress_size, "t": t, "x": i.filename,
+                             "k": bool(i.flag_bits & 0x1)})
+    elif _e_tar(p):
+        import tarfile
+        via = "tarpy"
+        with tarfile.open(p) as t:
+            for i, m in enumerate(t):
+                if i >= MAX_VOCI_ARCH:
+                    break
+                if m.isdir() or m.isfile():
+                    voci.append({"n": m.name.rstrip("/"), "d": m.isdir(), "s": m.size, "c": 0, "t": int(m.mtime), "x": m.name, "k": False})
+    else:
+        S = STRUMENTI
+        if S.get("7z"):
+            via = "7z"
+            out = _esegui([S["7z"], "l", "-slt", "-ba", "-sccUTF-8", "-p", "--", p], 300)
+            cur = {}
+            for riga in out.splitlines() + [""]:
+                if not riga.strip():
+                    if cur.get("Path"):
+                        d = "D" in cur.get("Attributes", "")[:1] or cur.get("Folder") == "+"
+                        t = 0
+                        try:
+                            t = int(time.mktime(time.strptime(cur.get("Modified", "")[:19], "%Y-%m-%d %H:%M:%S")))
+                        except (ValueError, OverflowError):
+                            pass
+                        n = cur["Path"].replace("\\", "/")
+                        voci.append({"n": n, "d": d, "s": int(cur.get("Size") or 0), "c": int(cur.get("Packed Size") or 0) if (cur.get("Packed Size") or "").isdigit() else 0,
+                                     "t": t, "x": cur["Path"], "k": cur.get("Encrypted") == "+"})
+                    cur = {}
+                    continue
+                if " = " in riga:
+                    a, b = riga.split(" = ", 1)
+                    cur[a.strip()] = b
+            voci = voci[:MAX_VOCI_ARCH]
+        elif p.lower().endswith(".rar") and S.get("unrar"):
+            via = "unrar"
+            out = _esegui([S["unrar"], "lb", "-scf", "--", p], 300)        # solo i nomi
+            voci = [{"n": n.replace("\\", "/"), "d": False, "s": 0, "c": 0, "t": 0, "x": n} for n in out.splitlines() if n.strip()][:MAX_VOCI_ARCH]
+            nota = "Elenco letto con WinRAR: dimensioni e date non disponibili."
+        elif S.get("tar"):
+            via = "tar"
+            out = _esegui([S["tar"], "-tf", p], 300)
+            voci = [{"n": n.rstrip("/"), "d": n.endswith("/"), "s": 0, "c": 0, "t": 0, "x": n} for n in out.splitlines() if n.strip()][:MAX_VOCI_ARCH]
+            nota = "Elenco letto con tar di Windows: dimensioni e date non disponibili."
+        else:
+            raise RuntimeError("Per aprire archivi 7z e RAR serve 7-Zip (gratuito, www.7-zip.org) o WinRAR installato sul PC.")
+    r = {"voci": voci, "via": via, "nota": nota, "troppe": len(voci) >= MAX_VOCI_ARCH}
+    _ARCH_ELENCHI.clear() if len(_ARCH_ELENCHI) > 20 else None
+    _ARCH_ELENCHI[k] = r
+    return r
+
+
+def estrai_voce(p, voce):
+    el = elenco_archivio(p)
+    v = next((x for x in el["voci"] if x["x"] == voce or x["n"] == voce), None)
+    if not v or v["d"]:
+        raise FileNotFoundError("Voce non trovata nell'archivio")
+    nome = v["n"].split("/")[-1]
+    out_nome = chiave_cache(p, "_" + hashlib.sha1(v["x"].encode("utf-8")).hexdigest()[:8] + "_" +
+                            "".join(c if c.isalnum() or c in "._-" else "_" for c in nome)[-80:])
+    out = os.path.join(CACHE, out_nome)
+    if not os.path.isfile(out):
+        tmp = out + ".tmp"
+        if el["via"] == "zip":
+            import zipfile
+            with zipfile.ZipFile(p) as z, z.open(v["x"]) as src, open(tmp, "wb") as dst:
+                shutil.copyfileobj(src, dst, 1 << 20)
+        elif el["via"] == "tarpy":
+            import tarfile
+            with tarfile.open(p) as t, t.extractfile(v["x"]) as src, open(tmp, "wb") as dst:
+                shutil.copyfileobj(src, dst, 1 << 20)
+        elif el["via"] == "7z":
+            dati = _esegui([STRUMENTI["7z"], "x", "-so", "-p", "-sccUTF-8", "--", p, v["x"]], 900, binario=True)
+            with open(tmp, "wb") as f:
+                f.write(dati)
+        elif el["via"] == "unrar":
+            dati = _esegui([STRUMENTI["unrar"], "p", "-inul", "-p-", "--", p, v["x"]], 900, binario=True)
+            with open(tmp, "wb") as f:
+                f.write(dati)
+        else:
+            dati = _esegui([STRUMENTI["tar"], "-xOf", p, v["x"]], 900, binario=True)
+            with open(tmp, "wb") as f:
+                f.write(dati)
+        os.replace(tmp, out)
+    return {"url": "/cache/" + out_nome + "/" + urllib.parse.quote(nome), "nome": nome, "cache": out_nome, "size": os.path.getsize(out), "t": v["t"]}
+
+
+_STAMPANTI = {}
+
+
+def elenco_stampanti():
+    """1.9.0: {stampanti:[nomi], predefinita} (Windows: System.Drawing; Mac/Linux: lpstat)."""
+    if _STAMPANTI.get("t", 0) > time.time() - 60:
+        return _STAMPANTI["v"]
+    v = {"stampanti": [], "predefinita": ""}
+    try:
+        if WIN:
+            ps = ("Add-Type -AssemblyName System.Drawing; [Console]::OutputEncoding=[Text.Encoding]::UTF8; "
+                  "Write-Output ('DEF|'+(New-Object System.Drawing.Printing.PrinterSettings).PrinterName); "
+                  "foreach ($p in [System.Drawing.Printing.PrinterSettings]::InstalledPrinters) { Write-Output ('P|'+$p) }")
+            r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True, timeout=30,
+                               creationflags=0x08000000)
+            for riga in r.stdout.decode("utf-8", "replace").splitlines():
+                if riga.startswith("DEF|"):
+                    v["predefinita"] = riga[4:].strip()
+                elif riga.startswith("P|"):
+                    v["stampanti"].append(riga[2:].strip())
+        elif shutil.which("lpstat"):
+            r = subprocess.run(["lpstat", "-a"], capture_output=True, text=True, timeout=15)
+            v["stampanti"] = [x.split()[0] for x in r.stdout.splitlines() if x.strip()]
+            r = subprocess.run(["lpstat", "-d"], capture_output=True, text=True, timeout=15)
+            v["predefinita"] = r.stdout.split(":")[-1].strip() if ":" in r.stdout else ""
+    except Exception:
+        pass
+    _STAMPANTI.update(t=time.time(), v=v)
+    return v
+
+
+def _nome_pulito(n, maxl=120):
+    n = "".join(c if c.isalnum() or c in "._- ()&+,'" else "_" for c in os.path.basename(str(n))).strip(" .")
+    return (n or "file")[:maxl]
+
+
+def salva_download(dati, sotto, nome):
+    """1.9.0: scrive un risultato dell'automazione in Download\\Project Viewer\\<sotto>\\<nome> (mai nella cartella del progetto).
+    Se il file esiste già aggiunge (2), (3)…"""
+    if len(dati) > 1024 * 1024 * 1024:
+        raise ValueError("file troppo grande")
+    base = os.path.join(cartella_download(), "Project Viewer")
+    if sotto:
+        base = os.path.join(base, _nome_pulito(sotto, 80))
+    os.makedirs(base, exist_ok=True)
+    nome = _nome_pulito(nome)
+    rad, ext = os.path.splitext(nome)
+    out, k = os.path.join(base, nome), 2
+    while os.path.exists(out):
+        out = os.path.join(base, f"{rad} ({k}){ext}"); k += 1
+    with open(out, "wb") as h:
+        h.write(dati)
+    return out
+
+
+# ------------------------------------------------------------------ 1.9.4 DXF -> DWG con un CAD del PC (il viewer da solo non scrive DWG)
+DWG_VERSIONI = {"2018": ("ACAD2018", "2018"), "2013": ("ACAD2013", "2013"), "2010": ("ACAD2010", "2010"), "2007": ("ACAD2007", "2007"),
+                "2004": ("ACAD2004", "2004"), "2000": ("ACAD2000", "2000")}
+
+
+def motori_cad():
+    """Programmi capaci di salvare in DWG trovati sul PC: {oda, autocad, nanocad} -> percorso dell'eseguibile."""
+    out = {}
+    if not WIN:
+        for n in ("ODAFileConverter",):
+            if shutil.which(n):
+                out["oda"] = shutil.which(n)
+        return out
+    pf = [os.environ.get(k) for k in ("ProgramFiles", "ProgramW6432", "ProgramFiles(x86)") if os.environ.get(k)]
+    def ultimo(pattern):
+        tr = []
+        for b in pf:
+            tr += glob.glob(os.path.join(b, pattern))
+        return sorted(tr)[-1] if tr else ""
+    for k, pat in (("oda", r"ODA\ODAFileConverter*\ODAFileConverter.exe"), ("oda", r"ODA\*\ODAFileConverter.exe"), ("autocad", r"Autodesk\AutoCAD*\accoreconsole.exe"),
+                   ("nanocad", r"Nanosoft*\nanoCAD*\nCad.exe"), ("nanocad", r"Nanosoft*\*\nCad.exe")):
+        if k not in out:
+            v = ultimo(pat)
+            if v:
+                out[k] = v
+    return out
+
+
+def dxf_dwg(rel, motore, versione="2018", exe=""):
+    """Converte un DXF del progetto in DWG su una COPIA temporanea; il DWG va in Download\\Project Viewer\\DWG.
+    motore: oda | autocad | nanocad | altro (exe = percorso del programma CAD, che deve accettare uno script /b)."""
+    src = percorso_sicuro(rel)
+    if not src.lower().endswith(".dxf"):
+        raise ValueError("Serve un file .dxf")
+    ver = DWG_VERSIONI.get(str(versione), DWG_VERSIONI["2018"])
+    trovati = motori_cad()
+    prog = exe if motore == "altro" else trovati.get(motore, "")
+    if not prog or not os.path.isfile(prog) or not prog.lower().endswith(".exe" if WIN else ""):
+        raise RuntimeError({"oda": "ODA File Converter non trovato: scaricarlo gratis da https://www.opendesign.com/guestfiles/oda_file_converter (versione Windows) e installarlo",
+                            "autocad": "AutoCAD (accoreconsole.exe) non trovato", "nanocad": "nanoCAD non trovato"}.get(motore, "Programma CAD non indicato"))
+    nome = os.path.splitext(os.path.basename(src))[0]
+    lavoro = tempfile.mkdtemp(prefix="pv_dwg_", dir=CACHE)
+    try:
+        ind, outd = os.path.join(lavoro, "in"), os.path.join(lavoro, "out")
+        os.makedirs(ind); os.makedirs(outd)
+        copia = os.path.join(ind, "disegno.dxf"); shutil.copy2(src, copia)
+        dwg = os.path.join(outd, "disegno.dwg")
+        flag = 0x08000000 if WIN else 0
+        if motore == "oda":
+            r = subprocess.run([prog, ind, outd, ver[0], "DWG", "0", "1", "*.DXF"], capture_output=True, text=True, timeout=600, creationflags=flag)
+        else:
+            scr = os.path.join(lavoro, "salva.scr")
+            with open(scr, "w", encoding="mbcs" if WIN else "utf-8") as h:
+                h.write(f'FILEDIA 0\n_.SAVEAS\n{ver[1]}\n"{dwg}"\n')
+                if motore != "autocad":
+                    h.write("_.QUIT\n_Y\n")
+            if motore == "autocad":
+                cmd = [prog, "/i", copia, "/s", scr, "/l", "it-IT"]
+            else:
+                cmd = [prog, copia, "/b", scr]
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=600, creationflags=flag, cwd=lavoro)
+        if not os.path.isfile(dwg):
+            trov = glob.glob(os.path.join(outd, "*.dwg")) + glob.glob(os.path.join(outd, "*.DWG"))
+            dwg = trov[0] if trov else ""
+        if not dwg:
+            raise RuntimeError("Il programma non ha prodotto il DWG. " + ((r.stdout or "") + (r.stderr or ""))[-400:].replace("\x00", ""))
+        with open(dwg, "rb") as h:
+            return salva_download(h.read(), "DWG", nome + ".dwg")
+    finally:
+        shutil.rmtree(lavoro, ignore_errors=True)
+
+
+def cartella_download():
+    for d in (os.path.join(os.path.expanduser("~"), "Downloads"), os.path.join(os.path.expanduser("~"), "Scaricati")):
+        if os.path.isdir(d):
+            return d
+    d = os.path.join(BASE_DATI, "compressi")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def comprimi(rel_dir, files, formato, lavoro, nome=""):
+    """Comprime i file indicati (percorsi relativi alla radice, tutti dentro rel_dir) in Download.
+    1.8.4: nome = nome dell'archivio (più cartelle scelte); rel_dir = loro cartella comune."""
+    radice = os.path.realpath(STATO["radice"])
+    base = percorso_sicuro(rel_dir) if rel_dir else radice
+    nome_base = re.sub(r'[\\/:*?"<>|]+', "_", str(nome or "")).strip(" .")[:80] or os.path.basename(base.rstrip("\\/")) or "progetto"
+    padre = os.path.dirname(base.rstrip("\\/"))
+    dest_dir = cartella_download()
+    if os.path.normcase(os.path.realpath(dest_dir)).startswith(os.path.normcase(radice) + os.sep):
+        dest_dir = os.path.join(BASE_DATI, "compressi"); os.makedirs(dest_dir, exist_ok=True)
+    out = os.path.join(dest_dir, f"{nome_base}_{time.strftime('%Y%m%d_%H%M')}.{formato}")
+    i = 1
+    while os.path.exists(out):
+        i += 1
+        out = os.path.join(dest_dir, f"{nome_base}_{time.strftime('%Y%m%d_%H%M')}_{i}.{formato}")
+    assoluti = []
+    for r in files:
+        a = percorso_sicuro(r)
+        if os.path.isfile(a) and (a == base or a.startswith(base.rstrip("\\/") + os.sep)):
+            assoluti.append(a)
+    if not assoluti:
+        raise RuntimeError("Nessun file da comprimere")
+    lavoro.update({"tot": len(assoluti), "fatti": 0, "out": out})
+    relativi = [os.path.relpath(a, padre) for a in assoluti]
+    if formato == "zip":
+        import zipfile
+        tmp = out + ".part"
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, allowZip64=True, compresslevel=6) as z:
+            for a, r in zip(assoluti, relativi):
+                if lavoro.get("annulla"):
+                    break
+                z.write(a, r.replace(os.sep, "/"))
+                lavoro["fatti"] += 1
+        if lavoro.get("annulla"):
+            os.remove(tmp); raise RuntimeError("Annullato")
+        os.replace(tmp, out)
+    else:
+        lista = os.path.join(CACHE, "lista_%d.txt" % int(time.time() * 1000))
+        with open(lista, "w", encoding="utf-8") as f:
+            f.write("\n".join(relativi))
+        try:
+            if formato == "7z" and STRUMENTI.get("7z"):
+                _esegui([STRUMENTI["7z"], "a", "-t7z", "-mx=5", "-scsUTF-8", "-sccUTF-8", out, "@" + lista], 24 * 3600, cwd=padre)
+            elif formato == "7z" and STRUMENTI.get("tar"):
+                _esegui([STRUMENTI["tar"], "--format", "7zip", "-cf", out, "-T", lista], 24 * 3600, cwd=padre)
+            elif formato == "rar" and STRUMENTI.get("rar"):
+                _esegui([STRUMENTI["rar"], "a", "-m3", "-scfl", "-idq", out, "@" + lista], 24 * 3600, cwd=padre)
+            else:
+                raise RuntimeError({"7z": "Per creare archivi 7z serve 7-Zip (gratuito, www.7-zip.org).",
+                                    "rar": "Il formato RAR è proprietario: per creare archivi RAR serve WinRAR installato sul PC."}.get(formato, "Formato non previsto"))
+        finally:
+            try:
+                os.remove(lista)
+            except OSError:
+                pass
+        lavoro["fatti"] = lavoro["tot"]
+    lavoro["kB"] = round(os.path.getsize(out) / 1024)
+    return out
+
+
+def avvia_compressione(d):
+    formato = d.get("formato", "zip")
+    if formato not in ("zip", "7z", "rar"):
+        raise ValueError("Formato non previsto")
+    idl = hashlib.sha1(str(time.time()).encode()).hexdigest()[:10]
+    lavoro = {"stato": "in corso", "tot": 0, "fatti": 0}
+    LAVORI[idl] = lavoro
+
+    def corri():
+        try:
+            lavoro["out"] = comprimi(d.get("dir", ""), list(d.get("files") or []), formato, lavoro, d.get("nome", ""))
+            lavoro["stato"] = "fatto"
+        except Exception as e:
+            lavoro["stato"] = "errore"; lavoro["errore"] = str(e)
+    threading.Thread(target=corri, daemon=True).start()
+    return {"id": idl}
+
+
 # ------------------------------------------------------------------ server HTTP
 # ------------------------------------------------------------------ 2.1 riassunto con l'intelligenza artificiale (facoltativo)
 # Tre vie: (1) gratuita: il testo preparato si incolla in claude.ai (nessun dato passa da qui);
@@ -663,7 +1064,8 @@ def converti_p7m(p):
 # (3) modello locale gratuito Ollama (http://127.0.0.1:11434), se installato.
 IA_FILE = os.path.join(BASE_DATI, "ia.json")
 IA_MODELLI = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50)}
-URL_CONSENTITI = ("https://claude.ai/", "https://console.anthropic.com/", "https://platform.claude.com/", "https://ollama.com/")
+URL_CONSENTITI = ("https://claude.ai/", "https://console.anthropic.com/", "https://platform.claude.com/", "https://ollama.com/",
+                  "https://www.opendesign.com/guestfiles/", "https://chatgpt.com/", "https://gemini.google.com/", "https://copilot.microsoft.com/", "https://chat.mistral.ai/", "https://www.perplexity.ai/")
 
 
 def ia_leggi():
@@ -858,9 +1260,19 @@ class Gestore(http.server.BaseHTTPRequestHandler):
             with open(f, "wb") as h:
                 h.write(corpo)
             try:
-                return self._json(stampa_windows(f, q.get("n") or "Vista", "immagine"))
+                return self._json(stampa_windows(f, q.get("n") or "Vista", "immagine", q.get("stampante", ""), q.get("copie") or 1))
             except Exception as e:
                 return self._json({"errore": str(e)}, 500)
+        if u.path == "/api/salva_download":     # 1.9.0 automazione: risultati (PDF, elenchi) in Download, mai nel progetto
+            try:
+                return self._json({"file": salva_download(corpo, q.get("dir", ""), q.get("n", "file"))})
+            except Exception as e:
+                return self._json({"errore": str(e)}, 400)
+        if u.path == "/api/comprimi":           # 1.8.3: comprime i file della cartella visionata (in Download)
+            try:
+                return self._json(avvia_compressione(json.loads(corpo.decode("utf-8") or "{}")))
+            except Exception as e:
+                return self._json({"errore": str(e)}, 400)
         if u.path in ("/api/ia_chiave", "/api/ia_claude", "/api/ia_ollama"):    # 2.1 riassunto con l'IA
             try:
                 d = json.loads(corpo.decode("utf-8") or "{}")
@@ -915,6 +1327,32 @@ class Gestore(http.server.BaseHTTPRequestHandler):
                     "data": time.strftime("%d/%m/%Y %H:%M", time.localtime(f[3]))} for f in a["files"] if f[1].lower().endswith(".ifc")]
             out.sort(key=lambda r: ("FEDERATO" not in r["nome"].upper(), r["cartella"], r["nome"]))
             return self._json(out)
+        if nome == "mtimes":              # 1.8.8 vista dal vivo: data e dimensione attuali dei file aperti
+            out = {}
+            for r in [x for x in q.get("p", "").split("\n") if x][:60]:
+                try:
+                    st = os.stat(percorso_sicuro(r))
+                    out[r] = [int(st.st_mtime), st.st_size]
+                except Exception:
+                    out[r] = None
+            return self._json(out)
+        if nome == "cad_motori":          # 1.9.4: CAD del PC capaci di salvare DWG
+            return self._json({"trovati": motori_cad(), "versioni": list(DWG_VERSIONI)})
+        if nome == "dxf_dwg":
+            try:
+                return self._json({"file": dxf_dwg(q.get("p", ""), q.get("motore", "oda"), q.get("ver", "2018"), q.get("exe", ""))})
+            except Exception as e:
+                return self._json({"errore": str(e)}, 500)
+        if nome == "stampanti":           # 1.9.0 automazione: stampanti e plotter installati (nessuna finestra)
+            return self._json(elenco_stampanti())
+        if nome == "copia_download":      # 1.9.0: file in cache (es. conversione in PDF) -> Download\Project Viewer\<lavoro>
+            try:
+                orig = os.path.join(CACHE, os.path.basename(q.get("c", "")))
+                if not os.path.isfile(orig):
+                    raise FileNotFoundError("file in cache non trovato")
+                return self._json({"file": salva_download(open(orig, "rb").read(), q.get("dir", ""), q.get("n", "file"))})
+            except Exception as e:
+                return self._json({"errore": str(e)}, 500)
         if nome == "converti":
             p = percorso_sicuro(q.get("p", ""))
             try:
@@ -938,7 +1376,7 @@ class Gestore(http.server.BaseHTTPRequestHandler):
             ext = os.path.splitext(orig)[1].lower()
             modo = "immagine" if ext in (".png", ".jpg", ".jpeg", ".bmp", ".gif") else "file"
             try:
-                return self._json(stampa_windows(orig, nome_v, modo))
+                return self._json(stampa_windows(orig, nome_v, modo, q.get("stampante", ""), q.get("copie") or 1))
             except Exception as e:
                 return self._json({"errore": str(e)}, 500)
         if nome == "apri":       # 1.7.1: si esce dal viewer; per default copia temporanea in sola lettura
@@ -960,6 +1398,31 @@ class Gestore(http.server.BaseHTTPRequestHandler):
                 return self._json({"prog": scegli_programma()})
             except Exception as e:
                 return self._json({"errore": str(e)}, 500)
+        if nome == "archivio":   # 1.8.3: elenco delle voci di un archivio (p = file del progetto, c = file in cache)
+            try:
+                return self._json(elenco_archivio(_percorso_archivio(q)))
+            except Exception as e:
+                return self._json({"errore": str(e)}, 500)
+        if nome == "estrai":     # una sola voce, in cache
+            try:
+                return self._json(estrai_voce(_percorso_archivio(q), q.get("v", "")))
+            except Exception as e:
+                return self._json({"errore": str(e)}, 500)
+        if nome == "comprimi_stato":
+            l = LAVORI.get(q.get("id", ""))
+            if not l:
+                return self._json({"errore": "Lavoro sconosciuto"}, 404)
+            if q.get("annulla") == "1":
+                l["annulla"] = True
+            return self._json(l)
+        if nome == "mostra_file":   # file creato dal viewer (es. archivio in Download): lo mostra in Esplora risorse
+            l = LAVORI.get(q.get("id", ""))
+            if l and l.get("out") and os.path.isfile(l["out"]):
+                if WIN:
+                    subprocess.Popen(["explorer", "/select,", l["out"]])
+                elif MAC:
+                    subprocess.Popen(["open", "-R", l["out"]])
+            return self._json({"ok": True})
         if nome == "esplora":    # mostra il file in Esplora risorse
             p = percorso_sicuro(q.get("p", ""))
             if WIN:
@@ -1295,6 +1758,7 @@ def main():
     if len(sys.argv) > 1 and os.path.isdir(sys.argv[1]):
         imposta_radice(sys.argv[1])
     STRUMENTI.update(rileva_strumenti())
+    STRUMENTI.update(_strumenti_archivi())
     porta = int(os.environ.get("PV_PORTA") or porta_libera())
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", porta), Gestore)
     srv.daemon_threads = True

@@ -1,6 +1,6 @@
-# Project Viewer: manuale d'uso
+# Project Viewer & Organizer: manuale d'uso
 
-Versione del manuale: **2.1.0**, 14/12/2026. Si apre con il tasto **?** in alto a destra o con **F1**.
+Versione del manuale: **2.2.0**, 15/12/2026. Si apre con il tasto **?** in alto a destra o con **F1**.
 
 Project Viewer mostra il contenuto di una cartella di progetto (disegni, modelli IFC, relazioni, fogli di calcolo, immagini) **senza modificare nulla**. Funziona senza internet. È disponibile in due versioni:
 
@@ -20,7 +20,8 @@ Chiudendo la finestra il programma termina.
 
 - **Ricerca**: scrivi una parte del nome o del percorso. Accetta i caratteri jolly `*` (qualsiasi testo) e `?` (un carattere).
 - **Capitolo**: mostra solo una cartella (e le sue sottocartelle). In alternativa premi **◎** accanto a una cartella. **↑ Su** e **Tutto il progetto** tornano indietro.
-- **Filtri per tipo**: PDF, CAD, IFC, DOC, XLS, IMG, TXT…
+- **Filtri per tipo**: scritti per esteso (Disegni CAD, Modelli IFC, Word, Excel e fogli, Immagini, Computi, Mappe GIS, Modelli 3D, Testi, Archivi, Altro) con sotto le estensioni presenti; passando il mouse si vede l'elenco completo. Se i file filtrati sono 12 o meno, compaiono subito in cima all'elenco.
+- **Fumetti**: fermando il mouse su un pulsante compare una spiegazione.
 - **Solo ultime versioni**: nasconde le revisioni superate.
   - Se il nome contiene `revNN`, `VersNN`, `_vN` o una lettera di revisione, vale la revisione più alta.
   - Se il nome non ha la revisione, si confrontano i file con lo stesso nome a meno di date, copie e parole come *old*, *finale*, *bozza*, *(1)*, *- Copia*. Vale quello con la **data di modifica più recente**. Accanto al nome compare la data (★ = più recente).
@@ -41,6 +42,12 @@ Fai clic su un file: si apre in una scheda. Formati principali:
 | XLSX, XLS, CSV | fogli con le formule ricalcolate |
 | Immagini, testo, video | visualizzatori del browser |
 | P7M | estrae e mostra il documento firmato |
+| Computi XPWE (PriMus) | vista **📄 Documento** come la stampa A4 (riporti, riepilogo, prezzi in lettere) o **▦ Tabella**; schede Riepilogo, Computo, Elenco prezzi, Analisi, Dati generali; ricerca; **⇩ Excel** |
+| Archivi ZIP, RAR, 7Z, TAR | contenuto sfogliabile senza estrarre; si apre ogni file dell'archivio. **🗜** sotto l'elenco comprime una o più cartelle in ZIP o 7Z (RAR se c'è WinRAR) nella cartella Download |
+| Immagini (anche TIFF, HEIC) | zoom con la rotella, rotazione, dati EXIF e posizione GPS, ← → per le altre immagini della cartella; un TIFF georeferenziato si apre anche come mappa |
+| Modelli 3D e nuvole di punti | STL, OBJ, glTF/GLB, PLY, 3MF, STEP, IGES; LAS, LAZ, XYZ, E57: orbita, viste, sezione, misure |
+| Mappe GIS | shapefile (con DBF e PRJ), GeoJSON, KML/KMZ, GPX, GeoTIFF; **＋ Aggiungi strato** con gli altri file GIS della cartella |
+| Testi e risultati di calcolo | anche .idf, .err, .out, .dat, .inp…: oggetti EnergyPlus in grassetto, Warning in giallo, Severe/Fatal in rosso |
 
 Sopra la vista: **Anteprima di stampa**, **Stampa con Windows…** (stampante o plotter, formato, copie), **Mostra in cartella**, **Apri con programma…**.
 
@@ -203,7 +210,34 @@ Cose da sapere:
 - La chiave è separata dall'abbonamento claude.ai.
 - Resta solo sul tuo dispositivo: non è nel programma né su GitHub. Chi scarica Project Viewer usa la propria chiave.
 
-## 7. ⚙ Configurazione
+## 7. Organizer: finestre, unione PDF, automazione
+
+Queste funzioni e i formati nuovi della 2.2 (XPWE, archivi, modelli 3D, GIS, TIFF/HEIC) sono nella versione PC; l'app web per iPad e Android li riceverà in seguito.
+
+### Finestre
+- **⧉ Stacca** porta la vista in una finestra separata (anche sul secondo monitor); **⇦ Riattacca** la rimette al suo posto. **☐ Massimizza** nasconde barre ed elenco, **⛶ Schermo intero** usa tutto lo schermo.
+- Disposizioni dei file aperti: **▣ Uno**, **▥ Affiancati**, **◧ Principale** (uno grande e gli altri in miniatura), finestre libere. **⤢** o doppio clic sulla barra di un riquadro lo ingrandisce e torna indietro.
+
+### 📑 Unione PDF e copertine
+- **📑 Unione PDF** unisce PDF e documenti (Word, Excel con Office) presi dalle schede aperte o da una cartella, nell'ordine voluto, con un **indice** iniziale.
+- La **testata** si compila da sola dal nome di ogni file (codice, titolo, revisione `revNN`, data) e dai dati di progetto scritti una volta (progetto, committente, progettista, fase…): **frontespizio**, **intestazione su ogni pagina** o entrambi.
+- **🖼 Modelli…** apre l'editor delle **copertine**: formato A4 o A3 verticale/orizzontale, colore, logo, campi da mostrare e loro ordine, anteprima. I modelli restano salvati.
+- Il PDF unito va in *Download\Project Viewer*; si può anche stampare.
+
+### ● Aggiorna da solo
+Quando è acceso, un file aperto che viene riscritto (per esempio dai risultati di un calcolo) si ricarica da solo e la sua scheda lampeggia. Per i modelli pesanti (IFC, 3D, GIS, CAD) compare invece una barra gialla **⟳ Aggiorna la vista**.
+
+### ⚙▶ Automazione
+Lavori ripetuti senza aprire finestre:
+- **quali file**: una cartella (con sottocartelle, tipi, nome con jolly, solo ultime versioni, solo i cambiati) oppure un elenco **⏺ Registrato** aprendo i file nell'ordine voluto;
+- **cosa fare**: stampa o plottaggio sulla stampante scelta, conversione in PDF, unione PDF con copertina, ZIP, elenco documenti in Excel, DXF → DWG;
+- **quando**: a mano, a un'ora in certi giorni, ogni N minuti o quando i file cambiano (solo con il programma aperto).
+I risultati vanno in *Download\Project Viewer*.
+
+### ⇄ DXF ↔ DWG
+Sui DXF il pulsante **⇄ Salva come DWG…** crea il DWG (versione 2000–2018) con **ODA File Converter** (gratuito, https://www.opendesign.com/guestfiles/oda_file_converter), AutoCAD, nanoCAD o un altro CAD indicato. Si lavora su una copia; il DWG va in *Download\Project Viewer\DWG*. Se ODA è installato, i DWG si leggono anche con ODA (più fedele); **⇄ Leggi con LibreDWG / ODA** cambia lettore.
+
+## 8. ⚙ Configurazione
 
 Raccoglie tutte le opzioni. Si salvano solo su questo dispositivo.
 
@@ -219,7 +253,7 @@ Raccoglie tutte le opzioni. Si salvano solo su questo dispositivo.
 
 **Salva e applica** ricarica la finestra. **Ripristina predefiniti** torna alle impostazioni iniziali; lingua e chiave API restano.
 
-## 8. Tasti rapidi
+## 9. Tasti rapidi
 
 | Tasto | Azione |
 |---|---|
@@ -234,16 +268,17 @@ Raccoglie tutte le opzioni. Si salvano solo su questo dispositivo.
 | F (IFC) | inquadra l'elemento selezionato |
 | Maiusc + sinistro, destro, centrale | sposta la vista (pan) |
 | X (IFC) | apre/chiude la Sezione |
+| Ctrl+Maiusc+S / M / F | stacca la vista / massimizza / schermo intero |
 
-## 9. Riservatezza e sicurezza
+## 10. Riservatezza e sicurezza
 
 - Il programma **legge** i file e non li modifica mai (🔒 sola lettura). Le conversioni (DOC, PPT…) avvengono su copie temporanee; «Apri con programma…» apre per default una copia in sola lettura.
 - Su PC il server interno risponde solo a questo computer (127.0.0.1).
 - Nessun dato esce dal dispositivo, salvo quando lo chiedi tu:
-  - con **Copia e apri claude.ai** il testo lo incolli tu;
+  - con **Copia e apri l'AI scelta** il testo lo incolli tu;
   - con la chiave API il testo preparato va ad Anthropic.
 
-## 10. Aggiornare questo manuale
+## 11. Aggiornare questo manuale
 
 Il manuale è scritto in `manual/MANUALE.it.md` e `manual/MANUAL.en.md`. A ogni nuova versione del programma:
 

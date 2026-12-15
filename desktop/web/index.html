@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Project Viewer</title>
+<title>Project Viewer &amp; Organizer</title>
 <!-- PROJECT VIEWER - interfaccia principale - versione 1.1 (12/12/2026) -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300a862'/%3E%3Cpath d='M7 9h8l2 3h8v11H7z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="app.css">
@@ -123,12 +123,12 @@ footer .sp{flex:1}
 </head>
 <body data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">
 <header>
-  <span class="logo"><i></i>PROJECT VIEWER</span>
+  <span class="logo"><i></i>PROJECT VIEWER <small style="font-weight:600;opacity:.85">&amp; ORGANIZER</small></span>
   <span class="prog" id="nome-prog"></span>
   <span class="perc" id="perc-prog"></span>
   <span data-lingua></span>
   <span class="sola-lettura" title="Project Viewer mostra e stampa i file ma non li modifica mai. Per modificare un file si esce dal viewer con «Apri con programma…» e si sceglie esplicitamente di consentire la modifica.">🔒 Sola lettura</span>
-  <span class="seg" id="disp" role="group" aria-label="Disposizione dei file aperti"><button data-m="una" title="Un file alla volta, a schede">▣ Uno</button><button data-m="aff" title="Confronto: tutti i file aperti affiancati">▥ Affiancati</button><button data-m="lib" title="Confronto: finestre libere da spostare (barra del titolo) e ridimensionare (angolo in basso a destra)">❐ Finestre</button></span>
+  <span class="seg" id="disp" role="group" aria-label="Disposizione dei file aperti"><button data-m="una" title="Un file alla volta, a schede">▣ Uno</button><button data-m="aff" title="Confronto: tutti i file aperti affiancati">▥ Affiancati</button><button data-m="pri" title="Un file grande e gli altri in miniatura a lato: clic su una miniatura per portarla in grande">◧ Principale</button><button data-m="lib" title="Confronto: finestre libere da spostare (barra del titolo) e ridimensionare (angolo in basso a destra)">❐ Finestre</button></span>
   <button class="b" id="b-riassunto" title="Riepilogo del progetto (o del capitolo scelto) e riassunto dei contenuti con Claude">Σ Riassunto</button>
   <button class="b" id="b-esame" title="Esame degli elaborati: congruenza fra documenti, cartigli e registro, revisione, check-list, confronto con il modello IFC">🔎 Esame</button>
   <button class="b" id="b-chiedi" title="Fai una domanda sui documenti del progetto (o del capitolo scelto): risposta con Claude o con un modello locale">🤖 Chiedi</button>
@@ -198,9 +198,19 @@ footer .sp{flex:1}
 <script src="lib/hyperformula.full.min.js"></script>
 <script src="lib/docx-preview.min.js"></script>
 <script src="app.js"></script>
+<script src="fumetti.js"></script>
 <script src="riassunto.js"></script>
 <script src="esame.js"></script>
 <script src="config.js"></script>
 <script src="differenze.js"></script>
+<script src="xpwe.js"></script>
+<script src="archivi.js"></script>
+<script src="immagini.js"></script>
+<script src="finestre.js"></script>
+<script src="copertine.js"></script>
+<script src="unione.js"></script>
+<script src="dalvivo.js"></script>
+<script src="dwg.js"></script>
+<script src="automazione.js"></script>
 </body>
 </html>
