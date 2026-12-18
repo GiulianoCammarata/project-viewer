@@ -20,14 +20,40 @@ import re
 import glob, hashlib, http.server, json, mimetypes, os, shutil, socket, subprocess, sys, tempfile, threading
 import time, urllib.error, urllib.parse, urllib.request, webbrowser
 
-VERSIONE = "2.3.1"
-DATA_VERSIONE = "15/12/2026"
+VERSIONE = "2.3.2"
+DATA_VERSIONE = "18/12/2026"
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
 WIN = os.name == "nt"
 MAC = sys.platform == "darwin"
 BASE_DATI = os.path.join(os.environ.get("LOCALAPPDATA") or (os.path.expanduser("~/Library/Application Support") if MAC
                                                           else os.path.expanduser("~/.local/share")), "ProjectViewer")
+
+
+def pacchetto_msix():
+    """2.3.2: nome della famiglia del pacchetto se il programma gira installato dal Microsoft Store (MSIX), altrimenti ''."""
+    if not WIN:
+        return ""
+    try:
+        import ctypes
+        n = ctypes.c_uint32(0)
+        k32 = ctypes.windll.kernel32
+        if k32.GetCurrentPackageFamilyName(ctypes.byref(n), None) != 122:      # 122 = buffer insufficiente: c'è un pacchetto
+            return ""
+        buf = ctypes.create_unicode_buffer(n.value + 1)
+        return buf.value if k32.GetCurrentPackageFamilyName(ctypes.byref(n), buf) == 0 else ""
+    except Exception:
+        return ""
+
+
+PACCHETTO = pacchetto_msix()
+if PACCHETTO and os.environ.get("LOCALAPPDATA"):
+    # Installato dallo Store: le scritture in AppData sarebbero deviate in una copia privata che Office, Edge e gli altri
+    # programmi esterni non vedono. Si scrive direttamente nel percorso reale del pacchetto (tolto alla disinstallazione).
+    BASE_DATI = os.path.join(os.environ["LOCALAPPDATA"], "Packages", PACCHETTO, "LocalCache", "Local", "ProjectViewer")
+    _tmp = os.path.join(BASE_DATI, "tmp")
+    os.makedirs(_tmp, exist_ok=True)
+    os.environ["TEMP"] = os.environ["TMP"] = tempfile.tempdir = _tmp
 CACHE = os.path.join(BASE_DATI, "cache")
 CONFIG = os.path.join(BASE_DATI, "config.json")
 ESCLUDI_DIR = {".git", "__pycache__", "node_modules", ".dropbox.cache", "$RECYCLE.BIN", "System Volume Information"}
